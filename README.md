@@ -123,7 +123,7 @@ GitHub Actions runs on every pull request. These checks are required on `main`:
 | `lint-and-type` | ruff and strict mypy |
 | `unit-tests` | pytest for each service |
 | `ui-component-tests` | **Not active yet**: passes until `services/ui/package.json` exists (#12) |
-| `retrieval-gate` | **Not active yet**: passes until `eval/retrieval/test_*.py` exists (#15) |
+| `retrieval-gate` | Fails if hybrid or reranked search drops below the stored baseline |
 | `docker-build-scan` | Builds every image, fails on a fixable critical vulnerability |
 | `manifest-validation` | kubeconform on the manifests, Compose file check |
 | `repo-hygiene` | Conventional commits, no AI attribution, no course PDFs or env files, secret scan |

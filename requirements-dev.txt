@@ -1,5 +1,7 @@
 # Runtime packages used by the services
 fastapi==0.165.0
+fastembed==0.9.1
+onnxruntime==1.32.0
 httpx2==2.16.2
 psycopg[binary]==3.3.9
 pydantic==2.14.4

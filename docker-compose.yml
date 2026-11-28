@@ -59,7 +59,7 @@ services:
   kb:
     profiles: [app]
     build: ./services/kb
-    mem_limit: 1g
+    mem_limit: 1280m
     environment:
       PGHOST: postgres
       PGUSER: postgres

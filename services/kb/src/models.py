@@ -1,6 +1,7 @@
 """Request and response shapes (Guide section 2). To be aligned with contracts/ (issue #4)."""
 
 from datetime import date, datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -49,6 +50,8 @@ class SearchRequest(BaseModel):
     niche: str | None = None
     published_after: date | None = None
     published_before: date | None = None
+    # keyword, vector and hybrid exist to compare retrieval quality; rerank is the default
+    mode: Literal["keyword", "vector", "hybrid", "rerank"] = "rerank"
 
 
 class Evidence(BaseModel):
@@ -80,7 +83,19 @@ class SourceStats(BaseModel):
     last_fetched: datetime | None
 
 
+class TagCount(BaseModel):
+    tag: str
+    cards: int
+
+
 class Stats(BaseModel):
     cards: int
     chunks: int
+    chunks_without_embedding: int
+    stale_cards: int
     sources: list[SourceStats]
+    top_tags: list[TagCount]
+
+
+class Reindexed(BaseModel):
+    embedded: int

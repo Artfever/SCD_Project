@@ -7,10 +7,12 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from src.database import Database
+from src.intelligence import load_models
 from src.models import (
     Card,
     CardBatch,
     IngestionRun,
+    Reindexed,
     SearchRequest,
     SearchResponse,
     Stats,
@@ -24,7 +26,8 @@ log = logging.getLogger(SERVICE)
 
 def create_app(repository: Repository | None = None) -> FastAPI:
     app = FastAPI(title=f"scd-{SERVICE}")
-    store = repository or Repository(Database())
+    # Models load once at start; /ready only succeeds after that
+    store = repository or Repository(Database(), load_models())
 
     @app.exception_handler(psycopg.OperationalError)
     def database_down(_: Request, error: psycopg.OperationalError) -> JSONResponse:
@@ -56,6 +59,11 @@ def create_app(repository: Repository | None = None) -> FastAPI:
     @app.post("/search")
     def search(request: SearchRequest) -> SearchResponse:
         return SearchResponse(results=store.search(request))
+
+    @app.post("/reindex")
+    def reindex() -> Reindexed:
+        """Embed chunks that were stored without a vector."""
+        return Reindexed(embedded=store.embed_missing())
 
     @app.post("/ingestion-runs", status_code=204)
     def ingestion_run(run: IngestionRun) -> None:
