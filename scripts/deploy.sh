@@ -16,6 +16,10 @@ fi
 kubectl kustomize "${K8S_DIR:-k8s/base}" \
   | sed -E "s#(image: scd/[a-z0-9-]+):dev#\1:${tag}#" \
   | k apply -f -
+# A reused tag leaves the pod spec unchanged, so pods would keep running the old image
+if [ "$tag" = local ]; then
+  k -n "$ns" rollout restart deployment
+fi
 k -n "$ns" rollout status statefulset/postgres --timeout=300s
 for deployment in $(k -n "$ns" get deployments -o name); do
   k -n "$ns" rollout status "$deployment" --timeout=300s

@@ -1,10 +1,12 @@
 <#
   Start only what the current task needs, to stay inside 24 GB (docs/resource-budget.md).
-  Usage: .\scripts\lab.ps1 dev | cluster | stop | status
+  Usage: .\scripts\lab.ps1 dev | cluster | delivery | stop | status
 #>
-param([Parameter(Mandatory)][ValidateSet('dev', 'cluster', 'stop', 'status')][string]$Mode)
+param([Parameter(Mandatory)][ValidateSet('dev', 'cluster', 'delivery', 'stop', 'status')][string]$Mode)
 
-$ErrorActionPreference = 'Stop'
+# Docker and minikube report progress on stderr, which 'Stop' turns into a failure when output
+# is redirected. Native commands are checked through $LASTEXITCODE instead.
+$ErrorActionPreference = 'Continue'
 $Profile_ = 'scd-project'
 $NodeMemoryMb = 7168
 $Root = Split-Path -Parent $PSScriptRoot
@@ -44,6 +46,10 @@ switch ($Mode) {
         docker compose --project-directory $Root up -d --wait postgres redis
         if ($LASTEXITCODE -ne 0) { throw 'Postgres or Redis did not start' }
     }
+    'delivery' {
+        & $PSCommandPath cluster
+        & (Join-Path $Root 'platform/jenkins/up.ps1')
+    }
     'cluster' {
         Start-DockerDesktop
         docker compose --project-directory $Root --profile app stop
@@ -56,6 +62,8 @@ switch ($Mode) {
     }
     'stop' {
         if (Test-Docker) {
+            $delivery = docker ps -q --filter 'label=com.docker.compose.project=scd-delivery'
+            if ($delivery) { docker stop $delivery | Out-Null }
             docker compose --project-directory $Root --profile app stop
             if (Test-Container $Profile_) { minikube stop -p $Profile_ }
         }

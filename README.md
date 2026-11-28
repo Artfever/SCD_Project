@@ -128,8 +128,8 @@ GitHub Actions runs on every pull request. These checks are required on `main`:
 | `manifest-validation` | kubeconform on the manifests, Compose file check |
 | `repo-hygiene` | Conventional commits, no AI attribution, no course PDFs or env files, secret scan |
 
-Jenkins delivers merged code and runs the nightly evaluation (`Jenkinsfile`). The Jenkins server is
-not set up yet, so the pipeline has not been run (#5).
+Jenkins delivers merged code to the local cluster (`Jenkinsfile`,
+[setup](platform/jenkins/README.md)).
 
 ## Working together
 
