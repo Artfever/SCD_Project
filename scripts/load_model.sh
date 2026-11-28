@@ -3,6 +3,8 @@
 # Without an argument the base model downloaded by Ollama is used.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Git Bash must not rewrite paths that belong to the cluster node
+export MSYS_NO_PATHCONV=1
 
 profile=${MINIKUBE_PROFILE:-scd-project}
 image="ghcr.io/ggml-org/llama.cpp@sha256:472fde764c6c0d48d76f6563aeef68fedb7bb3514b2e2b5b71997cae26412ccb"
@@ -21,6 +23,7 @@ echo "== load the model server image"
 minikube -p "$profile" image load scd/llama-server:pinned
 echo "== copy the model"
 minikube -p "$profile" ssh -- sudo mkdir -p /data/models
-minikube -p "$profile" cp "$model" /data/models/model.gguf
+# A relative source: minikube reads "D:/..." as a node called D
+(cd "$(dirname "$model")" && minikube -p "$profile" cp "./$(basename "$model")" "$profile:/data/models/model.gguf")
 minikube -p "$profile" ssh -- sudo chmod 644 /data/models/model.gguf
 echo "Deploy with: K8S_DIR=k8s/overlays/model bash scripts/deploy.sh <tag>"
