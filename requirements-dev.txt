@@ -3,8 +3,10 @@ fastapi==0.165.0
 fastembed==0.9.1
 onnxruntime==1.32.0
 httpx2==2.16.2
+numpy==2.5.5
 psycopg[binary]==3.3.9
 pydantic==2.14.4
+scikit-learn==1.9.1
 uvicorn==0.54.0
 # Tooling
 mypy==2.4.1

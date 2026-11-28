@@ -4,6 +4,7 @@ namespace: idea-validator
 resources:
   - ../../config
   - agentops.yaml
+  - analyst-cronjob.yaml
   - analyst.yaml
   - critic.yaml
   - gateway-hpa.yaml
