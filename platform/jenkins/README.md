@@ -11,6 +11,10 @@ This starts the cluster, then Jenkins (1.5 GB limit) and a registry. Jenkins is 
 The job `deliver` is created from `casc.yaml`; the kubeconfig is a Jenkins credential generated into
 `secrets/` (git-ignored).
 
+First run (2026-11-28, branch `ci/5-jenkins`): success in about 10 minutes, with Jenkins using
+680 MiB. `scripts/rollback.sh` was run by hand and worked; the pipeline's own failure path has not
+been triggered yet.
+
 Stages: build and tag by commit SHA, push to the registry, pull into the cluster, deploy, smoke and
 NetworkPolicy tests, nightly evaluation once `k8s/eval-job.yaml` exists (#29). A failure after the
 deployment started rolls every deployment back.
