@@ -1,6 +1,3 @@
-Client Version: v1.37.1
-Docker version 29.10.1, build c48360f
-Kustomize Version: v5.8.1
 antisamy-markup-formatter:173.v680e3a_b_69ff3
 apache-httpcomponents-client-4-api:4.5.14-269.vfa_2321039a_83
 asm-api:9.11.1-226.vff833a_e4c58e
