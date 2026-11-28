@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "http://kb:8000/cards/card_013d5cf836ad1a8b",
+    "body": null
+  },
+  "response": {
+    "id": "card_013d5cf836ad1a8b",
+    "name": "Tinnitus frequency finder and audio notch tool",
+    "summary": "Tinnitus frequency finder and audio notch tool",
+    "problem": "",
+    "customer": "",
+    "niche_tags": [],
+    "stage": "launched",
+    "funding_usd": null,
+    "source": "hackernews",
+    "url": "https://trynotched.com/find",
+    "published_at": "2026-11-18",
+    "fetched_at": "2026-11-28T14:07:23.278131Z",
+    "text": "I've had tinnitus for about a year and a half. There's no cure, so I'm trying anything that looks promising. One idea people are researching is listening to sound with a notch cut out right at your tinnitus frequency. The frequency finder will help you zero in on your tinnitus pitch. The method write-up is here: https://trynotched.com/how-pitch-matching-works Once you have a pitch, there's a free web app that plays background sounds (stream, rain, wind and so on) with a notch at your frequency: https://trynotched.com/tools . I built it as a PWA so you can save to your phone's home screen and it works offline. No account or time limit."
+  }
+}

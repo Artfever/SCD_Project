@@ -1,0 +1,50 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "http://scorer:8000/score",
+    "body": {
+      "rubric": {
+        "dimension": "competition",
+        "version": 1,
+        "question": "How much room is there next to products that already do this?",
+        "anchors": {
+          "0": "anchor text for 0 (see rubrics/competition.yaml)",
+          "1": "anchor text for 1 (see rubrics/competition.yaml)",
+          "2": "anchor text for 2 (see rubrics/competition.yaml)",
+          "3": "anchor text for 3 (see rubrics/competition.yaml)",
+          "4": "anchor text for 4 (see rubrics/competition.yaml)",
+          "5": "anchor text for 5 (see rubrics/competition.yaml)"
+        }
+      },
+      "idea": "A CLI that checks documentation quality",
+      "evidence": [
+        {
+          "evidence_id": "card_013d5cf836ad1a8b#c0",
+          "quote": "Tinnitus frequency finder and audio notch tool",
+          "source": "hackernews"
+        },
+        {
+          "evidence_id": "card_8f33145c0f65ce44#c1",
+          "quote": "Aircad is a professional CAD system running in the browser with deep AI integration. It includes professional grade drafting and documentation tools, NURBS-based solid modeling, and a lot more. You can make professional quality design documents with it. It is all integrated behind a scripting API th",
+          "source": "hackernews"
+        },
+        {
+          "evidence_id": "card_b16928b4f0d4cd87#c0",
+          "quote": "Proc-CLI – An agent-friendly CLI tool for process and port management",
+          "source": "hackernews"
+        }
+      ]
+    }
+  },
+  "response": {
+    "dimension": "competition",
+    "score": null,
+    "confidence": 0.0,
+    "evidence_ids": [],
+    "features": {},
+    "reason": "The evidence provided does not relate to a CLI that checks documentation quality. It discusses Tinnitus frequency finder, Aircad, and Proc-CLI, which are unrelated to the idea of a CLI for checking documentation quality.",
+    "rubric_version": "competition@v1",
+    "model": "qwen2.5-1.5b-base",
+    "abstained": true
+  }
+}

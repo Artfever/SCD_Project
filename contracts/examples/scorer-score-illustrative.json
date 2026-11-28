@@ -1,0 +1,16 @@
+{
+  "note": "Invented to show the shape of a successful score. Not produced by a model.",
+  "response": {
+    "dimension": "competition",
+    "score": 3.0,
+    "confidence": 0.6,
+    "evidence_ids": [
+      "card_0123456789abcdef#c0"
+    ],
+    "features": {},
+    "reason": "Two comparable tools appear in the evidence.",
+    "rubric_version": "competition@v1",
+    "model": "scorer-lora@v1",
+    "abstained": false
+  }
+}

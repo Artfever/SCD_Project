@@ -1,0 +1,59 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "http://analyst:8000/niches",
+    "body": null
+  },
+  "response": [
+    {
+      "id": "niche_01",
+      "name": "coding / agentic / models",
+      "terms": [
+        "coding",
+        "agentic",
+        "models",
+        "protect"
+      ],
+      "size": 91,
+      "trend_slope": 0.0,
+      "status": "saturated",
+      "months": [
+        {
+          "month": "2026-10-01",
+          "launches": 59,
+          "share": 0.19732441
+        },
+        {
+          "month": "2026-11-01",
+          "launches": 32,
+          "share": 0.12955466
+        }
+      ]
+    },
+    {
+      "id": "niche_02",
+      "name": "rust / open-source / client",
+      "terms": [
+        "rust",
+        "open-source",
+        "client",
+        "node"
+      ],
+      "size": 73,
+      "trend_slope": 0.0,
+      "status": "saturated",
+      "months": [
+        {
+          "month": "2026-10-01",
+          "launches": 36,
+          "share": 0.12040134
+        },
+        {
+          "month": "2026-11-01",
+          "launches": 37,
+          "share": 0.14979757
+        }
+      ]
+    }
+  ]
+}
