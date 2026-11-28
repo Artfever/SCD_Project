@@ -18,7 +18,8 @@ co-author or contributor on GitHub.
 - **Branch names:** no AI prefixes such as `claude/` or `codex/`.
 - **Identities:** GitHub `Artfever` and `TahaSohail-Goat`. Each commits from their own machine with
   their own git identity. Never commit under the other member's name.
-- Squash merges made on GitHub show `GitHub` (web-flow) as committer. That is expected.
+- Merges made on GitHub show `GitHub` (web-flow) as committer, and the merge commit is authored by
+  whoever merged. That is expected.
 - **Check before every commit or push:** `git log -1 --format="%an <%ae>%n%cn <%ce>%n%B"` and
   `gh auth status`. Stop if anything does not match.
 

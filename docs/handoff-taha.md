@@ -1,71 +1,82 @@
-# Handoff to TahaSohail-Goat (2026-11-28)
+# Handoff to TahaSohail-Goat
 
-`Artfever`'s data and platform work is written and waiting for your review. This page says what to do,
-in order, and what is ready for your modules. You do not need a GPU or a cluster.
+**Submission: Sunday 6 December 2026, 11:59 pm.** `Artfever`'s data and platform work is written and
+waiting for your review. You do not need a GPU or a Kubernetes cluster.
 
-## 1. Set up (about an hour, issue #2)
+## 1. Review and merge pull requests #36 to #47 (29 November)
+
+Each builds on the one before it, so go strictly from #36 upwards. For each one:
+
+1. Check that it targets `main`. GitHub switches the next one over after each merge.
+2. If an **Update branch** button appears, press it and wait for the checks (a few minutes).
+3. Read the changes under **Files changed**, comment, then **Review changes → Approve**.
+4. Merge with **Create a merge commit**. Do **not** use "Squash and merge": it would break the pull
+   requests above it.
+
+If one shows conflicts or does not target `main`, stop and tell `Artfever`. Open comments must be
+resolved before merging.
+
+| Pull request | Content | Look at in particular |
+| --- | --- | --- |
+| #36 | Repository, CI, Kubernetes base | Module ownership in `docs/plan.md` |
+| #37 | Tool layer | What would get past the sanitiser? |
+| #38 | Scouts | Sources; leaving out the YC directory |
+| #39 | Knowledge base | Response shapes your modules will use |
+| #40 | Ingestion and card snapshot | Deduplication rules |
+| #41 | Hybrid search and retrieval gate | **The 22 queries and judgements are an AI draft** |
+| #42 | Niche analyst | Are niche names and gaps usable for M8? |
+| #43 | Rubrics | **An AI draft that your scorers depend on** |
+| #44 | Scoring service | Request shape and abstention |
+| #45 | Training data tool | Split and review rules |
+| #46 | Jenkins | Docker socket access |
+| #47 | This page and status updates | Dates below |
+
+You must be able to explain this code in the viva, so ask questions in the reviews.
+
+## 2. Set up your laptop (16 GB, Windows 11, issue #2)
+
+Install Git (with Git Bash), Python 3.12, Node 24 and Docker Desktop. Limit Docker's memory by
+creating `%USERPROFILE%\.wslconfig`, then run `wsl --shutdown`:
+
+```ini
+[wsl2]
+memory=8GB
+```
+
+In Git Bash:
 
 ```bash
 git clone https://github.com/Artfever/SCD_Project.git
-cd SCD_Project
-git switch docs/handoff            # the top of the stack: everything is on this branch
+cd SCD_Project                      # already cloned: git switch main && git pull
 git config user.name "<your name>"
 git config user.email "<an email linked to your GitHub account>"
 git config core.hooksPath .githooks
-python -m venv .venv               # Python 3.12
-source .venv/Scripts/activate      # Linux or macOS: source .venv/bin/activate
+python -m venv .venv
+source .venv/Scripts/activate
 pip install -r requirements-dev.txt
 bash scripts/check.sh
 ```
 
-## 2. Review and merge, from the bottom up
+## 3. Your tasks by day
 
-Each pull request builds on the one before it. `main` only accepts them in this order.
+One issue, one branch from `main`, one pull request, reviewed by `Artfever`. Merge your own pull
+requests with a merge commit after approval. Build the thinnest version that meets the issue first.
 
-| Order | Pull request | Content | Look at in particular |
-| --- | --- | --- | --- |
-| 1 | #36 | Repository, CI, Kubernetes base | Module ownership in `docs/plan.md` |
-| 2 | #37 | Tool layer | The sanitiser patterns: what would get past them? |
-| 3 | #38 | Scouts | Sources; leaving out the YC directory |
-| 4 | #39 | Knowledge base | Response shapes your modules will use |
-| 5 | #40 | Ingestion and card snapshot | Deduplication rules |
-| 6 | #41 | Hybrid search and retrieval gate | **The 22 queries and judgements are an AI draft** |
-| 7 | #42 | Niche analyst | Are the niche names and gaps usable for M8? |
-| 8 | #43 | Rubrics | **An AI draft that your scorers depend on** |
-| 9 | #44 | Scoring service | Request shape and abstention |
-| 10 | #45 | Training data tool | Split and review rules |
-| 11 | #46 | Jenkins | Docker socket access |
-| 12 | the `docs/handoff` pull request | This page, restack script | |
+| Date | Issues | Result by the end of the day |
+| --- | --- | --- |
+| Sun 29 Nov | Reviews, #2, #4, #3 (together) | Everything on `main`; shared schemas agreed |
+| Mon 30 Nov | #7, #19, #6 | Verdict engine with tests (gates, sensitivity, what-if); profiles stored |
+| Tue 1 Dec | #10, #18 | Validate workflow with four scorers |
+| Wed 2 Dec | #11, #12 | **One Validate run from the UI to a verdict**; `Artfever` deploys it |
+| Thu 3 Dec | #20, #21, #22 | Critic, idea generators, Discover workflow |
+| Fri 4 Dec | #23, #28, #29, #30 | Full screens, tracing, evaluation, dashboard, behaviour tests |
+| Sat 5 Dec | #32 (together), #33, #34 (together) | Tuned verdict, merge conflict screenshot. **No new features after noon** |
+| Sun 6 Dec | #35 (together) | Report, screenshots, AI-usage log, contribution table. Submit by 8 pm |
 
-How to do it:
+Start labelling ideas for #32 on Wednesday: it is human work and cannot be rushed.
 
-1. Review the lowest open pull request. Comment on what you would change; approve when satisfied.
-2. Press **Squash and merge** (or ask the author to).
-3. Tell `Artfever`, who runs `bash scripts/restack.sh`. It moves the later branches onto the new
-   `main`. Without this the next pull request shows conflicts.
-4. Wait for its checks, then go to step 1.
-
-You must be able to explain this code in the viva, so ask questions in the reviews.
-
-## 3. Your tasks, in order
-
-| When | Issue | Task | Ready for you |
-| --- | --- | --- | --- |
-| First | #4 | Shared JSON schemas | Current shapes: `contracts/examples/`, `services/*/src/models.py` |
-| First | #7 | Verdict engine: gates, weights, thresholds | Values in `config/verdict.yaml`; needs nothing from anyone |
-| Then | #6 | Profile, ideas, cache | Postgres and Redis in Compose |
-| Then | #10 | Validate workflow (stub the scorers first) | `POST /search`, `POST /score` examples |
-| Then | #11, #12 | Gateway and React UI | Runtime API address and tests turn on the UI check in CI |
-| Next | #19 | Sensitivity, what-if, challenge | Builds on #7 |
-| Next | #18 | Four validator scorers | Rubrics, search, scoring service |
-| Next | #20 | Critic and guardrails | The tool layer already filters injected instructions |
-| Next | #21, #22 | Idea generators, Discover workflow | `GET /niches`, `GET /gaps` |
-| Later | #28, #29, #30 | Tracing, evaluation, behaviour tests | Services expose `/metrics` (tools, scorer) |
-| Together | #3, #17, #32 | Decisions, rubrics, labelled verdict set | |
-
-Start #4, #7 and #6 now: they do not wait for any merge. Branch from `docs/handoff`, note the
-commit you started from (`git rev-parse HEAD`), and open your pull request once the stack is in
-`main`, after moving your work: `git fetch && git rebase --onto origin/main <that commit>`.
+What `Artfever` owes you, and when: rubrics checked by **Monday**, the scorer answering with a real
+model by **Wednesday**, cluster deployment on request.
 
 ## 4. Using the services on your machine
 
@@ -78,20 +89,20 @@ docker compose --profile app --profile jobs run --rm --build ingestion \
   python -m src.cli --from-snapshot snapshot/cards.jsonl.gz        # 9,251 cards
 curl -s http://127.0.0.1:8001/search -H 'content-type: application/json' \
   -d '{"query":"flashcards from lecture notes","k":3}'
+docker compose --profile app --profile jobs stop                   # when you finish
 ```
 
-Without `SEARCH_MODELS=off` you also get vector search and reranking, but embedding all 9,251 cards
-on CPU takes a long time (about 13 minutes on 8 threads). For full search with a small data set use
-`docker compose exec kb python -m src.seed` (8 invented cards) on an empty database.
+Do not run Kubernetes on your laptop. Without `SEARCH_MODELS=off` you also get vector search, but
+embedding all cards on CPU takes a long time.
 
 | Service | Address with Compose | Notes |
 | --- | --- | --- |
 | Knowledge base | `http://127.0.0.1:8001` | API docs at `/docs` |
-| Scorer | `http://127.0.0.1:8002` | Needs a model (Ollama on your machine) or answers 502; abstains without evidence |
+| Scorer | `http://127.0.0.1:8002` | Abstains without evidence; with evidence it needs a model, otherwise 502 |
 | Analyst | `http://127.0.0.1:8003` | `POST /analyze` needs vectors, so models must be on |
 
-For tests, do not call real models: replay the files in `contracts/examples/` through a fake
-transport, as `services/scorer/tests/test_score.py` does.
+You have no GPU, so do not wait for real models: in tests, replay the files in `contracts/examples/`
+through a fake transport, as `services/scorer/tests/test_score.py` does.
 
 ## 5. Interfaces you will call
 
@@ -103,7 +114,8 @@ transport, as `services/scorer/tests/test_score.py` does.
 | `GET analyst:8000/niches` | | Niches with status, trend and monthly series |
 | `GET analyst:8000/gaps` | | Gaps with `evidence_ids` |
 
-Details: the `README.md` in each service folder.
+Details are in the `README.md` of each service. Values for the verdict engine are in
+`config/verdict.yaml`.
 
 ## 6. What is not finished on the other side
 

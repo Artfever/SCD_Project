@@ -45,24 +45,25 @@ points for `Artfever` and 46 for `TahaSohail-Goat`. Rebalance at the end of each
 
 ## 3. Milestones
 
-The submission date is not recorded yet. The weeks below assume eight weeks and must be replaced
-with real dates in issue #3.
+**Submission: Sunday 6 December 2026, 11:59 pm.** Aim to submit by 8 pm.
 
-| Milestone | Week | `Artfever` | `TahaSohail-Goat` | Done when |
-| --- | --- | --- | --- | --- |
-| P0 Foundations | 1 | #1, #5, #3 | #2, #4, #3 | Protected main, agreed contracts, Jenkins running |
-| P1 Walking skeleton | 2-3 | #8, #9 | #6, #7, #10, #11, #12 | One Validate run goes from UI to verdict on Kubernetes with stubbed scores |
-| P2 Data and knowledge base | 3-4 | #13, #14, #15, #16 | continue P1, start #19 | 1,500 cards, hybrid search, retrieval gate active |
-| P3 Agents and verdict | 4-6 | #17 | #18, #19, #20, #21, #22, #23 | Validate and Discover work with real evidence |
-| P4 Model and AgenticOps | 5-7 | #24, #25, #26, #27 | #28, #29, #30 | Fine-tuned model serving, traces, evaluation and drift report |
-| P5 Tuning and submission | 8 | #31, #32, #34, #35 | #32, #33, #34, #35 | Tuned thresholds, screenshots, report, signed table |
+| Date | `Artfever` | `TahaSohail-Goat` | Done when |
+| --- | --- | --- | --- |
+| 29 Nov | #17 and the search queries checked, #24 drafts, #3 | Reviews of #36-#47, #2, #4, #3 | Everything on `main`, contracts agreed |
+| 30 Nov | #24 with 60 rows checked by hand | #7, #19, #6 | Verdict engine tested |
+| 1 Dec | #25 training | #10, #18 | Validate workflow with scorers |
+| 2 Dec | #26, #27 | #11, #12 | One Validate run from UI to verdict on Kubernetes |
+| 3 Dec | #5 failing run, labelling for #32 | #20, #21, #22 | Validate and Discover work |
+| 4 Dec | #31, labelling for #32 | #23, #28, #29, #30 | All capabilities present, thin |
+| 5 Dec | #32, #34, screenshots | #32, #33, #34, screenshots | Feature freeze at noon |
+| 6 Dec | #35 | #35 | Submitted |
 
-If time runs short, keep every required capability thin rather than perfecting some and missing
-others. Do not leave Docker, Jenkins or Kubernetes to the end (Guide section 12).
+This is a tight schedule. If a day slips, keep every required capability thin rather than perfecting
+some and missing others. Do not leave Docker, Jenkins or Kubernetes to the end (Guide section 12).
 
 ### Progress on 2026-11-28
 
-Written and in review as a stack of pull requests (#36 to #46 and the handoff): #1, #8, #9, #13,
+Written and in review as a stack of pull requests (#36 to #47): #1, #8, #9, #13,
 #14, #15, #16. Partly done: #5 (no failing run yet), #17 (draft), #24 (tool, no data), #26 (no
 fine-tuned model). Not started on `Artfever`'s side: #25, #27, #31, and the joint tasks.
 
@@ -105,7 +106,7 @@ Start #17 during P2 even though it belongs to P3, because two later tasks wait f
 | --- | --- |
 | 24 GB is not enough for everything at once | Run one mode at a time, enforce limits, measure each milestone |
 | One laptop runs all heavy work | Keep data snapshots and scripts in the repository; push often |
-| Unknown deadline | Record it in #3 and re-plan |
+| Eight days left | Follow the dates above, check progress every evening, cut polish first |
 | Hosted model needs a key and a route out of the cluster | Decide in #3 (decision record 0005) |
 | Source rate limits slow ingestion | Start #13 early, cache, keep a snapshot |
 | Uneven git history | Check authored and reviewed pull requests at each milestone |

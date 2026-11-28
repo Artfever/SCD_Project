@@ -20,3 +20,4 @@ changed afterwards and why.
 | 2026-11-28 | Claude Code | Dataset tool (#24): draft, review, split, report; local trial run | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Jenkins (#5): server image, configuration as code, pipeline, scripts | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Handoff page, status updates, restack script | Not yet reviewed | |
+| 2026-11-28 | Claude Code | Dated plan to the 6 December deadline, handoff update, merge settings | Not yet reviewed | |
