@@ -19,3 +19,4 @@ changed afterwards and why.
 | 2026-11-28 | Claude Code | Scoring service M10 (#26): API, validation, fallback, model server overlay, base model measurement | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Dataset tool (#24): draft, review, split, report; local trial run | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Jenkins (#5): server image, configuration as code, pipeline, scripts | Not yet reviewed | |
+| 2026-11-28 | Claude Code | Handoff page, status updates, restack script | Not yet reviewed | |

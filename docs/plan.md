@@ -60,6 +60,15 @@ with real dates in issue #3.
 If time runs short, keep every required capability thin rather than perfecting some and missing
 others. Do not leave Docker, Jenkins or Kubernetes to the end (Guide section 12).
 
+### Progress on 2026-11-28
+
+Written and in review as a stack of pull requests (#36 to #46 and the handoff): #1, #8, #9, #13,
+#14, #15, #16. Partly done: #5 (no failing run yet), #17 (draft), #24 (tool, no data), #26 (no
+fine-tuned model). Not started on `Artfever`'s side: #25, #27, #31, and the joint tasks.
+
+Most of the heavy-side work came early, so effort is currently far from even. `TahaSohail-Goat`
+starts with #4, #7 and #6. See the [handoff page](handoff-taha.md).
+
 ## 4. Hand-offs
 
 | What is handed over | From | To | Unblocks |
