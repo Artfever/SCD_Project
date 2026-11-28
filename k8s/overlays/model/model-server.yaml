@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scorer
+  namespace: idea-validator
+spec:
+  template:
+    spec:
+      containers:
+        - name: scorer
+          env:
+            - { name: MODEL_URL, value: "http://127.0.0.1:8080" }
+            - { name: MODEL_NAME, value: qwen2.5-1.5b-base }
+        - name: model
+          image: scd/llama-server:pinned
+          imagePullPolicy: Never
+          args:
+            [--model, /models/model.gguf, --host, 127.0.0.1, --port, "8080",
+             --ctx-size, "4096", --threads, "4", --parallel, "1"]
+          startupProbe:
+            exec: { command: [curl, -fsS, "http://127.0.0.1:8080/health"] }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            exec: { command: [curl, -fsS, "http://127.0.0.1:8080/health"] }
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 500m, memory: 1Gi }
+            limits: { cpu: 4000m, memory: 1792Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: models, mountPath: /models, readOnly: true }
+      volumes:
+        - name: models
+          hostPath: { path: /data/models, type: Directory }

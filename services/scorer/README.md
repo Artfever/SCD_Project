@@ -1,5 +1,43 @@
 # M10 Scoring Model
 
-Owner: `Artfever`. Work is tracked in #26.
+Owner: `Artfever`. Issue #26.
 
-Status: skeleton. Only `/health` and `/ready` exist.
+Applies a rubric to an idea using only the evidence given.
+
+| Endpoint | Purpose |
+| --- | --- |
+| `POST /score` | `{"rubric", "idea", "evidence", "features"}` returns a dimension score |
+| `POST /prompt` | The messages a model would receive (used to build training data) |
+| `GET /ready` | 503 when a configured model does not answer |
+| `GET /metrics` | Scores, abstentions, invalid outputs, errors, fallbacks |
+
+`rubric` is the content of a file in `rubrics/` as JSON. A score cites only ids from `evidence`;
+without evidence the service abstains (`abstained: true`, `score: null`). An invalid answer is
+retried once, then the fallback model is asked. If all fail the answer is 502.
+
+The server is asked to enforce a JSON schema (`STRUCTURED_OUTPUT=off` disables this, for model
+comparisons).
+
+| Variable | Meaning |
+| --- | --- |
+| `MODEL_URL`, `MODEL_NAME` | OpenAI compatible endpoint (llama.cpp, Ollama) |
+| `FALLBACK_URL`, `FALLBACK_MODEL`, `FALLBACK_API_KEY` | Hosted model |
+| `MODEL_TIMEOUT_SECONDS` | Default 120 |
+
+## On Kubernetes
+
+The base deployment has no model, so the service only abstains. To add the CPU model server:
+
+```bash
+bash scripts/load_model.sh                              # base model, or pass your own .gguf
+K8S_DIR=k8s/overlays/model bash scripts/deploy.sh local
+```
+
+The hosted fallback does not work in the cluster yet: only M5 may reach the internet (decision
+record 0005).
+
+## Measured with the base model (2026-11-28)
+
+llama.cpp on 4 CPU threads, `qwen2.5:1.5b` GGUF (986 MB): about 920 MiB of memory, 4 to 8 seconds
+per score. On one test idea with three evidence items it abstained on five of six dimensions and
+failed once, with invalid evidence ids. This is the untrained baseline for issue #27.

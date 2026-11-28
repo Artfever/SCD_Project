@@ -1,0 +1,7 @@
+# Adds a CPU model server beside the scorer. Load the model first: scripts/load_model.sh
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - path: model-server.yaml

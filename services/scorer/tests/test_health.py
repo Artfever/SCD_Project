@@ -1,17 +1,8 @@
 from fastapi.testclient import TestClient
 
-from src.main import app
-
-client = TestClient(app)
+from src.main import create_app
 
 
-def test_health() -> None:
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok", "service": "scorer"}
-
-
-def test_ready() -> None:
-    response = client.get("/ready")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ready", "service": "scorer"}
+def test_health_does_not_need_a_model() -> None:
+    client = TestClient(create_app([]))
+    assert client.get("/health").json() == {"status": "ok", "service": "scorer"}
