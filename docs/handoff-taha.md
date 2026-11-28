@@ -1,9 +1,10 @@
 # Handoff to TahaSohail-Goat
 
-**Submission: Sunday 6 December 2026, 11:59 pm.** `Artfever`'s data and platform work is written and
-waiting for your review. You do not need a GPU or a Kubernetes cluster.
+`Artfever`'s data and platform work is written and waiting for your review. You do not need a GPU or
+a Kubernetes cluster. There are no daily targets: work through the tasks in order until the whole
+project is complete (submission closes on 6 December 2026, 11:59 pm).
 
-## 1. Review and merge pull requests #36 to #47 (29 November)
+## 1. Review and merge pull requests #36 to #47
 
 Each builds on the one before it, so go strictly from #36 upwards. For each one:
 
@@ -35,7 +36,7 @@ You must be able to explain this code in the viva, so ask questions in the revie
 
 ## 2. Set up your laptop (16 GB, Windows 11, issue #2)
 
-Install Git (with Git Bash), Python 3.12, Node 24 and Docker Desktop. Limit Docker's memory by
+Install Git (with Git Bash), GitHub CLI, Python 3.12, Node 24 and Docker Desktop. Limit Docker's memory by
 creating `%USERPROFILE%\.wslconfig`, then run `wsl --shutdown`:
 
 ```ini
@@ -48,6 +49,7 @@ In Git Bash:
 ```bash
 git clone https://github.com/Artfever/SCD_Project.git
 cd SCD_Project                      # already cloned: git switch main && git pull
+gh auth login                       # your own GitHub account
 git config user.name "<your name>"
 git config user.email "<an email linked to your GitHub account>"
 git config core.hooksPath .githooks
@@ -57,28 +59,43 @@ pip install -r requirements-dev.txt
 bash scripts/check.sh
 ```
 
-## 3. Your tasks by day
+## 3. Rules for Claude and other AI tools (mandatory)
+
+- Every commit, push, pull request, issue, review and comment goes through **your own GitHub
+  account**. Never through Claude, a bot, an AI GitHub App or a cloud agent with its own identity.
+- Commits are authored and committed with your own git name and e-mail. Never `--author` or an AI
+  identity.
+- No `Co-Authored-By` line for Claude or any AI, no "Generated with Claude Code" footer, no session
+  links, and no `claude/` branch names.
+- Check before every push: `git log -1 --format="%an <%ae> | %cn <%ce>%n%B"` and `gh auth status`.
+- Tell the tool to read [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](../AGENTS.md) first. The commit hook
+  and CI reject AI co-author lines.
+- This is about GitHub identity. The course still requires you to record AI help honestly in
+  [ai-usage-log.md](ai-usage-log.md).
+
+## 4. Your tasks, in order
 
 One issue, one branch from `main`, one pull request, reviewed by `Artfever`. Merge your own pull
-requests with a merge commit after approval. Build the thinnest version that meets the issue first.
+requests with a merge commit after approval. Build the thinnest version that meets the issue first,
+then continue until every issue is done.
 
-| Date | Issues | Result by the end of the day |
+| Order | Issues | Done when |
 | --- | --- | --- |
-| Sun 29 Nov | Reviews, #2, #4, #3 (together) | Everything on `main`; shared schemas agreed |
-| Mon 30 Nov | #7, #19, #6 | Verdict engine with tests (gates, sensitivity, what-if); profiles stored |
-| Tue 1 Dec | #10, #18 | Validate workflow with four scorers |
-| Wed 2 Dec | #11, #12 | **One Validate run from the UI to a verdict**; `Artfever` deploys it |
-| Thu 3 Dec | #20, #21, #22 | Critic, idea generators, Discover workflow |
-| Fri 4 Dec | #23, #28, #29, #30 | Full screens, tracing, evaluation, dashboard, behaviour tests |
-| Sat 5 Dec | #32 (together), #33, #34 (together) | Tuned verdict, merge conflict screenshot. **No new features after noon** |
-| Sun 6 Dec | #35 (together) | Report, screenshots, AI-usage log, contribution table. Submit by 8 pm |
+| 1 | Reviews, #2, #4, #3 (together) | Everything on `main`; shared schemas agreed |
+| 2 | #7, #19, #6 | Verdict engine with tests (gates, sensitivity, what-if); profiles stored |
+| 3 | #10, #18 | Validate workflow with four scorers |
+| 4 | #11, #12 | One Validate run from the UI to a verdict; `Artfever` deploys it |
+| 5 | #20, #21, #22 | Critic, idea generators, Discover workflow |
+| 6 | #23, #28, #29, #30 | Full screens, tracing, evaluation, dashboard, behaviour tests |
+| 7 | #32 (together), #33, #34 (together) | Tuned verdict, merge conflict screenshot |
+| 8 | #35 (together) | Report, screenshots, AI-usage log, contribution table |
 
-Start labelling ideas for #32 on Wednesday: it is human work and cannot be rushed.
+Labelling ideas for #32 is manual work, so it can begin alongside earlier tasks.
 
-What `Artfever` owes you, and when: rubrics checked by **Monday**, the scorer answering with a real
-model by **Wednesday**, cluster deployment on request.
+What `Artfever` hands you: checked rubrics before you start the scorers (#18), a scorer answering with
+a real model when it is ready, and cluster deployment on request.
 
-## 4. Using the services on your machine
+## 5. Using the services on your machine
 
 Create `.env` from `.env.example` and set `POSTGRES_PASSWORD`.
 
@@ -104,7 +121,7 @@ embedding all cards on CPU takes a long time.
 You have no GPU, so do not wait for real models: in tests, replay the files in `contracts/examples/`
 through a fake transport, as `services/scorer/tests/test_score.py` does.
 
-## 5. Interfaces you will call
+## 6. Interfaces you will call
 
 | Call | Request | Answer |
 | --- | --- | --- |
@@ -117,7 +134,7 @@ through a fake transport, as `services/scorer/tests/test_score.py` does.
 Details are in the `README.md` of each service. Values for the verdict engine are in
 `config/verdict.yaml`.
 
-## 6. What is not finished on the other side
+## 7. What is not finished on the other side
 
 - No training data, fine-tuned model or comparison yet (#24, #25, #27).
 - The scorer in the cluster uses the untrained base model, which usually abstains or scores badly.

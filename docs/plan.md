@@ -43,23 +43,24 @@ Both members must be able to explain the whole system. Each reviews every pull r
 Estimated effort (S = 1, M = 2, L = 4, shared tasks counted for both) is close to even: about 43
 points for `Artfever` and 46 for `TahaSohail-Goat`. Rebalance at the end of each milestone.
 
-## 3. Milestones
+## 3. Order of work
 
-**Submission: Sunday 6 December 2026, 11:59 pm.** Aim to submit by 8 pm.
+There are no daily targets: both work in this order until the whole project is complete. Submission
+closes on 6 December 2026, 11:59 pm.
 
-| Date | `Artfever` | `TahaSohail-Goat` | Done when |
+| Step | `Artfever` | `TahaSohail-Goat` | Done when |
 | --- | --- | --- | --- |
-| 29 Nov | #17 and the search queries checked, #24 drafts, #3 | Reviews of #36-#47, #2, #4, #3 | Everything on `main`, contracts agreed |
-| 30 Nov | #24 with 60 rows checked by hand | #7, #19, #6 | Verdict engine tested |
-| 1 Dec | #25 training | #10, #18 | Validate workflow with scorers |
-| 2 Dec | #26, #27 | #11, #12 | One Validate run from UI to verdict on Kubernetes |
-| 3 Dec | #5 failing run, labelling for #32 | #20, #21, #22 | Validate and Discover work |
-| 4 Dec | #31, labelling for #32 | #23, #28, #29, #30 | All capabilities present, thin |
-| 5 Dec | #32, #34, screenshots | #32, #33, #34, screenshots | Feature freeze at noon |
-| 6 Dec | #35 | #35 | Submitted |
+| 1 | #17 and the search queries checked, #3 | Reviews of #36-#47, #2, #4, #3 | Everything on `main`, contracts agreed |
+| 2 | #24 with 60 rows checked by hand | #7, #19, #6 | Verdict engine tested |
+| 3 | #25 training | #10, #18 | Validate workflow with scorers |
+| 4 | #26, #27 | #11, #12 | One Validate run from UI to verdict on Kubernetes |
+| 5 | #5 failing run | #20, #21, #22 | Validate and Discover work |
+| 6 | #31 | #23, #28, #29, #30 | All capabilities present |
+| 7 | #32, #34, screenshots | #32, #33, #34, screenshots | Verdict tuned |
+| 8 | #35 | #35 | Submitted |
 
-This is a tight schedule. If a day slips, keep every required capability thin rather than perfecting
-some and missing others. Do not leave Docker, Jenkins or Kubernetes to the end (Guide section 12).
+Keep every required capability thin before perfecting any of them. Do not leave Docker, Jenkins or
+Kubernetes to the end (Guide section 12).
 
 ### Progress on 2026-11-28
 
@@ -84,11 +85,11 @@ starts with #4, #7 and #6. See the [handoff page](handoff-taha.md).
 
 Start #17 during P2 even though it belongs to P3, because two later tasks wait for it.
 
-## 5. Weekly routine
+## 5. Routine
 
-1. Start of week: pick issues, check hand-offs, move anything blocked.
-2. During the week: small pull requests, each reviewed within a day.
-3. End of week: `Artfever` deploys `main` on the laptop, both take screenshots, and each explains
+1. Pick the next issue, check hand-offs, move anything blocked.
+2. Open small pull requests; the other member reviews them promptly.
+3. After each step, `Artfever` deploys `main` on the laptop, both take screenshots, and each explains
    one change the other merged.
 4. Both add to the [AI-usage log](ai-usage-log.md) as they go.
 
@@ -106,7 +107,7 @@ Start #17 during P2 even though it belongs to P3, because two later tasks wait f
 | --- | --- |
 | 24 GB is not enough for everything at once | Run one mode at a time, enforce limits, measure each milestone |
 | One laptop runs all heavy work | Keep data snapshots and scripts in the repository; push often |
-| Eight days left | Follow the dates above, check progress every evening, cut polish first |
+| Little time before submission closes | Follow the order above and cut polish first |
 | Hosted model needs a key and a route out of the cluster | Decide in #3 (decision record 0005) |
 | Source rate limits slow ingestion | Start #13 early, cache, keep a snapshot |
 | Uneven git history | Check authored and reviewed pull requests at each milestone |
