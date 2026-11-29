@@ -71,6 +71,14 @@ fine-tuned model). Not started on `Artfever`'s side: #25, #27, #31, and the join
 Most of the heavy-side work came early, so effort is currently far from even. `TahaSohail-Goat`
 starts with #4, #7 and #6. See the [handoff page](handoff-taha.md).
 
+### Progress on 2026-11-29
+
+`TahaSohail-Goat`'s modules are written and in review: #4, #6, #7, #10, #11, #12, #18 to #23,
+#28 to #30. The labelling tool and 24 unlabelled candidate ideas for #32 and the tuning tool for
+#33 are ready. Left for people: labelling (#32), tuning on those labels (#33), the merge conflict
+(#34, see the [runbook](merge-conflict-runbook.md)), the decisions (#3), screenshots and the final
+report (#35).
+
 ## 4. Hand-offs
 
 | What is handed over | From | To | Unblocks |

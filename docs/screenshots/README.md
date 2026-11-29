@@ -1,6 +1,6 @@
 # Screenshot checklist
 
-Add each image here with a one-line caption.
+Add each image here with a one-line caption. The report ([draft](../report.md)) refers to them.
 
 | Screenshot | Owner |
 | --- | --- |
