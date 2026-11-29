@@ -29,3 +29,4 @@ changed afterwards and why.
 | 2026-11-29 | Claude Code | Review, approve and merge pull requests #49 to #60 under Artfever's account after local and cluster tests | Not yet reviewed | |
 | 2026-11-29 | Claude Code | Find and fix the knowledge base out-of-memory crash and the model server cache growth (#31) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Jenkins success and failure runs; make rollback restore only what a release changed (#5) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Load test of the whole system; fix the slow keyword query and database health check; adjust profile memory (#31) | Not yet reviewed | |

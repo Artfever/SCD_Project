@@ -53,7 +53,8 @@ Starting estimates. Replace them with `kubectl top` measurements under load (iss
 | agentops | 192 Mi | 384 Mi |
 | validators | 160 Mi | 320 Mi |
 | orchestrator, ideation, critic (each) | 128 Mi | 256 Mi |
-| gateway, profile, scouts, tools (each) | 96 Mi | 192 Mi |
+| profile | 128 Mi | 256 Mi |
+| gateway, scouts, tools (each) | 96 Mi | 192 Mi |
 | verdict (2 replicas, each) | 64 Mi | 128 Mi |
 | redis | 64 Mi | 128 Mi |
 | ui | 24 Mi | 64 Mi |
@@ -102,6 +103,31 @@ had 3.6 GB free during a Jenkins build with the cluster running.
 The first real validation had found no evidence because of this crash. Fix: one model inference at a
 time and smaller batches; the CPU limit went from 1 to 2. The model server's prompt cache (8 GiB by
 default) is now off: it had reached 1767 MiB of its 1792 MiB limit, and used 866 MiB afterwards.
+
+## Under load (2026-11-30, whole system, 9,251 cards, model server)
+
+First attempt: Postgres was restarted five times because its health check, with a 1 s timeout, went
+unanswered, and the validations found no evidence. One keyword search took 8.8 s: the query
+recounted the chunk table for every matching row. With the word weights computed once it takes
+89 ms, with the same ranking.
+
+Second attempt, three validations at once (`kubectl top`, every 10 s for 370 s):
+
+| Container | Peak memory | Request / limit | Peak CPU |
+| --- | --- | --- | --- |
+| model server | 1005 MiB | 1024 / 1792 Mi | 3.6 cores |
+| kb | 443 MiB (cgroup peak) | 576 / 1280 Mi | 1.1 cores |
+| profile | 136 MiB | was 96 / 192 Mi, now 128 / 256 Mi | |
+| analyst | 113 MiB | 256 / 768 Mi | |
+| postgres | 93 MiB (503 MiB before the query fix) | 256 / 512 Mi | 0.4 cores |
+| gateway | 73 MiB | 96 / 192 Mi | |
+| every other service | 39 to 50 MiB | | |
+| whole node | 5957 MiB of 7168 MiB | | |
+
+No container was killed or restarted. The validations took about 6 minutes each when three ran at
+once, against about 2 minutes alone: the single CPU model server answers one request at a time and is
+the bottleneck. One Discover run took about 5 minutes. Requests of the small services are higher than
+they need and can be lowered if memory gets tight.
 
 ## Teammate machine
 
