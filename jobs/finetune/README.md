@@ -11,15 +11,17 @@ guide says a hosted model; set `MODEL_URL`, or `FALLBACK_URL` with a key).
 
 ```bash
 cd jobs/finetune
-python -m src.dataset draft --ideas 60 --delay 6   # up to 360 rows, paced, resumable
+python -m src.dataset draft --ideas 85 --delay 4 --ideas-file hard_ideas.jsonl   # paced, resumable
 python -m src.dataset review --reviewer <your-name>   # check rows by hand, correct scores
 python -m src.dataset report               # rows, checked rows, coverage of dimensions and levels
 python -m src.dataset split --input data/drafts.jsonl --out data      # train.jsonl, test.jsonl
 ```
 
 - Ideas are cards sampled across topics. Evidence comes from other cards, never the idea itself.
-- Feasibility and learning are drafted for one of six sample students, with features computed by
-  the validators' own code, as in production.
+- Feasibility, learning and risk carry features computed by the validators' own code, as in
+  production. Feasibility and learning are judged for one of six sample students.
+- `hard_ideas.jsonl` holds 22 hand-written risky or oversized ideas (AI-drafted, check them), because
+  sampled products rarely score low on risk or feasibility. None comes from the labelled set.
 - Abstentions are skipped and remembered in `drafts.abstained.txt`; failures are tried again on the
   next run. Draft more ideas than the minimum needs.
 - Review offers the least checked dimension first. Only a person may mark a row as checked.

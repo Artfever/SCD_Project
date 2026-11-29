@@ -31,6 +31,14 @@ class ScoringError(Exception):
     """No backend gave a usable answer."""
 
 
+class UncitedAnswer(ValueError):
+    """A score that cites no evidence."""
+
+    def __init__(self, answer: "ModelAnswer") -> None:
+        super().__init__("the score cites no evidence")
+        self.answer = answer
+
+
 class ModelAnswer(BaseModel):
     score: float | None = Field(default=None, ge=0, le=5)
     confidence: float = Field(default=0.0, ge=0, le=1)
@@ -117,8 +125,10 @@ def parse_answer(content: str, request: ScoreRequest) -> ModelAnswer:
         raise ValueError("score is missing")
     given = {item.evidence_id for item in request.evidence}
     cited = {value.strip("[] ") for value in answer.evidence_ids}
-    if not cited or not cited <= given:
-        raise ValueError("evidence ids are missing or invented")
+    if not cited:
+        raise UncitedAnswer(answer)
+    if unknown := cited - given:
+        raise ValueError(f"unknown evidence ids: {', '.join(sorted(unknown)[:3])}")
     answer.evidence_ids = sorted(cited)
     return answer
 
@@ -135,6 +145,7 @@ class Scorer:
     def score(self, request: ScoreRequest) -> DimensionScore:
         if not request.evidence:
             return self._result(request, ModelAnswer(reason="No evidence was given."), "none")
+        uncited: tuple[ModelAnswer, str] | None = None
         for position, backend in enumerate(self.backends):
             if position:
                 self.metrics["fallbacks"] += 1
@@ -145,11 +156,19 @@ class Scorer:
                 except (httpx2.HTTPError, KeyError, IndexError, TypeError) as error:
                     self.metrics["backend_errors"] += 1
                     log.warning("%s failed: %s", backend.model, type(error).__name__)
+                except UncitedAnswer as error:
+                    self.metrics["invalid_outputs"] += 1
+                    log.warning("%s gave a score without evidence", backend.model)
+                    uncited = (error.answer, backend.model)
                 except (ValueError, ValidationError) as error:
                     self.metrics["invalid_outputs"] += 1
                     log.warning("%s gave an invalid answer: %s", backend.model, error)
                 else:
                     return self._result(request, answer, backend.model)
+        if uncited is not None:
+            # Retries and the fallback are used up: every score needs evidence, so abstain
+            answer, model = uncited
+            return self._result(request, answer.model_copy(update={"abstain": True}), model)
         raise ScoringError("no model gave a valid answer" if self.backends else "no model set")
 
     def _ask(self, backend: Backend, request: ScoreRequest) -> str:
