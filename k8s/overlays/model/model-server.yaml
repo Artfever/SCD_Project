@@ -16,7 +16,9 @@ spec:
           imagePullPolicy: Never
           args:
             [--model, /models/model.gguf, --host, 127.0.0.1, --port, "8080",
-             --ctx-size, "4096", --threads, "4", --parallel, "1"]
+             --ctx-size, "4096", --threads, "4", --parallel, "1",
+             # The prompt cache may otherwise grow to 8 GiB, far past the memory limit
+             --cache-ram, "0", --ctx-checkpoints, "0"]
           startupProbe:
             exec: { command: [curl, -fsS, "http://127.0.0.1:8080/health"] }
             periodSeconds: 5
