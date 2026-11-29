@@ -4,3 +4,5 @@ configMapGenerator:
   - name: prompts-config
     files:
       - critic_judge.yaml
+      - ideation_ideator.yaml
+      - ideation_skeptic.yaml
