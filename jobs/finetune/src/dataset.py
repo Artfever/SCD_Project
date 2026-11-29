@@ -10,7 +10,9 @@ import argparse
 import hashlib
 import json
 import os
+import subprocess
 import sys
+import time
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -31,6 +33,8 @@ MIN_ROWS = 300
 MIN_CHECKED = 60
 TEST_SHARE = 0.2
 EVIDENCE = 5
+# Failures in a row after which drafting stops, for example when a daily quota is used up
+MAX_FAILURES = 8
 # Queries spread over the card collection so that ideas differ
 TOPICS = (
     "productivity",
@@ -51,6 +55,88 @@ TOPICS = (
 )
 
 Row = dict[str, Any]
+Features = Callable[[str, str], dict[str, Row]]
+
+# These two rubrics judge an idea for one student, so they need numbers about that student
+STUDENT_DIMENSIONS = ("feasibility", "learning")
+# Varied students: from one with a few free hours to a team with many
+PROFILES: tuple[Row, ...] = tuple(
+    {
+        "user_id": f"sample_{number}",
+        "skills": skills,
+        "hours_per_week": hours,
+        "weeks_available": weeks,
+        "team_size": team,
+        "compute": compute,
+        "goal": "portfolio",
+        "interests": interests,
+        "version": 1,
+    }
+    for number, (skills, hours, weeks, team, compute, interests) in enumerate(
+        [
+            (["python", "react"], 15, 12, 2, "laptop", ["education", "productivity"]),
+            ([], 2, 6, 1, "laptop", ["games"]),
+            (["excel"], 4, 8, 1, "laptop", ["finance"]),
+            (["python", "machine learning"], 10, 10, 1, "free_gpu", ["ai", "data"]),
+            (["javascript"], 6, 8, 1, "laptop", ["web", "design"]),
+            (["python", "react", "docker", "kubernetes"], 25, 16, 2, "paid", ["devtools"]),
+        ]
+    )
+)
+
+# Runs inside the validators folder, so that the production code computes the features
+FEATURE_SCRIPT = """
+import json, sys
+from src.agents.feasibility import NOT_DEMONSTRABLE
+from src.effort import estimate
+from src.models import Idea, Profile
+from src.text import terms
+
+data = json.load(sys.stdin)
+idea, profile = Idea(**data["idea"]), Profile(**data["profile"])
+effort = estimate(idea, profile, {})
+text = f"{idea.title}. {idea.description}"
+topics = terms(text) | terms(*effort.required_skills, *(c.key for c in effort.components))
+print(json.dumps({
+    "feasibility": {
+        "estimated_hours": effort.hours,
+        "available_hours": profile.available_hours,
+        "skill_overlap": effort.skill_overlap,
+        "compute_needed": effort.compute_needed,
+        "components": [c.key for c in effort.components],
+    },
+    "learning": {
+        "wanted_skill_overlap": len(terms(*profile.interests) & topics),
+        "new_skills": sorted(set(effort.required_skills) - set(effort.matched_skills)),
+        "demonstrable_output": not NOT_DEMONSTRABLE.search(text),
+    },
+}))
+"""
+
+
+def validator_features(folder: Path) -> Features:
+    """Features for an idea and a sample student, computed by services/validators."""
+
+    def features(idea_id: str, text: str) -> dict[str, Row]:
+        number = int(hashlib.sha256(idea_id.encode()).hexdigest(), 16) % len(PROFILES)
+        title = text.split(". ")[0][:200] or "idea"
+        data = {
+            "idea": {"title": title, "description": text.ljust(10)[:4000]},
+            "profile": PROFILES[number],
+        }
+        done = subprocess.run(
+            [sys.executable, "-c", FEATURE_SCRIPT],
+            cwd=folder,
+            input=json.dumps(data),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=True,
+        )
+        result: dict[str, Row] = json.loads(done.stdout)
+        return result
+
+    return features
 
 
 def read_rows(path: Path) -> list[Row]:
@@ -108,16 +194,29 @@ def draft(
     path: Path,
     count: int,
     excluded: set[str],
+    delay: float = 0.0,
+    sleep: Callable[[float], None] = time.sleep,
+    features: Features | None = None,
 ) -> Counter[str]:
-    """Append drafted rows. Safe to stop and run again: finished pairs are skipped."""
+    """Append drafted rows. Safe to stop and run again: finished pairs are skipped.
+
+    `delay` seconds pass between two requests, to stay under the rate limit of a hosted model.
+    """
     rows = read_rows(path)
     done = {(row["idea_id"], row["dimension"]) for row in rows}
+    # Pairs the model abstained on are remembered, so that a rerun does not pay for them again
+    abstained_file = path.with_suffix(".abstained.txt")
+    if abstained_file.exists():
+        lines = abstained_file.read_text("utf-8").splitlines()
+        done |= {(idea, dimension) for idea, dimension in (line.split() for line in lines)}
     result: Counter[str] = Counter()
+    failures = 0
     for idea in sample_ideas(kb, count, excluded):
         response = kb.get(f"/cards/{idea['card_id']}")
         response.raise_for_status()
         card = response.json()
-        text = f"{card['name']}. {card['summary']}"[:1000]
+        parts = dict.fromkeys([card["name"], card["summary"]])
+        text = ". ".join(parts)[:1000]
         found = kb.post("/search", json={"query": text[:500], "k": EVIDENCE + 1})
         found.raise_for_status()
         evidence = [
@@ -125,13 +224,30 @@ def draft(
             for h in found.json()["results"]
             if h["card_id"] != idea["card_id"]
         ][:EVIDENCE]
+        student: dict[str, Row] = {}
         for dimension in DIMENSIONS:
             if (idea["card_id"], dimension) in done:
                 continue
             request = {"rubric": rubrics[dimension], "idea": text, "evidence": evidence}
+            if features is not None and dimension in STUDENT_DIMENSIONS:
+                student = student or features(idea["card_id"], text)
+                request["features"] = student[dimension]
+            if delay and (result or failures):
+                sleep(delay)
             answer = scorer.post("/score", json=request)
-            if answer.status_code != 200 or answer.json()["abstained"]:
+            if answer.status_code != 200:
+                result["failed"] += 1
+                failures += 1
+                if failures >= MAX_FAILURES:
+                    result["stopped"] = 1
+                    return result
+                continue
+            failures = 0
+            if answer.json()["abstained"]:
                 result["skipped"] += 1
+                abstained_file.parent.mkdir(parents=True, exist_ok=True)
+                with abstained_file.open("a", encoding="utf-8") as log:
+                    log.write(f"{idea['card_id']} {dimension}\n")
                 continue
             # The exact messages the model receives in production
             messages = scorer.post("/prompt", json=request)
@@ -218,7 +334,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--input", type=Path, default=Path("data/drafts.jsonl"))
     parser.add_argument("--ideas", type=int, default=60)
+    parser.add_argument("--delay", type=float, default=0.0, help="seconds between requests")
     parser.add_argument("--rubrics", type=Path, default=Path("../../rubrics"))
+    parser.add_argument("--validators", type=Path, default=Path("../../services/validators"))
     parser.add_argument("--exclude", type=Path, help="file with card ids of the labelled set")
     parser.add_argument("--reviewer", default=os.environ.get("USERNAME", ""))
     args = parser.parse_args(argv)
@@ -229,7 +347,20 @@ def main(argv: list[str] | None = None) -> int:
             base_url=os.environ.get("SCORER_URL", "http://127.0.0.1:8002"), timeout=300
         )
         rubrics = load_rubrics(args.rubrics)
-        print(dict(draft(kb, scorer, rubrics, args.path, args.ideas, excluded)))
+        result = draft(
+            kb,
+            scorer,
+            rubrics,
+            args.path,
+            args.ideas,
+            excluded,
+            args.delay,
+            features=validator_features(args.validators),
+        )
+        print(dict(result))
+        if result["stopped"]:
+            print("stopped after repeated failures: check the model quota, then run again")
+            return 1
     elif args.command == "review":
         if not args.reviewer:
             parser.error("--reviewer is required")

@@ -11,14 +11,17 @@ guide says a hosted model; set `MODEL_URL`, or `FALLBACK_URL` with a key).
 
 ```bash
 cd jobs/finetune
-python -m src.dataset draft --ideas 60     # up to 360 rows into data/drafts.jsonl, resumable
+python -m src.dataset draft --ideas 60 --delay 6   # up to 360 rows, paced, resumable
 python -m src.dataset review --reviewer <your-name>   # check rows by hand, correct scores
 python -m src.dataset report               # rows, checked rows, coverage of dimensions and levels
 python -m src.dataset split --input data/drafts.jsonl --out data      # train.jsonl, test.jsonl
 ```
 
 - Ideas are cards sampled across topics. Evidence comes from other cards, never the idea itself.
-- Abstentions and failures are skipped, so draft more ideas than the minimum needs.
+- Feasibility and learning are drafted for one of six sample students, with features computed by
+  the validators' own code, as in production.
+- Abstentions are skipped and remembered in `drafts.abstained.txt`; failures are tried again on the
+  next run. Draft more ideas than the minimum needs.
 - Review offers the least checked dimension first. Only a person may mark a row as checked.
 - Split is by idea. The test set holds hand-checked rows only.
 - Pass `--exclude` with the card ids of the labelled verdict set (#32): those must never be trained on.

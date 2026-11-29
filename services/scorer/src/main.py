@@ -7,7 +7,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
 
 from src.models import DimensionScore, ScoreRequest
-from src.scoring import Backend, Scorer, ScoringError, backends_from_env, prompt
+from src.scoring import (
+    Backend,
+    Scorer,
+    ScoringError,
+    api_url,
+    backends_from_env,
+    prompt,
+)
 
 SERVICE = "scorer"
 METRICS = ("scores", "abstentions", "invalid_outputs", "backend_errors", "fallbacks")
@@ -37,7 +44,7 @@ def create_app(
         for backend in scorer.backends:
             try:
                 headers = {"Authorization": f"Bearer {backend.api_key}"} if backend.api_key else {}
-                url = f"{backend.url.rstrip('/')}/v1/models"
+                url = api_url(backend.url, "/models")
                 scorer.client.get(url, headers=headers, timeout=3).raise_for_status()
             except httpx2.HTTPError:
                 continue
