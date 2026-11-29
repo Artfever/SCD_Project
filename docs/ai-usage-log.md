@@ -13,3 +13,4 @@ changed afterwards and why.
 | 2026-11-28 | Claude Code | Scouts M4 (#13): connectors, CronJobs and tests | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Knowledge base M6 (#8): schema, search API, seed cards, tests | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Ingestion M6i (#14): job, tests, collected snapshot of 9,251 cards | Not yet reviewed | |
+| 2026-11-28 | Claude Code | Retrieval (#15): embeddings, hybrid search, reranker, evaluation queries and judgements, CI gate | Not yet reviewed | |

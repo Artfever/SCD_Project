@@ -14,6 +14,7 @@ import pytest
 from src.database import Database
 from src.repository import Repository
 
+os.environ["SEARCH_MODELS"] = "off"
 URL = os.environ.get("TEST_DATABASE_URL", "")
 
 
