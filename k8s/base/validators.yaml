@@ -37,6 +37,11 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: rubrics, mountPath: /app/rubrics, readOnly: true }
+      volumes:
+        - name: rubrics
+          configMap: { name: rubrics }
 ---
 apiVersion: v1
 kind: Service
