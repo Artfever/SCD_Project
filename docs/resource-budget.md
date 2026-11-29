@@ -47,7 +47,7 @@ Starting estimates. Replace them with `kubectl top` measurements under load (iss
 | --- | --- | --- |
 | scorer | 96 Mi | 192 Mi |
 | model server beside the scorer (overlay `k8s/overlays/model`) | 1024 Mi | 1792 Mi |
-| kb | 768 Mi | 1280 Mi |
+| kb | 576 Mi | 1280 Mi |
 | analyst | 256 Mi | 768 Mi |
 | postgres (with pgvector) | 256 Mi | 512 Mi |
 | agentops | 192 Mi | 384 Mi |
@@ -90,6 +90,18 @@ server and knowledge base are the two to watch.
 
 The node is closer to its limit than estimated. Stop Jenkins before loading large data sets. Windows
 had 3.6 GB free during a Jenkins build with the cluster running.
+
+## Load test of the knowledge base (2026-11-29, 9,251 cards)
+
+| Case | Result | Peak memory |
+| --- | --- | --- |
+| Before: 8 concurrent searches | all 24 failed, container `OOMKilled` | over the 1280 MiB limit |
+| After: 8 concurrent searches | 24 of 24 succeeded | 434 MiB |
+| After: 16 concurrent searches | 64 of 64 succeeded, about 2 s each at 1 CPU | 437 MiB |
+
+The first real validation had found no evidence because of this crash. Fix: one model inference at a
+time and smaller batches; the CPU limit went from 1 to 2. The model server's prompt cache (8 GiB by
+default) is now off: it had reached 1767 MiB of its 1792 MiB limit, and used 866 MiB afterwards.
 
 ## Teammate machine
 
