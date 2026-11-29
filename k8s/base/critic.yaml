@@ -37,6 +37,11 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: prompts, mountPath: /app/prompts, readOnly: true }
+      volumes:
+        - name: prompts
+          configMap: { name: prompts-config }
 ---
 apiVersion: v1
 kind: Service
