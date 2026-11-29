@@ -1,6 +1,8 @@
 # Course documents: local only, never push
 Project.pdf
 Project_Guide.pdf
+/Project_SCD.md
+/Project_Guide.md
 
 # Secrets and local settings
 .env

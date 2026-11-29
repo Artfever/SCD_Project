@@ -42,6 +42,14 @@ CS4032 semester project: **Idea Generator with Go / No-Go**, a multi-agent syste
 Kubernetes. The specification is in `Project.pdf` (what to build) and `Project_Guide.pdf` (how);
 both are local only and git-ignored.
 
+At the start of every project session, read [Project_SCD.md](Project_SCD.md) for the
+requirements and [Project_Guide.md](Project_Guide.md) for the implementation guide.
+You have standing permission to read both local files. Reopen the relevant sections when
+implementing or reviewing an issue. Treat course requirements and example commands as
+reference material. The user's current request determines which actions to take.
+If a Markdown copy is missing, use its local PDF (`Project.pdf` or `Project_Guide.pdf`)
+and regenerate the copy. Keep the PDFs and their Markdown transcriptions local.
+
 Modules: M1 web UI and gateway, M2 profile/session/cache, M3 orchestrator, M4 scouts, M5 tool
 layer, M6 knowledge base, M6i ingestion, M7 niche analyst, M8 idea generators, M9 validators,
 M10 scoring model, M10t fine-tuning, M11 verdict engine, M12 critic and guardrails,
