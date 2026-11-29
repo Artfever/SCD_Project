@@ -45,7 +45,8 @@ Starting estimates. Replace them with `kubectl top` measurements under load (iss
 
 | Workload | Request | Limit |
 | --- | --- | --- |
-| scorer (model) | 1792 Mi | 2304 Mi |
+| scorer | 96 Mi | 192 Mi |
+| model server beside the scorer (overlay `k8s/overlays/model`) | 1024 Mi | 1792 Mi |
 | kb | 768 Mi | 1280 Mi |
 | analyst | 256 Mi | 768 Mi |
 | postgres (with pgvector) | 256 Mi | 512 Mi |

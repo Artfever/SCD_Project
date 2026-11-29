@@ -91,7 +91,15 @@ services:
   scorer:
     profiles: [app]
     build: ./services/scorer
-    mem_limit: 2g
+    mem_limit: 256m
+    environment:
+      # Ollama on the host by default
+      MODEL_URL: ${MODEL_URL:-http://host.docker.internal:11434}
+      MODEL_NAME: ${MODEL_NAME:-qwen2.5:1.5b}
+      FALLBACK_URL: ${FALLBACK_URL:-}
+      FALLBACK_MODEL: ${FALLBACK_MODEL:-}
+      FALLBACK_API_KEY: ${FALLBACK_API_KEY:-}
+    ports: ["127.0.0.1:8002:8000"]
 
   verdict:
     profiles: [app]

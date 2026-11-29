@@ -146,6 +146,7 @@ jobs:
         run: |
           set -o pipefail
           kubectl kustomize k8s/base | "$RUNNER_TEMP/kubeconform" -strict -summary
+          kubectl kustomize k8s/overlays/model | "$RUNNER_TEMP/kubeconform" -strict -summary
       - name: Validate Compose file
         env:
           POSTGRES_PASSWORD: ci-only
