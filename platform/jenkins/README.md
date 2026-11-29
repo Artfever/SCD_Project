@@ -11,9 +11,16 @@ This starts the cluster, then Jenkins (1.5 GB limit) and a registry. Jenkins is 
 The job `deliver` is created from `casc.yaml`; the kubeconfig is a Jenkins credential generated into
 `secrets/` (git-ignored).
 
-First run (2026-11-28, branch `ci/5-jenkins`): success in about 10 minutes, with Jenkins using
-680 MiB. `scripts/rollback.sh` was run by hand and worked; the pipeline's own failure path has not
-been triggered yet.
+Runs recorded for the report:
+
+| Build | Date | Branch | Result |
+| --- | --- | --- | --- |
+| 1 | 2026-11-28 | `ci/5-jenkins` | Success, about 10 minutes, Jenkins using 680 MiB |
+| 2 | 2026-11-30 | `main` (7f0496a) | Success, about 5 minutes, 16 smoke and 10 network checks |
+| 3 | 2026-11-30 | a temporary branch whose gateway never became ready | Failed in Deploy after 6 minutes and rolled back; the smoke test passed afterwards |
+
+Build 3 showed that the first rollback script also moved deployments the release had not changed.
+It now restores only what the release changed, to the revision that ran before.
 
 Stages: build and tag by commit SHA, push to the registry, pull into the cluster, deploy, smoke and
 NetworkPolicy tests, nightly evaluation once `k8s/eval-job.yaml` exists (#29). A failure after the

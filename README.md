@@ -145,6 +145,7 @@ Useful commands:
 kubectl get pods -n idea-validator
 kubectl top pods -n idea-validator
 kubectl rollout undo deploy/gateway -n idea-validator
+bash scripts/rollback.sh              # undo the last release made by deploy.sh
 ```
 
 ## CI/CD
