@@ -24,6 +24,9 @@ services:
   ui:
     profiles: [app]
     build: ./services/ui
+    environment:
+      # Where the browser reaches the gateway
+      API_URL: http://127.0.0.1:8000
     ports: ["127.0.0.1:8080:8080"]
     mem_limit: 64m
 
@@ -31,17 +34,35 @@ services:
     profiles: [app]
     build: ./services/gateway
     mem_limit: 256m
+    environment:
+      # Empty means a random key: logins then end when the container restarts
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://127.0.0.1:8080,http://localhost:8080
     ports: ["127.0.0.1:8000:8000"]
+    depends_on: [profile, orchestrator, redis]
 
   profile:
     profiles: [app]
     build: ./services/profile
     mem_limit: 256m
+    environment:
+      PGHOST: postgres
+      PGUSER: postgres
+      PGDATABASE: scd
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
 
   orchestrator:
     profiles: [app]
     build: ./services/orchestrator
     mem_limit: 256m
+    volumes: [./config:/app/config:ro]
 
   scouts:
     profiles: [app]
@@ -83,11 +104,13 @@ services:
     profiles: [app]
     build: ./services/ideation
     mem_limit: 256m
+    volumes: [./prompts:/app/prompts:ro]
 
   validators:
     profiles: [app]
     build: ./services/validators
     mem_limit: 256m
+    volumes: [./rubrics:/app/rubrics:ro]
 
   scorer:
     profiles: [app]
@@ -106,16 +129,33 @@ services:
     profiles: [app]
     build: ./services/verdict
     mem_limit: 256m
+    volumes: [./config:/app/config:ro]
 
   critic:
     profiles: [app]
     build: ./services/critic
     mem_limit: 256m
+    volumes: [./prompts:/app/prompts:ro]
 
   agentops:
     profiles: [app]
     build: ./services/agentops
     mem_limit: 256m
+    volumes:
+      - traces:/app/traces
+      - ./config:/app/config:ro
+      - ./rubrics:/app/rubrics:ro
+      - ./prompts:/app/prompts:ro
+
+  evaluation:
+    profiles: [jobs]
+    build: ./jobs/evaluation
+    mem_limit: 256m
+    volumes:
+      - ./eval/labelled:/app/labelled:ro
+      - ./config:/app/config:ro
+      - eval-results:/app/results
+    depends_on: [gateway]
 
   ingestion:
     profiles: [jobs]
@@ -129,3 +169,5 @@ services:
 volumes:
   postgres-data:
   scd-data:
+  traces:
+  eval-results:

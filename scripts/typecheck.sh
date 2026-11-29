@@ -11,3 +11,9 @@ for dir in services/*/ jobs/*/; do
   extra=$([ -f "${dir}tests_support.py" ] && echo tests_support.py || true)
   (cd "$dir" && "$PYTHON" -m mypy --config-file ../../pyproject.toml src tests $extra)
 done
+
+# The cross-service suites, and the stand-in database that runs inside the profile service
+echo "== mypy eval/behaviour"
+(cd eval/behaviour && "$PYTHON" -m mypy --config-file ../../pyproject.toml tests)
+(cd services/profile &&
+  "$PYTHON" -m mypy --config-file ../../pyproject.toml src ../../eval/behaviour/support/memory_profile.py)
