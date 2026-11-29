@@ -1,0 +1,43 @@
+{
+  "run_id": "run_90",
+  "records": [
+    {
+      "run_id": "run_90",
+      "parent_step": null,
+      "model": null,
+      "cache_hit": false,
+      "error": null,
+      "retries": 0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "cost_usd": 0,
+      "ts": "2026-11-29T10:00:00Z",
+      "step_id": 1,
+      "agent": "competition_scorer",
+      "kind": "tool_call",
+      "tool": "search_kb",
+      "input": "{\"query\": \"board export\"}",
+      "output": "{\"results\": []}",
+      "latency_ms": 930
+    },
+    {
+      "run_id": "run_90",
+      "parent_step": 1,
+      "model": "scorer-lora@v2",
+      "cache_hit": false,
+      "error": null,
+      "retries": 0,
+      "tokens_in": 812,
+      "tokens_out": 140,
+      "cost_usd": 0.0004,
+      "ts": "2026-11-29T10:00:00Z",
+      "step_id": 2,
+      "agent": "competition_scorer",
+      "kind": "llm_call",
+      "tool": "score",
+      "input": "IDEA: ...",
+      "output": "{\"score\": 3.5}",
+      "latency_ms": 1500
+    }
+  ]
+}

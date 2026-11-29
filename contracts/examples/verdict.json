@@ -1,0 +1,300 @@
+{
+  "idea_id": "idea_5",
+  "version": 1,
+  "run_id": "run_90",
+  "goal": "portfolio",
+  "verdict": "GO",
+  "stability": "BORDERLINE",
+  "score": 70.5,
+  "confidence": 0.8367,
+  "gates": {
+    "evidence": "pass",
+    "feasibility": "pass",
+    "risk": "pass",
+    "duplicate": "pass"
+  },
+  "reason": "Score 70.5 reaches 70 with no weak spot.",
+  "missing": [],
+  "weights": {
+    "demand_pain": 15.0,
+    "competition": 15.0,
+    "differentiation": 15.0,
+    "feasibility": 25.0,
+    "risk": 10.0,
+    "learning": 20.0
+  },
+  "thresholds": {
+    "T_go": 70.0,
+    "T_no": 50.0,
+    "floor": 1.5
+  },
+  "scores": [
+    {
+      "dimension": "demand_pain",
+      "score": 3.5,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "card_0#c0",
+        "card_1#c0",
+        "card_2#c0",
+        "card_3#c0",
+        "card_4#c0"
+      ],
+      "features": {},
+      "reason": "test",
+      "rubric_version": "demand_pain@v1",
+      "model": "test",
+      "abstained": false
+    },
+    {
+      "dimension": "competition",
+      "score": 2.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "card_0#c0",
+        "card_1#c0",
+        "card_2#c0",
+        "card_3#c0",
+        "card_4#c0"
+      ],
+      "features": {},
+      "reason": "test",
+      "rubric_version": "competition@v1",
+      "model": "test",
+      "abstained": false
+    },
+    {
+      "dimension": "differentiation",
+      "score": 3.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "card_0#c0",
+        "card_1#c0",
+        "card_2#c0",
+        "card_3#c0",
+        "card_4#c0"
+      ],
+      "features": {},
+      "reason": "test",
+      "rubric_version": "differentiation@v1",
+      "model": "test",
+      "abstained": false
+    },
+    {
+      "dimension": "feasibility",
+      "score": 4.0,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "card_0#c0",
+        "card_1#c0",
+        "card_2#c0",
+        "card_3#c0",
+        "card_4#c0"
+      ],
+      "features": {},
+      "reason": "test",
+      "rubric_version": "feasibility@v1",
+      "model": "test",
+      "abstained": false
+    },
+    {
+      "dimension": "risk",
+      "score": 3.5,
+      "confidence": 0.6,
+      "evidence_ids": [
+        "card_0#c0",
+        "card_1#c0",
+        "card_2#c0",
+        "card_3#c0",
+        "card_4#c0"
+      ],
+      "features": {},
+      "reason": "test",
+      "rubric_version": "risk@v1",
+      "model": "test",
+      "abstained": false
+    },
+    {
+      "dimension": "learning",
+      "score": 4.5,
+      "confidence": 0.8,
+      "evidence_ids": [
+        "card_0#c0",
+        "card_1#c0",
+        "card_2#c0",
+        "card_3#c0",
+        "card_4#c0"
+      ],
+      "features": {},
+      "reason": "test",
+      "rubric_version": "learning@v1",
+      "model": "test",
+      "abstained": false
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "card_0#c0",
+      "card_id": "card_0",
+      "source": "hackernews",
+      "url": "https://example.org/0"
+    },
+    {
+      "evidence_id": "card_1#c0",
+      "card_id": "card_1",
+      "source": "github",
+      "url": "https://example.org/1"
+    },
+    {
+      "evidence_id": "card_2#c0",
+      "card_id": "card_2",
+      "source": "devto",
+      "url": "https://example.org/2"
+    },
+    {
+      "evidence_id": "card_3#c0",
+      "card_id": "card_3",
+      "source": "hackernews",
+      "url": "https://example.org/3"
+    },
+    {
+      "evidence_id": "card_4#c0",
+      "card_id": "card_4",
+      "source": "github",
+      "url": "https://example.org/4"
+    }
+  ],
+  "facts": {
+    "estimated_hours": 100.0,
+    "available_hours": 240.0,
+    "blockers": [],
+    "duplicate": null
+  },
+  "weakest_dimension": "competition",
+  "what_would_make_go": [
+    {
+      "change": "Raise Feasibility from 4 to 4.5",
+      "dimension": "feasibility",
+      "new_value": 4.5,
+      "new_score": 73.0,
+      "new_verdict": "GO",
+      "stability": "STABLE",
+      "change_request": {
+        "dimension": "feasibility",
+        "score": 4.5,
+        "available_hours": null,
+        "estimated_hours": null,
+        "clear_blockers": null
+      }
+    },
+    {
+      "change": "Raise Learning and portfolio value from 4.5 to 5",
+      "dimension": "learning",
+      "new_value": 5.0,
+      "new_score": 72.5,
+      "new_verdict": "GO",
+      "stability": "STABLE",
+      "change_request": {
+        "dimension": "learning",
+        "score": 5.0,
+        "available_hours": null,
+        "estimated_hours": null,
+        "clear_blockers": null
+      }
+    },
+    {
+      "change": "Raise Demand and pain from 3.5 to 4",
+      "dimension": "demand_pain",
+      "new_value": 4.0,
+      "new_score": 72.0,
+      "new_verdict": "GO",
+      "stability": "STABLE",
+      "change_request": {
+        "dimension": "demand_pain",
+        "score": 4.0,
+        "available_hours": null,
+        "estimated_hours": null,
+        "clear_blockers": null
+      }
+    }
+  ],
+  "flips_if": [
+    {
+      "change": "Feasibility drops from 4 to 3.5",
+      "dimension": "feasibility",
+      "new_value": 3.5,
+      "new_score": 68.0,
+      "new_verdict": "PIVOT",
+      "stability": "BORDERLINE",
+      "change_request": {
+        "dimension": "feasibility",
+        "score": 3.5,
+        "available_hours": null,
+        "estimated_hours": null,
+        "clear_blockers": null
+      }
+    },
+    {
+      "change": "Learning and portfolio value drops from 4.5 to 4",
+      "dimension": "learning",
+      "new_value": 4.0,
+      "new_score": 68.5,
+      "new_verdict": "PIVOT",
+      "stability": "BORDERLINE",
+      "change_request": {
+        "dimension": "learning",
+        "score": 4.0,
+        "available_hours": null,
+        "estimated_hours": null,
+        "clear_blockers": null
+      }
+    },
+    {
+      "change": "Demand and pain drops from 3.5 to 3",
+      "dimension": "demand_pain",
+      "new_value": 3.0,
+      "new_score": 69.0,
+      "new_verdict": "PIVOT",
+      "stability": "BORDERLINE",
+      "change_request": {
+        "dimension": "demand_pain",
+        "score": 3.0,
+        "available_hours": null,
+        "estimated_hours": null,
+        "clear_blockers": null
+      }
+    }
+  ],
+  "sensitivity": {
+    "runs": 14,
+    "flipped": 4,
+    "flips": [
+      {
+        "change": "Competition weight raised by 20%",
+        "verdict": "PIVOT",
+        "score": 69.42
+      },
+      {
+        "change": "Feasibility weight lowered by 20%",
+        "verdict": "PIVOT",
+        "score": 69.87
+      },
+      {
+        "change": "Learning and portfolio value weight lowered by 20%",
+        "verdict": "PIVOT",
+        "score": 69.53
+      },
+      {
+        "change": "Risk scored 1 point lower",
+        "verdict": "PIVOT",
+        "score": 68.5
+      }
+    ]
+  },
+  "challenge": [],
+  "versions": {
+    "engine": "m11@v1",
+    "rubrics": "competition@v1,demand_pain@v1,differentiation@v1,feasibility@v1,learning@v1,risk@v1",
+    "profile_weights": "w1"
+  }
+}
