@@ -5,9 +5,20 @@ from typing import Any
 
 import httpx2
 
-from src.dataset import DIMENSIONS, draft, load_rubrics, main, read_rows, report, review, split
+from src.dataset import (
+    DIMENSIONS,
+    draft,
+    load_rubrics,
+    main,
+    read_rows,
+    report,
+    review,
+    split,
+    validator_features,
+)
 
 RUBRICS = Path(__file__).resolve().parents[3] / "rubrics"
+VALIDATORS = RUBRICS.parent / "services" / "validators"
 
 
 def fake_services() -> tuple[httpx2.Client, httpx2.Client]:
@@ -96,3 +107,50 @@ def test_report_says_what_is_missing(tmp_path: Path) -> None:
     assert any("risk" in p for p in problems)
     assert main(["report", "--file", str(tmp_path / "d.jsonl")]) == 1
     assert main(["split", "--input", str(tmp_path / "d.jsonl"), "--out", str(tmp_path / "o")]) == 0
+
+
+def test_drafting_is_paced_and_stops_when_the_model_keeps_failing(tmp_path: Path) -> None:
+    kb, _ = fake_services()
+    asked: list[str] = []
+    slept: list[float] = []
+
+    def broken(request: httpx2.Request) -> httpx2.Response:
+        asked.append(request.url.path)
+        return httpx2.Response(502)
+
+    scorer = httpx2.Client(base_url="http://scorer", transport=httpx2.MockTransport(broken))
+    rubrics = load_rubrics(RUBRICS)
+    result = draft(kb, scorer, rubrics, tmp_path / "d.jsonl", 5, set(), 4.0, slept.append)
+    assert (result["failed"], result["stopped"]) == (8, 1)
+    assert len(asked) == 8
+    assert slept == [4.0] * 7
+
+
+def test_features_come_from_the_validators_and_vary_by_student() -> None:
+    features = validator_features(VALIDATORS)
+    first = features("card_1", "Lecture flashcards. A web app with a database and user accounts")
+    assert first["feasibility"]["estimated_hours"] > 0
+    assert {"wanted_skill_overlap", "new_skills", "demonstrable_output"} <= set(first["learning"])
+    hours = {
+        features(f"card_{n}", "A web app")["feasibility"]["available_hours"] for n in range(12)
+    }
+    assert len(hours) > 1
+
+
+def test_only_student_rubrics_get_features_and_abstentions_are_remembered(tmp_path: Path) -> None:
+    kb, scorer = fake_services()
+    asked: list[dict[str, Any]] = []
+    scorer.event_hooks = {"request": [lambda r: asked.append(json.loads(r.content))]}
+    path = tmp_path / "d.jsonl"
+    rubrics = load_rubrics(RUBRICS)
+
+    def features(idea: str, text: str) -> dict[str, Any]:
+        return {"feasibility": {"estimated_hours": 1}, "learning": {"new_skills": []}}
+
+    draft(kb, scorer, rubrics, path, 2, set(), features=features)
+    sent = {r["rubric"]["dimension"]: r.get("features") for r in asked}
+    assert sent["feasibility"] == {"estimated_hours": 1}
+    assert sent["competition"] is None
+    asked.clear()
+    again = draft(kb, scorer, rubrics, path, 2, set(), features=features)
+    assert (again["drafted"], again["skipped"], asked) == (0, 0, [])

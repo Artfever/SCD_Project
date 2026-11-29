@@ -22,7 +22,13 @@ comparisons).
 | --- | --- |
 | `MODEL_URL`, `MODEL_NAME` | OpenAI compatible endpoint (llama.cpp, Ollama) |
 | `FALLBACK_URL`, `FALLBACK_MODEL`, `FALLBACK_API_KEY` | Hosted model |
+| `FALLBACK_MAX_TOKENS` | Reply limit of the hosted model, default 2048 |
 | `MODEL_TIMEOUT_SECONDS` | Default 120 |
+
+## Addresses
+
+`/v1` is added to an address unless it already ends in a version. For Gemini use
+`https://generativelanguage.googleapis.com/v1beta/openai`.
 
 ## On Kubernetes
 
