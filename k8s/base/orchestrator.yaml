@@ -6,8 +6,8 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: RollingUpdate
-    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+    # Runs live in memory: a second pod during a rollout would mark them as lost
+    type: Recreate
   selector:
     matchLabels: { app: orchestrator }
   template:
@@ -37,6 +37,11 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: config, mountPath: /app/config, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: budgets-config }
 ---
 apiVersion: v1
 kind: Service
