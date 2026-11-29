@@ -93,4 +93,5 @@ had 3.6 GB free during a Jenkins build with the cluster running.
 
 ## Teammate machine
 
-To be filled in by `TahaSohail-Goat` (issue #2): RAM, operating system, GPU.
+16 GB RAM, Windows 11, integrated graphics only. Cap WSL at 8 GB, run Docker Compose with only the
+services in use, no Kubernetes cluster and no model training.

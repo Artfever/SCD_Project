@@ -24,7 +24,8 @@ gh pr create --fill                          # put "Closes #7" in the descriptio
   becomes the commit on `main`.
 - Keep pull requests small and single-purpose.
 - The other member reviews. Ask questions until you could explain the change yourself.
-- After approval and green checks, the author squash-merges. The branch is deleted automatically.
+- After approval and green checks, merge with **Create a merge commit**. The pull request title
+  becomes the merge commit title. The branch is deleted automatically.
 - If `main` moved, update your branch before merging.
 
 ## Rules

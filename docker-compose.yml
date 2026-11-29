@@ -61,6 +61,7 @@ services:
     build: ./services/kb
     mem_limit: 1280m
     environment:
+      SEARCH_MODELS: ${SEARCH_MODELS:-on}
       PGHOST: postgres
       PGUSER: postgres
       PGDATABASE: scd

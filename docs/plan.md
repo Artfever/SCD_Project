@@ -43,22 +43,33 @@ Both members must be able to explain the whole system. Each reviews every pull r
 Estimated effort (S = 1, M = 2, L = 4, shared tasks counted for both) is close to even: about 43
 points for `Artfever` and 46 for `TahaSohail-Goat`. Rebalance at the end of each milestone.
 
-## 3. Milestones
+## 3. Order of work
 
-The submission date is not recorded yet. The weeks below assume eight weeks and must be replaced
-with real dates in issue #3.
+There are no daily targets: both work in this order until the whole project is complete. Submission
+closes on 6 December 2026, 11:59 pm.
 
-| Milestone | Week | `Artfever` | `TahaSohail-Goat` | Done when |
-| --- | --- | --- | --- | --- |
-| P0 Foundations | 1 | #1, #5, #3 | #2, #4, #3 | Protected main, agreed contracts, Jenkins running |
-| P1 Walking skeleton | 2-3 | #8, #9 | #6, #7, #10, #11, #12 | One Validate run goes from UI to verdict on Kubernetes with stubbed scores |
-| P2 Data and knowledge base | 3-4 | #13, #14, #15, #16 | continue P1, start #19 | 1,500 cards, hybrid search, retrieval gate active |
-| P3 Agents and verdict | 4-6 | #17 | #18, #19, #20, #21, #22, #23 | Validate and Discover work with real evidence |
-| P4 Model and AgenticOps | 5-7 | #24, #25, #26, #27 | #28, #29, #30 | Fine-tuned model serving, traces, evaluation and drift report |
-| P5 Tuning and submission | 8 | #31, #32, #34, #35 | #32, #33, #34, #35 | Tuned thresholds, screenshots, report, signed table |
+| Step | `Artfever` | `TahaSohail-Goat` | Done when |
+| --- | --- | --- | --- |
+| 1 | #17 and the search queries checked, #3 | Reviews of #36-#47, #2, #4, #3 | Everything on `main`, contracts agreed |
+| 2 | #24 with 60 rows checked by hand | #7, #19, #6 | Verdict engine tested |
+| 3 | #25 training | #10, #18 | Validate workflow with scorers |
+| 4 | #26, #27 | #11, #12 | One Validate run from UI to verdict on Kubernetes |
+| 5 | #5 failing run | #20, #21, #22 | Validate and Discover work |
+| 6 | #31 | #23, #28, #29, #30 | All capabilities present |
+| 7 | #32, #34, screenshots | #32, #33, #34, screenshots | Verdict tuned |
+| 8 | #35 | #35 | Submitted |
 
-If time runs short, keep every required capability thin rather than perfecting some and missing
-others. Do not leave Docker, Jenkins or Kubernetes to the end (Guide section 12).
+Keep every required capability thin before perfecting any of them. Do not leave Docker, Jenkins or
+Kubernetes to the end (Guide section 12).
+
+### Progress on 2026-11-28
+
+Written and in review as a stack of pull requests (#36 to #47): #1, #8, #9, #13,
+#14, #15, #16. Partly done: #5 (no failing run yet), #17 (draft), #24 (tool, no data), #26 (no
+fine-tuned model). Not started on `Artfever`'s side: #25, #27, #31, and the joint tasks.
+
+Most of the heavy-side work came early, so effort is currently far from even. `TahaSohail-Goat`
+starts with #4, #7 and #6. See the [handoff page](handoff-taha.md).
 
 ## 4. Hand-offs
 
@@ -74,11 +85,11 @@ others. Do not leave Docker, Jenkins or Kubernetes to the end (Guide section 12)
 
 Start #17 during P2 even though it belongs to P3, because two later tasks wait for it.
 
-## 5. Weekly routine
+## 5. Routine
 
-1. Start of week: pick issues, check hand-offs, move anything blocked.
-2. During the week: small pull requests, each reviewed within a day.
-3. End of week: `Artfever` deploys `main` on the laptop, both take screenshots, and each explains
+1. Pick the next issue, check hand-offs, move anything blocked.
+2. Open small pull requests; the other member reviews them promptly.
+3. After each step, `Artfever` deploys `main` on the laptop, both take screenshots, and each explains
    one change the other merged.
 4. Both add to the [AI-usage log](ai-usage-log.md) as they go.
 
@@ -96,7 +107,7 @@ Start #17 during P2 even though it belongs to P3, because two later tasks wait f
 | --- | --- |
 | 24 GB is not enough for everything at once | Run one mode at a time, enforce limits, measure each milestone |
 | One laptop runs all heavy work | Keep data snapshots and scripts in the repository; push often |
-| Unknown deadline | Record it in #3 and re-plan |
+| Little time before submission closes | Follow the order above and cut polish first |
 | Hosted model needs a key and a route out of the cluster | Decide in #3 (decision record 0005) |
 | Source rate limits slow ingestion | Start #13 early, cache, keep a snapshot |
 | Uneven git history | Check authored and reviewed pull requests at each milestone |

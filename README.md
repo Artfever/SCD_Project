@@ -10,9 +10,15 @@ Members: [`Artfever`](https://github.com/Artfever) and
 
 ## Status
 
-**Skeleton.** Every module has a container that answers `/health` and `/ready`, and the whole set
-deploys to Kubernetes with its network rules. No product features exist yet. Progress is tracked in
-the [issues](https://github.com/Artfever/SCD_Project/issues) and the [work plan](docs/plan.md).
+| State | Modules |
+| --- | --- |
+| Working | M4 scouts, M5 tool layer, M6 knowledge base (9,251 cards), M6i ingestion, M7 analyst, M14 delivery |
+| Partly | M10 scoring service (untrained base model), M10t (dataset tool only) |
+| Skeleton only (`/health`, `/ready`) | M1, M2, M3, M8, M9, M11, M12, M13 |
+
+There is no usable product yet: no interface, workflows or verdicts. Progress is tracked in the
+[issues](https://github.com/Artfever/SCD_Project/issues), the [work plan](docs/plan.md) and the
+[handoff page](docs/handoff-taha.md).
 
 ## Architecture
 
@@ -84,6 +90,17 @@ docker compose --profile app up --build
 UI on <http://127.0.0.1:8080>, gateway on <http://127.0.0.1:8000/health>, Postgres on host port
 5433 (change `POSTGRES_PORT` in `.env`).
 For Postgres and Redis only: `docker compose up -d postgres redis`.
+
+## Load the card data
+
+```bash
+docker compose --profile app up -d --build kb
+docker compose --profile app --profile jobs run --rm --build ingestion \
+  python -m src.cli --from-snapshot snapshot/cards.jsonl.gz
+```
+
+Embedding all cards on CPU takes a while. Prefix the first command with `SEARCH_MODELS=off` for
+keyword search only.
 
 ## Run on Kubernetes
 
