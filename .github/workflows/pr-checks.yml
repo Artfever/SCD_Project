@@ -71,7 +71,7 @@ jobs:
           node-version: "24"
       - if: hashFiles('services/ui/package.json') != ''
         working-directory: services/ui
-        run: npm ci && npm test
+        run: npm ci && npm run format:check && npm run typecheck && npm test
 
   retrieval-gate:
     runs-on: ubuntu-latest
