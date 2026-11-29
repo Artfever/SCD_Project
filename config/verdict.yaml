@@ -16,6 +16,8 @@ confidence:
 evidence_gate:
   min_sources: 3
   min_platforms: 2
+risk_gate:
+  blocker_score: 0  # a risk score this low is a blocker (rubric anchor 0)
 duplicate_gate:
   min_differentiation_to_pass: 3
 challenge:
