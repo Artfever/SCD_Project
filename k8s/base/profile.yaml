@@ -24,6 +24,14 @@ spec:
           image: scd/profile:dev
           imagePullPolicy: IfNotPresent
           ports: [{ containerPort: 8000 }]
+          env:
+            - { name: PGHOST, value: "postgres" }
+            - { name: PGUSER, value: "postgres" }
+            - { name: PGDATABASE, value: "scd" }
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: { name: postgres-auth, key: password }
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
           readinessProbe:
             httpGet: { path: /ready, port: 8000 }
             periodSeconds: 5
