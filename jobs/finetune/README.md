@@ -11,7 +11,7 @@ guide says a hosted model; set `MODEL_URL`, or `FALLBACK_URL` with a key).
 
 ```bash
 cd jobs/finetune
-python -m src.dataset draft --ideas 60     # up to 360 rows into data/drafts.jsonl, resumable
+python -m src.dataset draft --ideas 60 --delay 6   # up to 360 rows, paced, resumable
 python -m src.dataset review --reviewer <your-name>   # check rows by hand, correct scores
 python -m src.dataset report               # rows, checked rows, coverage of dimensions and levels
 python -m src.dataset split --input data/drafts.jsonl --out data      # train.jsonl, test.jsonl

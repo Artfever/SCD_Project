@@ -30,3 +30,4 @@ changed afterwards and why.
 | 2026-11-29 | Claude Code | Find and fix the knowledge base out-of-memory crash and the model server cache growth (#31) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Jenkins success and failure runs; make rollback restore only what a release changed (#5) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Load test of the whole system; fix the slow keyword query and database health check; adjust profile memory (#31) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Support Gemini as the hosted model and pace training data drafting (#26, #24) | Not yet reviewed | |

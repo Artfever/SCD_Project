@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
@@ -31,6 +32,8 @@ MIN_ROWS = 300
 MIN_CHECKED = 60
 TEST_SHARE = 0.2
 EVIDENCE = 5
+# Failures in a row after which drafting stops, for example when a daily quota is used up
+MAX_FAILURES = 8
 # Queries spread over the card collection so that ideas differ
 TOPICS = (
     "productivity",
@@ -108,16 +111,23 @@ def draft(
     path: Path,
     count: int,
     excluded: set[str],
+    delay: float = 0.0,
+    sleep: Callable[[float], None] = time.sleep,
 ) -> Counter[str]:
-    """Append drafted rows. Safe to stop and run again: finished pairs are skipped."""
+    """Append drafted rows. Safe to stop and run again: finished pairs are skipped.
+
+    `delay` seconds pass between two requests, to stay under the rate limit of a hosted model.
+    """
     rows = read_rows(path)
     done = {(row["idea_id"], row["dimension"]) for row in rows}
     result: Counter[str] = Counter()
+    failures = 0
     for idea in sample_ideas(kb, count, excluded):
         response = kb.get(f"/cards/{idea['card_id']}")
         response.raise_for_status()
         card = response.json()
-        text = f"{card['name']}. {card['summary']}"[:1000]
+        parts = dict.fromkeys([card["name"], card["summary"]])
+        text = ". ".join(parts)[:1000]
         found = kb.post("/search", json={"query": text[:500], "k": EVIDENCE + 1})
         found.raise_for_status()
         evidence = [
@@ -129,8 +139,18 @@ def draft(
             if (idea["card_id"], dimension) in done:
                 continue
             request = {"rubric": rubrics[dimension], "idea": text, "evidence": evidence}
+            if delay and (result or failures):
+                sleep(delay)
             answer = scorer.post("/score", json=request)
-            if answer.status_code != 200 or answer.json()["abstained"]:
+            if answer.status_code != 200:
+                result["failed"] += 1
+                failures += 1
+                if failures >= MAX_FAILURES:
+                    result["stopped"] = 1
+                    return result
+                continue
+            failures = 0
+            if answer.json()["abstained"]:
                 result["skipped"] += 1
                 continue
             # The exact messages the model receives in production
@@ -218,6 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--input", type=Path, default=Path("data/drafts.jsonl"))
     parser.add_argument("--ideas", type=int, default=60)
+    parser.add_argument("--delay", type=float, default=0.0, help="seconds between requests")
     parser.add_argument("--rubrics", type=Path, default=Path("../../rubrics"))
     parser.add_argument("--exclude", type=Path, help="file with card ids of the labelled set")
     parser.add_argument("--reviewer", default=os.environ.get("USERNAME", ""))
@@ -229,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
             base_url=os.environ.get("SCORER_URL", "http://127.0.0.1:8002"), timeout=300
         )
         rubrics = load_rubrics(args.rubrics)
-        print(dict(draft(kb, scorer, rubrics, args.path, args.ideas, excluded)))
+        result = draft(kb, scorer, rubrics, args.path, args.ideas, excluded, args.delay)
+        print(dict(result))
+        if result["stopped"]:
+            print("stopped after repeated failures: check the model quota, then run again")
+            return 1
     elif args.command == "review":
         if not args.reviewer:
             parser.error("--reviewer is required")

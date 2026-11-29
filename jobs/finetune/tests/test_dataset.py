@@ -96,3 +96,20 @@ def test_report_says_what_is_missing(tmp_path: Path) -> None:
     assert any("risk" in p for p in problems)
     assert main(["report", "--file", str(tmp_path / "d.jsonl")]) == 1
     assert main(["split", "--input", str(tmp_path / "d.jsonl"), "--out", str(tmp_path / "o")]) == 0
+
+
+def test_drafting_is_paced_and_stops_when_the_model_keeps_failing(tmp_path: Path) -> None:
+    kb, _ = fake_services()
+    asked: list[str] = []
+    slept: list[float] = []
+
+    def broken(request: httpx2.Request) -> httpx2.Response:
+        asked.append(request.url.path)
+        return httpx2.Response(502)
+
+    scorer = httpx2.Client(base_url="http://scorer", transport=httpx2.MockTransport(broken))
+    rubrics = load_rubrics(RUBRICS)
+    result = draft(kb, scorer, rubrics, tmp_path / "d.jsonl", 5, set(), 4.0, slept.append)
+    assert (result["failed"], result["stopped"]) == (8, 1)
+    assert len(asked) == 8
+    assert slept == [4.0] * 7

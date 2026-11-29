@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -12,6 +13,18 @@ from pydantic import BaseModel, Field, ValidationError
 from src.models import DimensionScore, ScoreRequest
 
 log = logging.getLogger("scorer")
+
+# An address that already ends in an API version, such as Gemini's .../v1beta/openai
+VERSIONED = re.compile(r"/v\d+[a-z]*(/openai)?$")
+LOCAL_MAX_TOKENS = 400
+# Hosted thinking models spend part of this limit on reasoning before they answer
+HOSTED_MAX_TOKENS = 2048
+
+
+def api_url(base: str, path: str) -> str:
+    """`path` under the API root of a service, adding /v1 unless the address names a version."""
+    base = base.rstrip("/")
+    return f"{base}{path}" if VERSIONED.search(base) else f"{base}/v1{path}"
 
 
 class ScoringError(Exception):
@@ -35,6 +48,7 @@ class Backend:
     api_key: str | None = None
     # How many times this backend is asked before the next one is used
     attempts: int = 1
+    max_tokens: int = LOCAL_MAX_TOKENS
 
 
 def backends_from_env(env: Mapping[str, str]) -> list[Backend]:
@@ -47,6 +61,7 @@ def backends_from_env(env: Mapping[str, str]) -> list[Backend]:
                 env["FALLBACK_URL"],
                 env.get("FALLBACK_MODEL", "hosted"),
                 env.get("FALLBACK_API_KEY") or None,
+                max_tokens=int(env.get("FALLBACK_MAX_TOKENS") or HOSTED_MAX_TOKENS),
             )
         )
     return backends
@@ -140,13 +155,13 @@ class Scorer:
     def _ask(self, backend: Backend, request: ScoreRequest) -> str:
         headers = {"Authorization": f"Bearer {backend.api_key}"} if backend.api_key else {}
         response = self.client.post(
-            f"{backend.url.rstrip('/')}/v1/chat/completions",
+            api_url(backend.url, "/chat/completions"),
             headers=headers,
             json={
                 "model": backend.model,
                 "messages": prompt(request),
                 "temperature": 0,
-                "max_tokens": 400,
+                "max_tokens": backend.max_tokens,
                 "response_format": answer_format(request)
                 if self.structured
                 else {"type": "json_object"},

@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from src.main import create_app
 from src.models import Rubric
-from src.scoring import Backend, backends_from_env
+from src.scoring import Backend, api_url, backends_from_env
 
 RUBRICS = sorted((Path(__file__).resolve().parents[3] / "rubrics").glob("*.yaml"))
 REQUEST: dict[str, Any] = {
@@ -140,3 +140,31 @@ def test_repository_rubrics_are_complete() -> None:
         rubric = Rubric.model_validate(document)
         assert rubric.dimension == path.stem
         assert sorted(e["expected"]["score"] for e in document["examples"]) == [0, 1, 2, 3, 4, 5]
+
+
+@pytest.mark.parametrize(
+    ("base", "expected"),
+    [
+        ("https://api.openai.com", "https://api.openai.com/v1/models"),
+        ("https://openrouter.ai/api/", "https://openrouter.ai/api/v1/models"),
+        ("https://api.groq.com/openai", "https://api.groq.com/openai/v1/models"),
+        ("http://127.0.0.1:11434", "http://127.0.0.1:11434/v1/models"),
+        ("http://model/v1", "http://model/v1/models"),
+        (
+            "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "https://generativelanguage.googleapis.com/v1beta/openai/models",
+        ),
+    ],
+)
+def test_api_address_of_each_service(base: str, expected: str) -> None:
+    assert api_url(base, "/models") == expected
+
+
+def test_hosted_models_get_a_larger_reply_limit() -> None:
+    env = {"MODEL_URL": "http://m", "FALLBACK_URL": "http://h"}
+    assert [b.max_tokens for b in backends_from_env(env)] == [400, 2048]
+    assert backends_from_env(env | {"FALLBACK_MAX_TOKENS": ""})[1].max_tokens == 2048
+    assert backends_from_env(env | {"FALLBACK_MAX_TOKENS": "900"})[1].max_tokens == 900
+    seen: list[httpx2.Request] = []
+    service({"model": ["junk", "junk"], "hosted": [GOOD]}, seen).post("/score", json=REQUEST)
+    assert [json.loads(r.content)["max_tokens"] for r in seen][:2] == [400, 400]
