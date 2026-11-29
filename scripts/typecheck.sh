@@ -5,7 +5,8 @@ cd "$(dirname "$0")/.."
 
 PYTHON=${PYTHON:-python}
 for dir in services/*/ jobs/*/; do
-  [ -d "${dir}src" ] || continue
+  # The UI also has a src folder, but no Python in it
+  compgen -G "${dir}src/*.py" >/dev/null || continue
   echo "== mypy ${dir}"
   extra=$([ -f "${dir}tests_support.py" ] && echo tests_support.py || true)
   (cd "$dir" && "$PYTHON" -m mypy --config-file ../../pyproject.toml src tests $extra)

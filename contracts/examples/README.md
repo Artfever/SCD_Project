@@ -2,8 +2,8 @@
 
 Captured on 2026-11-28 from the services running on Kubernetes, with 546 cards loaded (so search
 results are only loosely related) and the untrained base model behind the scorer. Use them to build
-and test modules without a GPU or a cluster. `scorer-score-illustrative.json` is the exception: it is
-invented.
+and test modules without a GPU or a cluster. `scorer-score-illustrative.json`, `student-profile.json`
+and `trace.json` are invented.
 
 | File | Endpoint |
 | --- | --- |
@@ -14,5 +14,8 @@ invented.
 | `scorer-abstain.json` | `POST scorer:8000/score` without evidence |
 | `analyst-niches.json` | `GET analyst:8000/niches` (first two, last three months) |
 | `analyst-gaps.json` | `GET analyst:8000/gaps` (first three) |
+| `verdict.json` | Verdict record: the worked example (Project 5.4), produced by the engine |
+| `student-profile.json` | A student profile |
+| `trace.json` | Two trace records |
 
-These show today's shapes. The shared schemas are issue #4 and may change them.
+The shapes are defined by the schemas one folder up, and `contracts/tests` checks them.

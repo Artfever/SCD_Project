@@ -1,0 +1,24 @@
+# Caps per run (M13). The orchestrator stops, or asks the user, before going over.
+version: 1
+run:
+  max_steps: 80
+  max_tokens: 30000
+  max_pages: 5  # pages the scouts may fetch on demand
+  max_cost_usd: 0.05
+# Estimated price of model use, for the cost shown to the user
+price_per_1k_tokens_usd: 0.0005
+# The optional wider search offered when the evidence is thin. It always needs approval.
+deep_search:
+  tokens: 4000
+  pages: 3
+  steps: 12
+  cost_usd: 0.02
+retries:
+  attempts: 2
+  backoff_seconds: 0.5
+timeouts_seconds:
+  default: 30
+  scoring: 180
+discover:
+  max_rounds: 3
+  max_ideas: 5
