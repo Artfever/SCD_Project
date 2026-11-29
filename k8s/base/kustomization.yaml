@@ -22,6 +22,7 @@ resources:
   - quota.yaml
   - redis.yaml
   - data-volume.yaml
+  - drift-cronjob.yaml
   - ingestion-cronjob.yaml
   - scorer.yaml
   - scout-cronjobs.yaml

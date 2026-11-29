@@ -30,15 +30,10 @@ pipeline {
       }
     }
     stage('Evaluation') {
-      when {
-        allOf {
-          triggeredBy 'TimerTrigger'
-          expression { fileExists('k8s/eval-job.yaml') }
-        }
-      }
+      when { triggeredBy 'TimerTrigger' }
       steps {
         withCredentials([file(credentialsId: 'kubeconfig', variable: 'KUBECONFIG')]) {
-          sh 'kubectl apply -n idea-validator -f k8s/eval-job.yaml && bash scripts/check_eval.sh'
+          sh 'bash scripts/check_eval.sh "$TAG"'
         }
       }
     }
