@@ -13,6 +13,10 @@ k create namespace "$ns" --dry-run=client -o yaml | k apply -f -
 if ! k -n "$ns" get secret postgres-auth >/dev/null 2>&1; then
   k -n "$ns" create secret generic postgres-auth --from-literal=password="$(openssl rand -hex 24)"
 fi
+# The key that signs login tokens, generated the same way
+if ! k -n "$ns" get secret gateway-auth >/dev/null 2>&1; then
+  k -n "$ns" create secret generic gateway-auth --from-literal=secret="$(openssl rand -hex 32)"
+fi
 kubectl kustomize "${K8S_DIR:-k8s/base}" \
   | sed -E "s#(image: scd/[a-z0-9-]+):dev#\1:${tag}#" \
   | k apply -f -

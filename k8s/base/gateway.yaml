@@ -24,6 +24,14 @@ spec:
           image: scd/gateway:dev
           imagePullPolicy: IfNotPresent
           ports: [{ containerPort: 8000 }]
+          env:
+            # Every replica must sign with the same secret
+            - name: AUTH_SECRET
+              valueFrom:
+                secretKeyRef: { name: gateway-auth, key: secret }
+            - { name: REDIS_URL, value: "redis://redis:6379/0" }
+            # The pod network: trust the client address the ingress controller forwards
+            - { name: FORWARDED_ALLOW_IPS, value: "10.244.0.0/16" }
           readinessProbe:
             httpGet: { path: /ready, port: 8000 }
             periodSeconds: 5

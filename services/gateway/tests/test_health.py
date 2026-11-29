@@ -1,17 +1,18 @@
-from fastapi.testclient import TestClient
-
-from src.main import app
-
-client = TestClient(app)
+import httpx2
+from fakes import Backends, gateway
 
 
 def test_health() -> None:
-    response = client.get("/health")
-    assert response.status_code == 200
+    response = gateway(Backends()).get("/health")
     assert response.json() == {"status": "ok", "service": "gateway"}
 
 
-def test_ready() -> None:
+def test_ready_follows_the_services_it_needs() -> None:
+    backends = Backends()
+    backends.answers["GET profile/ready"] = lambda _: httpx2.Response(200, json={})
+    backends.answers["GET orchestrator/health"] = lambda _: httpx2.Response(200, json={})
+    client = gateway(backends)
+    assert client.get("/ready").json() == {"status": "ready", "service": "gateway"}
+    backends.answers["GET profile/ready"] = httpx2.ConnectError("down")
     response = client.get("/ready")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ready", "service": "gateway"}
+    assert (response.status_code, response.json()) == (503, {"detail": "unavailable: profile"})
