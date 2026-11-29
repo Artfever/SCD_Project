@@ -17,3 +17,4 @@ changed afterwards and why.
 | 2026-11-28 | Claude Code | Niche and trend analyst M7 (#16): clustering, trends, gaps, tests | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Rubrics (#17): drafted anchors and examples for six dimensions | Not yet reviewed | |
 | 2026-11-28 | Claude Code | Scoring service M10 (#26): API, validation, fallback, model server overlay, base model measurement | Not yet reviewed | |
+| 2026-11-28 | Claude Code | Dataset tool (#24): draft, review, split, report; local trial run | Not yet reviewed | |
