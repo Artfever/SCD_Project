@@ -39,7 +39,8 @@ ON CONFLICT (id) DO UPDATE SET
 
 FILTERS = """
     (%(sources)s::text[] IS NULL OR c.source = ANY(%(sources)s))
-AND (%(niche)s::text IS NULL OR %(niche)s = ANY(c.niche_tags))
+AND (%(niche)s::text IS NULL OR %(niche)s = ANY(c.niche_tags)
+     OR EXISTS (SELECT 1 FROM niche_cards n WHERE n.card_id = c.id AND n.niche_id = %(niche)s))
 AND (%(after)s::date IS NULL OR c.published_at >= %(after)s)
 AND (%(before)s::date IS NULL OR c.published_at <= %(before)s)
 """

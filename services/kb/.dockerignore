@@ -1,6 +1,7 @@
 **/__pycache__
 **/*.pyc
 tests/
+tests_support.py
 .env
 .env.*
 *.md

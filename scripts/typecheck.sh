@@ -7,5 +7,6 @@ PYTHON=${PYTHON:-python}
 for dir in services/*/ jobs/*/; do
   [ -d "${dir}src" ] || continue
   echo "== mypy ${dir}"
-  (cd "$dir" && "$PYTHON" -m mypy --config-file ../../pyproject.toml src tests)
+  extra=$([ -f "${dir}tests_support.py" ] && echo tests_support.py || true)
+  (cd "$dir" && "$PYTHON" -m mypy --config-file ../../pyproject.toml src tests $extra)
 done

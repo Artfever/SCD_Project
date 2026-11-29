@@ -3,7 +3,7 @@
 import logging
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import JSONResponse
 
 from src.database import Database
@@ -18,6 +18,7 @@ from src.models import (
     Stats,
     UpsertResult,
 )
+from src.niches import Analysis, ExportedCard, Gap, NicheRepository, NicheSummary
 from src.repository import Repository
 
 SERVICE = "kb"
@@ -68,6 +69,27 @@ def create_app(repository: Repository | None = None) -> FastAPI:
     @app.post("/ingestion-runs", status_code=204)
     def ingestion_run(run: IngestionRun) -> None:
         store.record_run(run)
+
+    niche_store = NicheRepository(store.database)
+
+    @app.get("/export")
+    def export(
+        after: str = "", limit: int = Query(default=500, ge=1, le=1000)
+    ) -> list[ExportedCard]:
+        """Cards with one vector each, in id order, for the analyst."""
+        return niche_store.export(after, limit)
+
+    @app.put("/niches", status_code=204)
+    def replace_niches(analysis: Analysis) -> None:
+        niche_store.replace(analysis)
+
+    @app.get("/niches")
+    def niches() -> list[NicheSummary]:
+        return niche_store.niches()
+
+    @app.get("/gaps")
+    def gaps(niche_id: str | None = None) -> list[Gap]:
+        return niche_store.gaps(niche_id)
 
     @app.get("/stats")
     def stats() -> Stats:

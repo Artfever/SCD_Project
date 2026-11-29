@@ -11,6 +11,8 @@ Owner: `Artfever`. Work is tracked in #8, #15.
 | `POST /cards` | Insert or update up to 200 cards with their chunks (used by ingestion) |
 | `GET /cards/{id}` | One card |
 | `POST /ingestion-runs` | Record the result of a run |
+| `GET /export` | Cards with one vector each, for the analyst |
+| `PUT /niches`, `GET /niches`, `GET /gaps` | Niches, monthly series and gaps |
 | `GET /stats` | Cards per source, freshness, tag coverage, chunks without a vector |
 | `GET /ready` | 503 until the database answers and is migrated |
 

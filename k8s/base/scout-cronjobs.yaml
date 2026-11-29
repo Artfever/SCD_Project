@@ -13,7 +13,7 @@ spec:
       activeDeadlineSeconds: 1800
       template:
         metadata:
-          labels: { app: scouts }
+          labels: { app: scouts-job }
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
@@ -55,7 +55,7 @@ spec:
       activeDeadlineSeconds: 1800
       template:
         metadata:
-          labels: { app: scouts }
+          labels: { app: scouts-job }
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
@@ -97,7 +97,7 @@ spec:
       activeDeadlineSeconds: 1800
       template:
         metadata:
-          labels: { app: scouts }
+          labels: { app: scouts-job }
         spec:
           restartPolicy: OnFailure
           automountServiceAccountToken: false
