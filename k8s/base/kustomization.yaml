@@ -3,6 +3,7 @@ kind: Kustomization
 namespace: idea-validator
 resources:
   - ../../config
+  - ../../prompts
   - ../../rubrics
   - agentops.yaml
   - analyst-cronjob.yaml
