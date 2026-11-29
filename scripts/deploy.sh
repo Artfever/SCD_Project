@@ -7,6 +7,8 @@ tag=${1:?usage: deploy.sh <tag>}
 context=${KUBE_CONTEXT:-scd-project}
 ns=idea-validator
 k() { kubectl --context "$context" "$@"; }
+# A record left by an earlier release must not be used if this one fails early
+rm -f "${REVISIONS_FILE:-.release-revisions}"
 
 k create namespace "$ns" --dry-run=client -o yaml | k apply -f -
 # The database password is generated once, kept in the cluster and never written to the repository
@@ -17,6 +19,10 @@ fi
 if ! k -n "$ns" get secret gateway-auth >/dev/null 2>&1; then
   k -n "$ns" create secret generic gateway-auth --from-literal=secret="$(openssl rand -hex 32)"
 fi
+# What runs now, so that a failed release can be undone exactly (scripts/rollback.sh)
+k -n "$ns" get deployments \
+  -o jsonpath='{range .items[*]}{.metadata.name} {.metadata.annotations.deployment\.kubernetes\.io/revision}{"\n"}{end}' \
+  > "${REVISIONS_FILE:-.release-revisions}"
 kubectl kustomize "${K8S_DIR:-k8s/base}" \
   | sed -E "s#(image: scd/[a-z0-9-]+):dev#\1:${tag}#" \
   | k apply -f -
