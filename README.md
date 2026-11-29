@@ -12,13 +12,20 @@ Members: [`Artfever`](https://github.com/Artfever) and
 
 | State | Modules |
 | --- | --- |
+| Working, tested end to end with a stubbed knowledge base and model | M1, M2, M3, M8, M9, M11, M12, M13 |
 | Working | M4 scouts, M5 tool layer, M6 knowledge base (9,251 cards), M6i ingestion, M7 analyst, M14 delivery |
 | Partly | M10 scoring service (untrained base model), M10t (dataset tool only) |
-| Skeleton only (`/health`, `/ready`) | M1, M2, M3, M8, M9, M11, M12, M13 |
 
-There is no usable product yet: no interface, workflows or verdicts. Progress is tracked in the
-[issues](https://github.com/Artfever/SCD_Project/issues), the [work plan](docs/plan.md) and the
-[handoff page](docs/handoff-taha.md).
+Not done yet: the fine-tuned model, a run of the new modules on the cluster, the labelled verdict
+set and the tuning that depends on it. Progress is tracked in the
+[issues](https://github.com/Artfever/SCD_Project/issues) and the [work plan](docs/plan.md).
+
+## What a student does
+
+Register, save a profile, then either **Validate** an idea or let the system **Discover** ideas.
+Four scoring agents cite evidence from the knowledge base or abstain, a Skeptic objects, a critic
+keeps only objections the evidence backs, and plain code decides `GO`, `PIVOT`, `NO-GO` or
+`INSUFFICIENT_EVIDENCE`, with its stability and what would change it.
 
 ## Architecture
 
@@ -65,8 +72,8 @@ Two rules shape the design: **no language model decides a verdict** (M11 is plai
 
 ## Requirements
 
-Git (with Git Bash on Windows), Python 3.12, Docker Desktop. For the cluster also `kubectl` and
-`minikube`, and about 8 GB of free memory. Node 24 once the UI exists.
+Git (with Git Bash on Windows), Python 3.12, Docker Desktop, and Node 24 to work on the UI. For
+the cluster also `kubectl` and `minikube`, and about 8 GB of free memory.
 
 ## Set up
 
@@ -78,7 +85,11 @@ python -m venv .venv                 # Python 3.12
 source .venv/Scripts/activate        # Linux or macOS: source .venv/bin/activate
 pip install -r requirements-dev.txt
 bash scripts/check.sh                # lint, types, tests, repository rules
+cd services/ui && npm ci && npm test  # the web interface
 ```
+
+`scripts/check.sh` includes [the end-to-end behaviour tests](eval/behaviour/README.md), which
+start the real services as processes and need neither Docker nor a model.
 
 ## Run with Docker Compose (development)
 
@@ -87,8 +98,13 @@ cp .env.example .env                 # then set POSTGRES_PASSWORD
 docker compose --profile app up --build
 ```
 
-UI on <http://127.0.0.1:8080>, gateway on <http://127.0.0.1:8000/health>, Postgres on host port
-5433 (change `POSTGRES_PORT` in `.env`).
+Open <http://127.0.0.1:8080>, register, save your profile and validate an idea. The gateway is on
+<http://127.0.0.1:8000>, Postgres on host port 5433 (change `POSTGRES_PORT` in `.env`). Set
+`AUTH_SECRET` in `.env` to stay logged in across restarts.
+
+Load the card data first (below), or every idea ends as `INSUFFICIENT_EVIDENCE`. Without a model
+server at `MODEL_URL` the scorers fall back to computed features, marked on each score, with a
+low confidence.
 For Postgres and Redis only: `docker compose up -d postgres redis`.
 
 ## Load the card data
@@ -138,8 +154,8 @@ GitHub Actions runs on every pull request. These checks are required on `main`:
 | Check | What it does today |
 | --- | --- |
 | `lint-and-type` | ruff and strict mypy |
-| `unit-tests` | pytest for each service |
-| `ui-component-tests` | **Not active yet**: passes until `services/ui/package.json` exists (#12) |
+| `unit-tests` | pytest for each service, the contract tests and the end-to-end behaviour tests |
+| `ui-component-tests` | Prettier, TypeScript and Vitest for `services/ui` |
 | `retrieval-gate` | Fails if hybrid or reranked search drops below the stored baseline |
 | `docker-build-scan` | Builds every image, fails on a fixable critical vulnerability |
 | `manifest-validation` | kubeconform on the manifests, Compose file check |
@@ -158,10 +174,11 @@ other member. See [CONTRIBUTING.md](CONTRIBUTING.md).
 ```text
 services/    one folder and Dockerfile per module
 jobs/        ingestion, fine-tuning, evaluation
-contracts/   shared JSON schemas
+contracts/   shared JSON schemas and the interfaces between modules
+prompts/     versioned prompts of the agents
 config/      verdict weights and thresholds (becomes a ConfigMap)
 rubrics/     versioned scoring rubrics
-eval/        retrieval and labelled evaluation sets
+eval/        retrieval and labelled evaluation sets, end-to-end behaviour tests
 k8s/base/    Kubernetes manifests
 platform/    Jenkins server setup
 scripts/     checks, build, deploy and test scripts
@@ -170,6 +187,7 @@ docs/        plan, memory budget, decisions, AI-usage log, report material
 
 ## Documents
 
+[Interfaces](contracts/API.md) · [Report draft](docs/report.md) ·
 [Work plan](docs/plan.md) · [Memory budget](docs/resource-budget.md) ·
 [Decisions](docs/decisions/) · [AI-usage log](docs/ai-usage-log.md) ·
 [Contribution table](docs/contribution-table.md) · [Screenshot checklist](docs/screenshots/README.md)

@@ -1,0 +1,160 @@
+# Idea Generator with Go / No-Go: project report
+
+> **Draft.** Written with AI help from the code and measurements in this repository. Both members
+> must check every sentence, fill each **[to do]** and cut it to at most 10 pages (screenshots not
+> counted).
+
+CS4032 Software Construction and Development. Members: **[to do: names and roll numbers]**.
+
+## 1. Summary and changes from the course architecture
+
+The system helps a student choose a project. It keeps a searchable map of public ideas and
+products, proposes ideas that fit a profile (Discover) and judges an idea the student brings
+(Validate). A verdict is `GO`, `PIVOT`, `NO-GO` or `INSUFFICIENT_EVIDENCE`, with its evidence,
+what would change it and how stable it is.
+
+Two rules shape the design. No language model decides a verdict: models give scores that cite
+evidence, and plain code decides. Only the tool layer reaches the internet, enforced by
+NetworkPolicy.
+
+| Change from the course architecture | Reason |
+| --- | --- |
+| pgvector inside Postgres as the vector store | One service less on a 24 GB laptop (record 0001) |
+| Four scorers in one service with four endpoints | One image; they still run in parallel with own rubrics |
+| Feasibility scorer also scores Learning | Both depend only on the profile |
+| Missing scores give INSUFFICIENT_EVIDENCE, not zero | A false GO is the worse error (record 0007) |
+| Own metrics page instead of Prometheus and Grafana | Two containers less (record 0003) |
+
+## 2. Modules and architecture
+
+**[to do: architecture figure, from the README diagram]**
+
+| Module | What it does here |
+| --- | --- |
+| M1 UI and gateway | React app; the only public API: login, rate limits, input rail, live events |
+| M2 Profile and cache | Postgres tables and Redis; cache keys carry profile, rubric and weight versions |
+| M3 Orchestrator | Validate and Discover as state machines: parallel agents, retries, budgets, approvals, re-run only what changed, replay |
+| M4 Scouts, M5 Tools | Collect from Hacker News, GitHub and DEV.to through one controlled exit |
+| M6, M6i Knowledge base and ingestion | Idea cards, hybrid search with reranking, evidence ids |
+| M7 Analyst | Niches, monthly trends and gaps |
+| M8 Idea generators | Ideator, Gap Analyst and Skeptic; every idea cites its gap evidence |
+| M9 Validators | Four scorers that compute features, ask the model and cite evidence or abstain |
+| M10, M10t Scoring model | Rubric scoring with schema validation and fallback |
+| M11 Verdict engine | Fixed rules, no model |
+| M12 Critic | Claim check, input rail, injection defence, approval rule |
+| M13 AgenticOps | Traces, budgets, registry, evaluation, drift, dashboard |
+| M14 Platform | GitHub Actions, Jenkins, one image per module, Kubernetes |
+
+## 3. Verdict design
+
+**Gates, in order:** evidence (at least 3 independent cards on 2 platforms, counting only cited
+evidence), feasibility (estimated hours within available hours), risk (no legal or safety
+blocker), duplicate (no product with the same core features unless Differentiation is at least 3).
+The first failed gate decides.
+
+**Score:** weighted sum scaled to 0 to 100, weights by goal.
+
+| Goal | Demand | Compet. | Differ. | Feasib. | Risk | Learn. |
+| --- | --- | --- | --- | --- | --- | --- |
+| Startup | 25 | 20 | 20 | 15 | 15 | 5 |
+| Portfolio | 15 | 15 | 15 | 25 | 10 | 20 |
+| Course project | 10 | 10 | 15 | 35 | 10 | 20 |
+
+**Thresholds:** T_go 70, T_no 50, floor 1.5 on the first five dimensions. **Confidence:**
+`0.7 * mean dimension confidence + 0.3 * min(1, sources / 5)`; below 0.5 the system abstains.
+**Challenge:** each objection the critic accepts lowers that score by 0.5 (at most 1.0) and its
+confidence by 0.1. **Stability:** 14 runs (each weight ±20 %, least confident score ±1); any
+change marks the verdict BORDERLINE. **Rubrics:** one versioned file per dimension with an anchor
+and an example for every level.
+
+**[to do: justify the weight presets in your own words]**
+
+**Worked example** (Portfolio; scores 3.5, 2.0, 3.0, 4.0, 3.5, 4.5; all gates pass). The weighted
+sum is 352.5, so the score is 70.5: `GO`. Lowering the Feasibility weight by 20 % gives 69.87,
+`PIVOT`, so the card says BORDERLINE. Raising Competition to 3.0 gives 73.5, which stays `GO`
+under the same change (73.07). The unit tests assert these numbers.
+
+**Tuning results [to do after labelling, issues #32 and #33]:** labelled set size and who
+labelled; confusion matrix before and after; false GO before and after; final values. Produced by
+`python -m src.tune` in `services/verdict`.
+
+## 4. Knowledge base
+
+**Sources and cards** (snapshot of 2026-11-28):
+
+| Source | Cards |
+| --- | --- |
+| Hacker News | 3,715 |
+| GitHub | 3,418 |
+| DEV.to | 2,118 |
+| Total | 9,251 |
+
+**Retrieval** (22 queries over 1,607 cards; the queries and judgements are an AI draft that
+**[to do: both members check and rewrite]**):
+
+| Variant | recall@5 | recall@10 | MRR@10 | nDCG@10 |
+| --- | --- | --- | --- | --- |
+| Keyword | 0.540 | 0.658 | 0.713 | 0.590 |
+| Vector | 0.619 | 0.848 | 0.798 | 0.739 |
+| Hybrid | 0.733 | 0.814 | 0.837 | 0.755 |
+| Hybrid with reranking (used) | 0.746 | 0.817 | 0.861 | 0.776 |
+
+CI fails when hybrid or reranked search falls more than 0.02 below this baseline.
+
+## 5. Fine-tuning
+
+**[to do, issues #24, #25, #27]:** dataset size, hand-checked rows, training settings, the
+comparison table (base, fine-tuned, hosted: mean absolute error, share within 1 point, valid JSON,
+real evidence ids, latency, cost) and one case where fine-tuning did not help.
+
+Measured so far with the untrained base model (`qwen2.5:1.5b` GGUF on 4 CPU threads): about
+920 MiB of memory, 4 to 8 seconds per score; on one idea it abstained on five of six dimensions
+and failed once with invalid evidence ids.
+
+## 6. AgenticOps results
+
+Built: a trace record per agent step, tool and model call; replay of a stored run from recorded
+answers; caps on steps, tokens, pages and cost with approval before going over; a registry of
+prompts, rubrics and rules by version and hash; a dashboard (cost per verdict, latency per agent,
+cache hit rate, fallbacks, approvals, blocked injections); a drift report; an evaluation Job.
+
+Behaviour tests run the real services end to end and show: invalid model output never reaches a
+verdict; a model timeout degrades to a marked fallback; an empty source gives
+INSUFFICIENT_EVIDENCE with no invented score and no model call; a poisoned page never reaches a
+model and is counted.
+
+**[to do: numbers from a run on the cluster with real data: cost per verdict, latency per agent,
+a trace, the dashboard, a drift report]**
+
+## 7. Platform
+
+**Pipeline:** GitHub Actions on every pull request (lint, types, unit, contract and end-to-end
+tests, UI tests, retrieval gate, image build and scan, manifest validation, repository rules),
+all required on `main`. Jenkins polls `main`, builds images tagged by commit SHA, pushes, deploys,
+smoke tests, tests the NetworkPolicy, rolls back on failure and runs the evaluation nightly.
+
+**Kubernetes:** namespace `idea-validator`; Deployments with probes, non-root users, requests and
+limits; Postgres StatefulSet; CronJobs for scouts, ingestion, analysis and drift; ConfigMaps for
+rules, budgets, rubrics and prompts; Secrets generated at deploy; autoscaler on the gateway;
+default-deny NetworkPolicy with internet access only for the tool layer; rolling updates (the
+orchestrator and agentops use Recreate because of in-memory run state and a single-writer volume).
+
+**Requests and limits [to do, issue #31]:** how they were measured with `kubectl top` under load,
+and the final table.
+
+## 8. Known limits and next steps
+
+- Evidence relevance, duplicate detection and claim checks compare words, so they miss negation
+  and paraphrase and can accept a loosely related card.
+- Effort estimates and risk rules are hand-written, English only and not calibrated.
+- Without a trained model, scores rest on computed features with low confidence.
+- Run state is in memory: a restart loses unfinished runs.
+- Cards from a deep search arrive only at the next ingestion.
+- The input rail is pattern based.
+
+**[to do: next steps in your own words]**
+
+## Decision records and AI use
+
+Records 0001 to 0009 in `docs/decisions/`. AI help is logged in `docs/ai-usage-log.md`.
+Contribution table: `docs/contribution-table.md`.

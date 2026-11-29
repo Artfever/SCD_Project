@@ -93,5 +93,8 @@ had 3.6 GB free during a Jenkins build with the cluster running.
 
 ## Teammate machine
 
-16 GB RAM, Windows 11, integrated graphics only. Cap WSL at 8 GB, run Docker Compose with only the
-services in use, no Kubernetes cluster and no model training.
+`TahaSohail-Goat`: HP EliteBook 840 G5, Intel Core i5-8250U (4 cores, 8 threads), 16 GB RAM
+(15.8 GB usable), Intel UHD 620 graphics, Windows 11 Pro. WSL is capped at 8 GB in
+`%USERPROFILE%\.wslconfig`.
+
+Run Docker Compose with only the services in use, no Kubernetes cluster and no model training.
