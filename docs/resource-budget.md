@@ -57,7 +57,10 @@ Starting estimates. Replace them with `kubectl top` measurements under load (iss
 | verdict (2 replicas, each) | 64 Mi | 128 Mi |
 | redis | 64 Mi | 128 Mi |
 | ui | 24 Mi | 64 Mi |
-| **Total** | **4408 Mi** | **7552 Mi** |
+| **Total without the model server** | **2712 Mi** | **5440 Mi** |
+| **Total with the model server** | **3736 Mi** | **7232 Mi** |
+
+Scheduled jobs add while they run: scouts 96 Mi, ingestion 192 Mi, analyst 256 Mi of requests.
 
 The namespace quota (`k8s/base/quota.yaml`) allows 7 Gi of requests and 11 Gi of limits, which
 leaves room for rolling updates, jobs and autoscaling. Limits can add up to more than the node
@@ -72,8 +75,21 @@ holds, so watch real usage.
 | Kubernetes system, Calico, ingress, metrics | about 1.7 GiB |
 | Whole node | 2.25 GiB of 7 GiB |
 
-At the requested amounts the node would use about 6 GiB, so the scorer and knowledge base are the
-two to watch.
+At the requested amounts with the model server the node would use about 5.5 GiB, so the model
+server and knowledge base are the two to watch.
+
+## Measured with the data services and model (2026-11-28)
+
+| Item | Memory |
+| --- | --- |
+| model server (base 1.5B model) | 1097 MiB |
+| kb with models loaded, 546 cards | 312 MiB (317 MiB in a separate load test) |
+| All project pods together | 2.2 GiB |
+| Node, including system parts and file cache | 5.8 GiB of 7 GiB |
+| Jenkins and registry during delivery | 680 MiB and 53 MiB |
+
+The node is closer to its limit than estimated. Stop Jenkins before loading large data sets. Windows
+had 3.6 GB free during a Jenkins build with the cluster running.
 
 ## Teammate machine
 

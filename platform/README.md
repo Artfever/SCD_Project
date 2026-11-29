@@ -1,3 +1,4 @@
 # Platform
 
-Jenkins server setup goes here (issue #5). Kubernetes manifests are in `k8s/`.
+- [Jenkins and the local registry](jenkins/README.md)
+- Kubernetes manifests are in `k8s/`.

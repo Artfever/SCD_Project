@@ -1,0 +1,22 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "http://kb:8000/stats",
+    "body": null
+  },
+  "response": {
+    "cards": 546,
+    "chunks": 1327,
+    "chunks_without_embedding": 0,
+    "stale_cards": 0,
+    "sources": [
+      {
+        "source": "hackernews",
+        "cards": 546,
+        "newest_published": "2026-11-28",
+        "last_fetched": "2026-11-28T14:07:28.281704Z"
+      }
+    ],
+    "top_tags": []
+  }
+}

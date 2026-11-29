@@ -10,6 +10,7 @@ Project_Guide.pdf
 *.key
 kubeconfig
 kubeconfig.*
+platform/jenkins/secrets/
 **/secrets.local.*
 .claude/settings.local.json
 CLAUDE.local.md

@@ -1,0 +1,41 @@
+# Jenkins and a local image registry. Start with `.\scripts\lab.ps1 delivery`.
+name: scd-delivery
+
+services:
+  jenkins:
+    build: .
+    mem_limit: 1536m
+    environment:
+      JAVA_OPTS: -Djenkins.install.runSetupWizard=false -Xmx768m
+      JENKINS_ADMIN_PASSWORD: ${JENKINS_ADMIN_PASSWORD:?run scripts/lab.ps1 delivery}
+      DELIVERY_BRANCH: ${DELIVERY_BRANCH:-main}
+    ports: ["127.0.0.1:8090:8080"]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      # Gives Jenkins full control of Docker on this machine. Acceptable for a local lab only.
+      - /var/run/docker.sock:/var/run/docker.sock
+    group_add: ["0"]
+    secrets: [kubeconfig]
+    networks: [default, cluster]
+
+  registry:
+    image: registry:3@sha256:82f6ff4a7f982960c8aa51617fea3aabc485df6e55cce80d22deb1de36f1bc3c
+    container_name: scd-registry
+    mem_limit: 128m
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: [registry-data:/var/lib/registry]
+    networks: [default, cluster]
+
+secrets:
+  kubeconfig:
+    file: ./secrets/kubeconfig
+
+networks:
+  # The network minikube creates for the cluster
+  cluster:
+    external: true
+    name: scd-project
+
+volumes:
+  jenkins-home:
+  registry-data:

@@ -1,0 +1,34 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "http://scorer:8000/score",
+    "body": {
+      "rubric": {
+        "dimension": "competition",
+        "version": 1,
+        "question": "How much room is there next to products that already do this?",
+        "anchors": {
+          "0": "anchor text for 0 (see rubrics/competition.yaml)",
+          "1": "anchor text for 1 (see rubrics/competition.yaml)",
+          "2": "anchor text for 2 (see rubrics/competition.yaml)",
+          "3": "anchor text for 3 (see rubrics/competition.yaml)",
+          "4": "anchor text for 4 (see rubrics/competition.yaml)",
+          "5": "anchor text for 5 (see rubrics/competition.yaml)"
+        }
+      },
+      "idea": "A CLI that checks documentation quality",
+      "evidence": []
+    }
+  },
+  "response": {
+    "dimension": "competition",
+    "score": null,
+    "confidence": 0.0,
+    "evidence_ids": [],
+    "features": {},
+    "reason": "No evidence was given.",
+    "rubric_version": "competition@v1",
+    "model": "none",
+    "abstained": true
+  }
+}

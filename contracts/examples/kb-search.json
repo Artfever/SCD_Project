@@ -1,0 +1,47 @@
+{
+  "request": {
+    "method": "POST",
+    "url": "http://kb:8000/search",
+    "body": {
+      "query": "tool that checks documentation quality",
+      "k": 3
+    }
+  },
+  "response": {
+    "results": [
+      {
+        "evidence_id": "card_013d5cf836ad1a8b#c0",
+        "card_id": "card_013d5cf836ad1a8b",
+        "name": "Tinnitus frequency finder and audio notch tool",
+        "quote": "Tinnitus frequency finder and audio notch tool",
+        "source": "hackernews",
+        "url": "https://trynotched.com/find",
+        "published_at": "2026-11-18",
+        "retrieved_at": "2026-11-28T14:28:31.919430Z",
+        "score": 0.03055037313432836
+      },
+      {
+        "evidence_id": "card_8f33145c0f65ce44#c1",
+        "card_id": "card_8f33145c0f65ce44",
+        "name": "Aircad – Professional drafting and 3D modeling in the browser",
+        "quote": "Aircad is a professional CAD system running in the browser with deep AI integration. It includes professional grade drafting and documentation tools, NURBS-based solid modeling, and a lot more. You can make professional quality design documents with it. It is all integrated behind a scripting API that can do anything you can do in the interface and also perform complex modeling operations efficiently. It reads and writes file formats like DXF, DWG, STEP, and 3DM. I built Aircad because I was frustrated with what was out there. Current CAD tools are expensive and slow to improve.",
+        "source": "hackernews",
+        "url": "https://aircad.com",
+        "published_at": "2026-11-10",
+        "retrieved_at": "2026-11-28T14:28:31.919430Z",
+        "score": 0.03047794966520434
+      },
+      {
+        "evidence_id": "card_b16928b4f0d4cd87#c0",
+        "card_id": "card_b16928b4f0d4cd87",
+        "name": "Proc-CLI – An agent-friendly CLI tool for process and port management",
+        "quote": "Proc-CLI – An agent-friendly CLI tool for process and port management",
+        "source": "hackernews",
+        "url": "https://proc-cli.com/",
+        "published_at": "2026-10-26",
+        "retrieved_at": "2026-11-28T14:28:31.919430Z",
+        "score": 0.02964426877470356
+      }
+    ]
+  }
+}

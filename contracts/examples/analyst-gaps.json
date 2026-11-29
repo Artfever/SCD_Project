@@ -1,0 +1,54 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "http://analyst:8000/gaps",
+    "body": null
+  },
+  "response": [
+    {
+      "id": "gap_niche_10",
+      "niche_id": "niche_10",
+      "description": "To my knowledge there is no icon pack for cities in NA below a certain size.",
+      "evidence_ids": [
+        "card_06d55b42abb98a69#c1",
+        "card_09a6a80587ebd688#c2",
+        "card_0c26ee6d2d47d5b0#c1",
+        "card_18f5ea067312d06e#c2",
+        "card_2fe06a7598a179c8#c1"
+      ],
+      "complaints": 8,
+      "sources": 1,
+      "score": 0.0742
+    },
+    {
+      "id": "gap_niche_08",
+      "niche_id": "niche_08",
+      "description": "It’s genuinely hard to put into words exactly how swurfin’ feels but it’s almost refreshing in a sense.",
+      "evidence_ids": [
+        "card_411da93378f66902#c2",
+        "card_56c6b624763ec36c#c1",
+        "card_5d2c2d1df7a9cba8#c1",
+        "card_7087ed532068a6b9#c1",
+        "card_f906db8d75b796aa#c1"
+      ],
+      "complaints": 5,
+      "sources": 1,
+      "score": 0.0399
+    },
+    {
+      "id": "gap_niche_02",
+      "niche_id": "niche_02",
+      "description": "This also allows you to capture aspects of fraud that are more unstructured, which is something that XGBoost models struggle with.",
+      "evidence_ids": [
+        "card_24d77fa18bc4ccfb#c2",
+        "card_371a75ac0ef65f6f#c1",
+        "card_78d81d4139ff37f9#c2",
+        "card_8ac6457a1ebb4106#c1",
+        "card_959717e3db8b1ddb#c2"
+      ],
+      "complaints": 11,
+      "sources": 1,
+      "score": 0.0301
+    }
+  ]
+}
