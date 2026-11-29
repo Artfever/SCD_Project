@@ -38,6 +38,8 @@ spec:
             httpGet: { path: /health, port: 8000 }
             initialDelaySeconds: 10
             periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             requests: { cpu: 200m, memory: 576Mi }
             limits: { cpu: 2000m, memory: 1280Mi }

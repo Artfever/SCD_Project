@@ -32,10 +32,14 @@ spec:
           readinessProbe:
             exec: { command: [pg_isready, -U, postgres, -d, scd] }
             periodSeconds: 5
+            timeoutSeconds: 5
           livenessProbe:
             exec: { command: [pg_isready, -U, postgres, -d, scd] }
             initialDelaySeconds: 30
             periodSeconds: 10
+            # A busy database is slow to answer; restarting it would fail every request
+            timeoutSeconds: 5
+            failureThreshold: 6
           resources:
             requests: { cpu: 100m, memory: 256Mi }
             limits: { cpu: 1000m, memory: 512Mi }
