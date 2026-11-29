@@ -1,0 +1,39 @@
+# Drift report after ingestion and analysis (issue #29). The job only asks the agentops service.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: drift
+spec:
+  # Half an hour after the analyst
+  schedule: "30 1-23/6 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 300
+      template:
+        metadata:
+          # Not app=agentops: the Service must not send requests to this pod
+          labels: { app: drift-job }
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            seccompProfile: { type: RuntimeDefault }
+          containers:
+            - name: drift
+              image: scd/agentops:dev
+              imagePullPolicy: IfNotPresent
+              command: [python, -m, src.drift]
+              env:
+                - { name: AGENTOPS_URL, value: "http://agentops:8000" }
+              resources:
+                requests: { cpu: 20m, memory: 64Mi }
+                limits: { cpu: 200m, memory: 128Mi }
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: { drop: [ALL] }

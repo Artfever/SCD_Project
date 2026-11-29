@@ -1,0 +1,55 @@
+# Evaluation of the running system (issue #29). Run it with scripts/check_eval.sh, which creates
+# the ConfigMaps labelled-config and eval-config, sets the image tag and waits for the result.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: eval-results
+  namespace: idea-validator
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: { storage: 100Mi }
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: evaluation
+  namespace: idea-validator
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 3600
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: { app: evaluation }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: evaluation
+          image: scd/evaluation:dev
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: GATEWAY_URL, value: "http://gateway:8000" }
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { cpu: 300m, memory: 128Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: labelled, mountPath: /app/labelled, readOnly: true }
+            - { name: config, mountPath: /app/config, readOnly: true }
+            - { name: results, mountPath: /app/results }
+      volumes:
+        - name: labelled
+          configMap: { name: labelled-config }
+        - name: config
+          configMap: { name: eval-config }
+        - name: results
+          persistentVolumeClaim: { claimName: eval-results }

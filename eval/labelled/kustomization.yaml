@@ -1,0 +1,11 @@
+# The labelled set as a ConfigMap for the evaluation Job.
+# scripts/check_eval.sh creates the same ConfigMap and also adds baseline.json when it exists.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+generatorOptions:
+  # The Job refers to the ConfigMap by this exact name
+  disableNameSuffixHash: true
+configMapGenerator:
+  - name: labelled-config
+    files:
+      - ideas.jsonl

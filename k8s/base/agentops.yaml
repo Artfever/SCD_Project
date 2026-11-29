@@ -6,8 +6,8 @@ metadata:
 spec:
   replicas: 1
   strategy:
-    type: RollingUpdate
-    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+    # The trace volume can be attached to one pod at a time
+    type: Recreate
   selector:
     matchLabels: { app: agentops }
   template:
@@ -18,6 +18,7 @@ spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
+        fsGroup: 10001
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: agentops
@@ -37,6 +38,23 @@ spec:
           securityContext:
             allowPrivilegeEscalation: false
             capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: traces, mountPath: /app/traces }
+            - { name: config, mountPath: /app/config, readOnly: true }
+            - { name: rubrics, mountPath: /app/rubrics, readOnly: true }
+            - { name: prompts, mountPath: /app/prompts, readOnly: true }
+      volumes:
+        - name: traces
+          persistentVolumeClaim: { claimName: traces }
+        - name: config
+          projected:
+            sources:
+              - configMap: { name: verdict-config }
+              - configMap: { name: budgets-config }
+        - name: rubrics
+          configMap: { name: rubrics }
+        - name: prompts
+          configMap: { name: prompts-config }
 ---
 apiVersion: v1
 kind: Service
