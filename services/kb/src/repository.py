@@ -51,9 +51,10 @@ KEYWORD_SEARCH = f"""
 WITH terms AS (
     SELECT quote_literal(lexeme)::tsquery AS term
     FROM unnest(to_tsvector('english', %(query)s))
-), total AS (
+), total AS MATERIALIZED (
     SELECT count(*)::float AS n FROM chunks
-), weights AS (
+-- MATERIALIZED: inlined, the counts below would run again for every matching row
+), weights AS MATERIALIZED (
     SELECT term,
            ln(1 + total.n / (1 + (SELECT count(*) FROM chunks WHERE tsv @@ terms.term))) AS idf
     FROM terms, total
