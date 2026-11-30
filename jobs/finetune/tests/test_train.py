@@ -63,10 +63,13 @@ def test_metrics_and_table(tmp_path: Path) -> None:
         base | {"score": 1.0, "expected": 4.0, "real": 0},
         base | {"score": None, "expected": 2.0, "valid_json": False, "cited": 0, "real": 0},
     ]
+    records.append(base | {"score": None, "expected": None, "abstained": True, "cited": 0,
+                           "real": 0})  # fmt: skip
     result = metrics(records)
+    assert (result["abstained_rightly"], result["abstained_wrongly"]) == (1.0, 0.0)
     assert result["mean_absolute_error"] == 1.5
     assert result["within_1_point"] == 0.5
-    assert result["valid_json"] == 0.667
+    assert result["valid_json"] == 0.75
     assert result["real_evidence_ids"] == 0.5
     assert metrics([])["mean_absolute_error"] is None
     write_rows(tmp_path / "eval-base.jsonl", records)

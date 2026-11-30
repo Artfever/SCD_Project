@@ -7,27 +7,48 @@ trained on a GPU yet, so no comparison exists.
 
 ## Dataset (#24)
 
-Needs the knowledge base with cards, and the scorer pointed at the model that drafts labels (the
-guide says a hosted model; set `MODEL_URL`, or `FALLBACK_URL` with a key).
+Needs the knowledge base with cards, the niche analyst, and the scorer pointed at the model that
+drafts labels (the guide says a hosted model; set `MODEL_URL`, or `FALLBACK_URL` with a key).
 
 ```bash
 cd jobs/finetune
-python -m src.dataset draft --ideas 85 --delay 4 --ideas-file hard_ideas.jsonl   # paced, resumable
+python -m src.dataset draft --ideas 70 --delay 4 --file data/drafts-v2.jsonl \
+    --exclude data/drafts.jsonl                    # paced, resumable, new ideas only
 python -m src.dataset review --reviewer <your-name>   # check rows by hand, correct scores
 python -m src.dataset report               # rows, checked rows, coverage of dimensions and levels
 python -m src.dataset split --input data/drafts.jsonl --out data      # train.jsonl, test.jsonl
 ```
 
-- Ideas are cards sampled across topics. Evidence comes from other cards, never the idea itself.
-- Feasibility, learning and risk carry features computed by the validators' own code, as in
-  production. Feasibility and learning are judged for one of six sample students.
-- `hard_ideas.jsonl` holds 22 hand-written risky or oversized ideas (AI-drafted, check them), because
-  sampled products rarely score low on risk or feasibility. None comes from the labelled set.
-- Abstentions are skipped and remembered in `drafts.abstained.txt`; failures are tried again on the
-  next run. Draft more ideas than the minimum needs.
+- Ideas are cards sampled across topics. The idea's own card is never its evidence.
+- Evidence and features come from the validators' own code, so a row shows what the model is sent
+  in production. Each idea is judged for one of six sample students.
+- An abstention of the labelling model is kept as a row. A dimension for which the validators find
+  no evidence is skipped: they abstain there without asking a model.
+- `hard_ideas.jsonl` holds 22 hand-written risky or oversized ideas (AI-drafted, check them), used
+  for the first set (`--ideas-file`). None comes from the labelled set.
+- Failures are tried again on the next run.
 - Review offers the least checked dimension first. Only a person may mark a row as checked.
 - Split is by idea. The test set holds hand-checked rows only.
-- Pass `--exclude` with the card ids of the labelled verdict set (#32): those must never be trained on.
+- Pass the card ids of the labelled verdict set (#32) to `--exclude`: those must never be trained
+  on.
+
+### The second set (`data/v2`)
+
+```bash
+python -m src.build --out data/v2        # knowledge base and analyst running
+```
+
+The first set had two faults that this one corrects: demand, competition and differentiation
+rows carried no features although the validators send them, and no row asked the model to
+abstain.
+
+- The 367 hand-checked rows keep their labels. Market rows gain the features computed from the
+  same evidence.
+- The test ideas are unchanged, so both models are compared on the same 86 labels.
+- Abstentions are a fifth of the training rows: some from the labelling model, some built by
+  showing an idea another idea's evidence.
+- `data/v2/irrelevant.jsonl` holds 30 such rows for the test ideas. Their label follows from how
+  they were built; no person checked them.
 
 ### Scoring in a spreadsheet
 
@@ -44,10 +65,15 @@ and the import keeps a copy of the data as it was (`drafts.before-import.jsonl`)
 
 ## Training (#25)
 
-Open [colab/train_scorer.ipynb](colab/train_scorer.ipynb) in Google Colab, choose a T4 GPU runtime
+Open [colab/train_scorer.ipynb](colab/train_scorer.ipynb) (trains on `data/v2`) in Google Colab, choose a T4 GPU runtime
 and run all cells. The notebook checks out one commit, evaluates the base model on the test rows,
-trains, evaluates again, merges the adapter, converts to a Q4_K_M GGUF file and saves everything to
-the Drive folder `scd-scorer`. Then load the file with `bash scripts/load_model.sh <file>`.
+trains, evaluates again, merges the adapter, converts to Q4_K_M and Q5_K_M GGUF files and saves
+everything to the Drive folder `scd-scorer-v2`. Then load a file with
+`bash scripts/load_model.sh <file>`.
+
+To measure a GGUF file as the cluster would serve it, start a llama.cpp server with it and run
+`python -m src.compare --data data/v2/test.jsonl --url http://127.0.0.1:8089/v1 --out <file>`.
+The same command with `--key-env` measures a hosted model.
 
 | Setting | Value |
 | --- | --- |

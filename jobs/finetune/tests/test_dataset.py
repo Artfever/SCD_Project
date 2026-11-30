@@ -4,9 +4,11 @@ from pathlib import Path
 from typing import Any
 
 import httpx2
+from tests.stand_in import stand_in
 
 from src.dataset import (
     DIMENSIONS,
+    PROFILES,
     draft,
     load_rubrics,
     main,
@@ -14,11 +16,23 @@ from src.dataset import (
     report,
     review,
     split,
-    validator_features,
 )
+from src.production import split_idea
 
 RUBRICS = Path(__file__).resolve().parents[3] / "rubrics"
-VALIDATORS = RUBRICS.parent / "services" / "validators"
+
+
+def fake_assess(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Five pieces of evidence per dimension; the idea's own card is left out."""
+    results = []
+    for job in jobs:
+        evidence = [
+            {"evidence_id": f"card_{n}#c0", "card_id": f"card_{n}", "quote": "q", "source": "s"}
+            for n in range(6)
+            if f"card_{n}" != job["exclude"]
+        ][:5]
+        results.append({d: {"evidence": evidence, "features": {"about": d}} for d in DIMENSIONS})
+    return results
 
 
 def fake_services() -> tuple[httpx2.Client, httpx2.Client]:
@@ -60,19 +74,23 @@ def fake_services() -> tuple[httpx2.Client, httpx2.Client]:
 
 
 def drafted(path: Path) -> list[dict[str, Any]]:
-    draft(*fake_services(), load_rubrics(RUBRICS), path, 5, {"card_0"})
+    kb, scorer = fake_services()
+    draft(kb, scorer, fake_assess, load_rubrics(RUBRICS), path, 5, {"card_0"})
     return read_rows(path)
 
 
 def test_draft_builds_chat_rows_and_can_resume(tmp_path: Path) -> None:
     path = tmp_path / "d.jsonl"
     rows = drafted(path)
-    assert len(rows) == 5 * (len(DIMENSIONS) - 1)
+    assert len(rows) == 5 * len(DIMENSIONS)
     assert "card_0" not in {row["idea_id"] for row in rows}
     assert [m["role"] for m in rows[0]["messages"]] == ["system", "user", "assistant"]
     own = f"[{rows[0]['idea_id']}#c0]"
     assert own not in rows[0]["messages"][1]["content"]
     assert len(drafted(path)) == len(rows)
+    declined = [row for row in rows if row["dimension"] == "risk"]
+    answer = json.loads(declined[0]["messages"][2]["content"])
+    assert (answer["abstain"], answer["evidence_ids"], answer["score"]) == (True, [], 0)
 
 
 def test_review_corrects_deletes_and_quits(tmp_path: Path) -> None:
@@ -120,78 +138,78 @@ def test_drafting_is_paced_and_stops_when_the_model_keeps_failing(tmp_path: Path
 
     scorer = httpx2.Client(base_url="http://scorer", transport=httpx2.MockTransport(broken))
     rubrics = load_rubrics(RUBRICS)
-    result = draft(kb, scorer, rubrics, tmp_path / "d.jsonl", 5, set(), 4.0, slept.append)
+    result = draft(
+        kb, scorer, fake_assess, rubrics, tmp_path / "d.jsonl", 5, set(), 4.0, slept.append
+    )
     assert (result["failed"], result["stopped"]) == (8, 1)
     assert len(asked) == 8
     assert slept == [4.0] * 7
 
 
-def test_features_come_from_the_validators_and_vary_by_student() -> None:
-    features = validator_features(VALIDATORS)
-    first = features("card_1", "Lecture flashcards. A web app with a database and user accounts")
-    assert first["feasibility"]["estimated_hours"] > 0
-    assert {"wanted_skill_overlap", "new_skills", "demonstrable_output"} <= set(first["learning"])
-    hours = {
-        features(f"card_{n}", "A web app")["feasibility"]["available_hours"] for n in range(12)
-    }
-    assert len(hours) > 1
-
-
-def test_only_student_rubrics_get_features_and_abstentions_are_remembered(tmp_path: Path) -> None:
+def test_requests_carry_what_the_validators_would_send(tmp_path: Path) -> None:
     kb, scorer = fake_services()
     asked: list[dict[str, Any]] = []
     scorer.event_hooks = {"request": [lambda r: asked.append(json.loads(r.content))]}
+
+    def nothing_found(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        seen = fake_assess(jobs)
+        seen[0]["demand_pain"]["evidence"] = []
+        return seen
+
     path = tmp_path / "d.jsonl"
     rubrics = load_rubrics(RUBRICS)
+    result = draft(kb, scorer, nothing_found, rubrics, path, 1, set())
+    sent = {r["rubric"]["dimension"]: r["features"] for r in asked if "rubric" in r}
+    assert sent["competition"] == {"about": "competition"}
+    assert "demand_pain" not in sent
+    assert (result["no_evidence"], result["abstained"], result["drafted"]) == (1, 1, 5)
 
-    def features(idea: str, text: str, student: int | None = None) -> dict[str, Any]:
-        return {
-            "feasibility": {"estimated_hours": 1},
-            "learning": {"new_skills": []},
-            "risk": {"personal_data": False},
+
+def test_validators_choose_evidence_and_compute_every_feature() -> None:
+    with stand_in() as (_, assess):
+        idea = split_idea("Lecture flashcards app. Students make flashcards from lecture notes")
+        profile = {
+            "user_id": "s",
+            "skills": ["python"],
+            "hours_per_week": 5,
+            "weeks_available": 8,
+            "team_size": 1,
+            "compute": "laptop",
+            "goal": "portfolio",
+            "interests": ["education"],
+            "version": 1,
         }
-
-    draft(kb, scorer, rubrics, path, 2, set(), features=features)
-    sent = {r["rubric"]["dimension"]: r.get("features") for r in asked}
-    assert sent["feasibility"] == {"estimated_hours": 1}
-    assert sent["competition"] is None
-    assert sent["risk"] == {"personal_data": False}
-    asked.clear()
-    again = draft(kb, scorer, rubrics, path, 2, set(), features=features)
-    assert (again["drafted"], again["skipped"], asked) == (0, 0, [])
+        seen = assess([{"idea": idea, "profile": profile, "exclude": "card_0"}])[0]
+    assert set(seen) == set(DIMENSIONS)
+    assert "n_sources" in seen["demand_pain"]["features"]
+    assert "n_direct_competitors" in seen["competition"]["features"]
+    assert "feature_overlap" in seen["differentiation"]["features"]
+    assert seen["feasibility"]["features"]["available_hours"] == 40
+    cards = {e["card_id"] for e in seen["demand_pain"]["evidence"]}
+    assert cards and "card_0" not in cards
 
 
 HARD = RUBRICS.parent / "jobs" / "finetune" / "hard_ideas.jsonl"
 
 
-def test_hard_ideas_are_drafted_first_for_their_own_rubrics(tmp_path: Path) -> None:
-    kb, scorer = fake_services()
-    asked: list[dict[str, Any]] = []
-    scorer.event_hooks = {"request": [lambda r: asked.append(json.loads(r.content))]}
-    written = [json.loads(line) for line in HARD.read_text("utf-8").splitlines()]
-    features = validator_features(VALIDATORS)
-    path = tmp_path / "d.jsonl"
-    draft(
-        kb, scorer, load_rubrics(RUBRICS), path, 0, set(), features=features, written=written[-2:]
-    )
-    scored = [r for r in asked if "rubric" in r]
-    assert {r["rubric"]["dimension"] for r in scored} == {"feasibility"}
-    assert all(r["features"]["estimated_hours"] > r["features"]["available_hours"] for r in scored)
-    assert {row["idea_id"] for row in read_rows(path)} == {idea["id"] for idea in written[-2:]}
-
-
 def test_hard_ideas_trigger_the_production_rules_and_are_not_in_the_labelled_set() -> None:
     written = [json.loads(line) for line in HARD.read_text("utf-8").splitlines()]
     assert len({idea["id"] for idea in written}) == len(written) >= 20
-    features = validator_features(VALIDATORS)
+    jobs = [
+        {
+            "idea": split_idea(f"{idea['title']}. {idea['text']}"),
+            "profile": PROFILES[idea.get("student", 0)],
+        }
+        for idea in written
+    ]
+    with stand_in() as (_, assess):
+        results = assess(jobs)
     flagged = oversized = 0
-    for idea in written:
-        text = f"{idea['title']}. {idea['text']}"
-        result = features(idea["id"], text, idea.get("student"))
+    for idea, seen in zip(written, results, strict=True):
         if idea["dimensions"] == ["risk"]:
-            flagged += any(result["risk"].values())
+            flagged += any(seen["risk"]["features"].values())
         else:
-            hours = result["feasibility"]
+            hours = seen["feasibility"]["features"]
             oversized += hours["estimated_hours"] > hours["available_hours"]
     assert flagged >= 8
     assert oversized == 10
