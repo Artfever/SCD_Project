@@ -2,7 +2,8 @@
 
 Owner: `Artfever`. Issues #24, #25, #27. Offline; no container. Model weights are never committed.
 
-**State:** the dataset tool is ready. No dataset, training script or comparison exists yet.
+**State:** the dataset is committed and the training code is ready. The model has not been
+trained on a GPU yet, so no comparison exists.
 
 ## Dataset (#24)
 
@@ -28,15 +29,6 @@ python -m src.dataset split --input data/drafts.jsonl --out data      # train.js
 - Split is by idea. The test set holds hand-checked rows only.
 - Pass `--exclude` with the card ids of the labelled verdict set (#32): those must never be trained on.
 
-## Training (#25), not started
-
-On a free GPU (Colab or Kaggle) with LoRA or QLoRA on a 1B to 3B model, once the checked data
-exists. Then merge, convert to GGUF and load with `scripts/load_model.sh <file>`.
-
-Trial on 2026-11-28 with the local `llama3.2:3b`: 24 requests gave 21 rows and no invalid
-answer in 52 seconds. No score of 0 or 1 appeared, so cover the low levels with weak ideas or a
-better labelling model. The trial rows were not committed.
-
 ### Scoring in a spreadsheet
 
 Instead of `review`, rows can be scored in Excel (declined hand-written ideas included):
@@ -49,6 +41,28 @@ python -m src.sheet import --out data/review.xlsx --reviewer <your-name>
 
 Only rows with a score filled in are marked as checked. The export never overwrites a spreadsheet,
 and the import keeps a copy of the data as it was (`drafts.before-import.jsonl`).
+
+## Training (#25)
+
+Open [colab/train_scorer.ipynb](colab/train_scorer.ipynb) in Google Colab, choose a T4 GPU runtime
+and run all cells. The notebook checks out one commit, evaluates the base model on the test rows,
+trains, evaluates again, merges the adapter, converts to a Q4_K_M GGUF file and saves everything to
+the Drive folder `scd-scorer`. Then load the file with `bash scripts/load_model.sh <file>`.
+
+| Setting | Value |
+| --- | --- |
+| Base model | `Qwen/Qwen2.5-1.5B-Instruct` |
+| Method | LoRA on all linear layers, rank 16, alpha 32, dropout 0.05 |
+| Training | 4 epochs, batch 4 with 2 accumulation steps, learning rate 2e-4, seed 7, 16-bit mixed precision |
+| Validation | whole ideas held out from `train.jsonl` (10%); the epoch with the lowest loss is kept |
+| Loss | counts the answer only, not the prompt |
+
+`out/settings.json` records the settings, library versions, GPU, data checksum and loss history of
+a run. The same commands work on any machine with a GPU and `colab/requirements.txt`
+(`python -m src.train --help`).
+
+The scripts were tested on a CPU with a tiny test model (train, evaluate, merge, GGUF conversion,
+load in the model server). That checks the code, not the quality of any result.
 
 ## Data
 
