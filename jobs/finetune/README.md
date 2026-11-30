@@ -2,8 +2,8 @@
 
 Owner: `Artfever`. Issues #24, #25, #27. Offline; no container. Model weights are never committed.
 
-**State:** a first model was trained and compared ([results](results/README.md)). The second
-training set (`data/v2`) is ready; its model has not been trained yet.
+**State:** two models were trained and compared ([results](results/README.md)). The second one,
+trained on `data/v2`, is served as a Q5_K_M file (`bash scripts/load_model.sh <file>`).
 
 ## Dataset (#24)
 
@@ -65,10 +65,10 @@ and the import keeps a copy of the data as it was (`drafts.before-import.jsonl`)
 
 ## Training (#25)
 
-Open [colab/train_scorer.ipynb](colab/train_scorer.ipynb) (trains on `data/v2`) in Google Colab, choose a T4 GPU runtime
-and run all cells. The notebook checks out one commit, evaluates the base model on the test rows,
-trains, evaluates again, merges the adapter, converts to Q4_K_M and Q5_K_M GGUF files and saves
-everything to the Drive folder `scd-scorer-v2`. Then load a file with
+Open [colab/train_scorer.ipynb](colab/train_scorer.ipynb) (trains on `data/v2`) in Google Colab,
+choose a T4 GPU runtime and run all cells. The notebook checks out one commit, evaluates the base model on the test rows,
+trains, evaluates again, merges the adapter, converts to Q4_K_M, Q5_K_M and Q8_0 GGUF files and
+saves everything to the Drive folder `scd-scorer-v2`. Then load a file with
 `bash scripts/load_model.sh <file>`.
 
 To measure a GGUF file as the cluster would serve it, start a llama.cpp server with it and run

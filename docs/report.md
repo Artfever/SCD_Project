@@ -103,13 +103,55 @@ CI fails when hybrid or reranked search falls more than 0.02 below this baseline
 
 ## 5. Fine-tuning
 
-**[to do, issues #24, #25, #27]:** dataset size, hand-checked rows, training settings, the
-comparison table (base, fine-tuned, hosted: mean absolute error, share within 1 point, valid JSON,
-real evidence ids, latency, cost) and one case where fine-tuning did not help.
+The scoring model is `Qwen2.5-1.5B-Instruct` with a LoRA adapter, merged and served on the CPU by
+llama.cpp beside the scorer. All numbers and the files behind them are in
+[jobs/finetune/results](../jobs/finetune/results/README.md).
 
-Measured so far with the untrained base model (`qwen2.5:1.5b` GGUF on 4 CPU threads): about
-920 MiB of memory, 4 to 8 seconds per score; on one idea it abstained on five of six dimensions
-and failed once with invalid evidence ids.
+**Data.** 367 rows (idea, rubric, evidence, score, reason, cited ids) were drafted by
+`gemini-3.5-flash-lite` and then scored by a team member in a spreadsheet: 281 for training and 86
+for testing, split by idea. The second training set adds the features that the validators send and
+41 rows whose right answer is to abstain, for 340 training rows (59 of them not checked by a
+person). 30 further rows show unrelated evidence for test ideas; their label follows from how they
+were built.
+
+**Training.** LoRA on all linear layers (rank 16, alpha 32, dropout 0.05), 4 epochs, batch 4 with
+2 accumulation steps, learning rate 2e-4, seed 7, on a Colab T4: 17.9 minutes. Validation loss was
+lowest after epoch 2 (0.480) and rose afterwards, so that model was kept.
+
+**Comparison** on the 86 test rows. Base and trained models run as the cluster serves them (CPU,
+4 threads, enforced JSON schema); the served file is the trained Q5_K_M.
+
+| Measure | Base | Trained (Q5_K_M) | Hosted |
+| --- | --- | --- | --- |
+| Usable score | 38% | 97% | 80% |
+| Mean absolute error (0 to 5) | 1.70 | 0.80 | 0.74 |
+| Within 1 point | 49% | 82% | 83% |
+| Valid JSON | 100% | 100% | 100% |
+| Real evidence ids | 100% | 100% | 100% |
+| Abstained although a score was expected | 52% | 3.5% | 8% |
+| Abstained on unrelated evidence (30 rows) | 97% | 60% | 57% |
+| Seconds per score | 9.0 | 8.9 | 1.1 |
+| Money per score | none (own hardware) | none (own hardware) | none on the free tier (500 requests a day) |
+
+The error of a model counts only the rows it scored, so the base model's error rests on far fewer
+rows. Without the enforced schema, at full precision on a GPU, the base model gave a usable score
+on 3.5% of the rows (valid JSON 91%, real ids 78%).
+
+**Size.** Q5_K_M was served because it had the lowest error (Q4_K_M 1.02, Q8_0 0.90) and was the
+only size whose peak memory in our measurement (1,353 MiB) stayed under the container's limit of
+1,792 MiB.
+
+**Where fine-tuning did not help.** On differentiation the served model's error (0.93) is worse
+than guessing the median score of the training data (0.75), and on learning it only equals the
+guess (0.44). On unrelated evidence it abstains less often than the base model (60% against 97%),
+although the base model also abstains on half of the rows that can be scored. The abstention
+examples did not teach the difference reliably: the same weights at full precision never abstained
+on those 30 rows.
+
+**How much to trust this.** There are 24 test ideas. Over all dimensions the served model's error
+(0.80) is not clearly better than the median guess (0.88; the 95% interval of the difference,
+resampling ideas, is -0.32 to +0.11). The hosted model is favoured, because the labels began as its
+drafts. The file size was chosen on the test rows. One member's judgment is the reference.
 
 ## 6. AgenticOps results
 

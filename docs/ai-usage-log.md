@@ -39,3 +39,4 @@ changed afterwards and why.
 | 2026-11-30 | Claude Code | Record the first Colab run; compare base, trained and hosted models through a model server, on the CPU and hosted (#25, #27) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Correct two faults of the first training set: features for all dimensions from the validators' code, and abstention examples (#24) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Route the scorer's hosted fallback through the tool layer (#26, pull request #69) | Not yet reviewed | |
+| 2026-12-01 | Claude Code | Measure the second model's three sizes and the base on the CPU, record the results with their uncertainty and weak points, fill report section 5, serve the Q5_K_M file (#25, #27) | Not yet reviewed | |
