@@ -4,9 +4,9 @@ import json
 from typing import Any
 
 import httpx2
-from tests.stand_in import stand_in
 
 from src.build import abstains, build, parts, with_input
+from tests.stand_in import stand_in
 
 
 def row(idea: str, dimension: str, text: str, quote: str, abstain: bool = False) -> dict[str, Any]:

@@ -4,7 +4,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx2
-from tests.stand_in import stand_in
 
 from src.dataset import (
     DIMENSIONS,
@@ -18,6 +17,7 @@ from src.dataset import (
     split,
 )
 from src.production import split_idea
+from tests.stand_in import stand_in
 
 RUBRICS = Path(__file__).resolve().parents[3] / "rubrics"
 

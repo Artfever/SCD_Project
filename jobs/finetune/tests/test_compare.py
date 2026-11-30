@@ -5,10 +5,10 @@ from pathlib import Path
 
 import httpx2
 import pytest
-from tests.test_train import row
 
 from src.compare import response_formats, run
 from src.dataset import read_rows, write_rows
+from tests.test_train import row
 
 ANSWER = json.dumps({"score": 4, "evidence_ids": ["card_a#c0"], "abstain": False})
 
