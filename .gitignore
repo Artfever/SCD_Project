@@ -39,6 +39,7 @@ coverage/
 
 # Model weights and large artefacts (use a release asset or registry)
 *.gguf
+jobs/finetune/out/
 *.safetensors
 *.bin
 *.pt
