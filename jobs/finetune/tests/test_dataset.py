@@ -144,13 +144,56 @@ def test_only_student_rubrics_get_features_and_abstentions_are_remembered(tmp_pa
     path = tmp_path / "d.jsonl"
     rubrics = load_rubrics(RUBRICS)
 
-    def features(idea: str, text: str) -> dict[str, Any]:
-        return {"feasibility": {"estimated_hours": 1}, "learning": {"new_skills": []}}
+    def features(idea: str, text: str, student: int | None = None) -> dict[str, Any]:
+        return {
+            "feasibility": {"estimated_hours": 1},
+            "learning": {"new_skills": []},
+            "risk": {"personal_data": False},
+        }
 
     draft(kb, scorer, rubrics, path, 2, set(), features=features)
     sent = {r["rubric"]["dimension"]: r.get("features") for r in asked}
     assert sent["feasibility"] == {"estimated_hours": 1}
     assert sent["competition"] is None
+    assert sent["risk"] == {"personal_data": False}
     asked.clear()
     again = draft(kb, scorer, rubrics, path, 2, set(), features=features)
     assert (again["drafted"], again["skipped"], asked) == (0, 0, [])
+
+
+HARD = RUBRICS.parent / "jobs" / "finetune" / "hard_ideas.jsonl"
+
+
+def test_hard_ideas_are_drafted_first_for_their_own_rubrics(tmp_path: Path) -> None:
+    kb, scorer = fake_services()
+    asked: list[dict[str, Any]] = []
+    scorer.event_hooks = {"request": [lambda r: asked.append(json.loads(r.content))]}
+    written = [json.loads(line) for line in HARD.read_text("utf-8").splitlines()]
+    features = validator_features(VALIDATORS)
+    path = tmp_path / "d.jsonl"
+    draft(
+        kb, scorer, load_rubrics(RUBRICS), path, 0, set(), features=features, written=written[-2:]
+    )
+    scored = [r for r in asked if "rubric" in r]
+    assert {r["rubric"]["dimension"] for r in scored} == {"feasibility"}
+    assert all(r["features"]["estimated_hours"] > r["features"]["available_hours"] for r in scored)
+    assert {row["idea_id"] for row in read_rows(path)} == {idea["id"] for idea in written[-2:]}
+
+
+def test_hard_ideas_trigger_the_production_rules_and_are_not_in_the_labelled_set() -> None:
+    written = [json.loads(line) for line in HARD.read_text("utf-8").splitlines()]
+    assert len({idea["id"] for idea in written}) == len(written) >= 20
+    features = validator_features(VALIDATORS)
+    flagged = oversized = 0
+    for idea in written:
+        text = f"{idea['title']}. {idea['text']}"
+        result = features(idea["id"], text, idea.get("student"))
+        if idea["dimensions"] == ["risk"]:
+            flagged += any(result["risk"].values())
+        else:
+            hours = result["feasibility"]
+            oversized += hours["estimated_hours"] > hours["available_hours"]
+    assert flagged >= 8
+    assert oversized == 10
+    labelled = (RUBRICS.parent / "eval" / "labelled" / "ideas.jsonl").read_text("utf-8").lower()
+    assert not [idea["title"] for idea in written if idea["title"].lower() in labelled]

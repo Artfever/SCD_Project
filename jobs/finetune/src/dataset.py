@@ -55,10 +55,10 @@ TOPICS = (
 )
 
 Row = dict[str, Any]
-Features = Callable[[str, str], dict[str, Row]]
+Features = Callable[..., dict[str, Row]]
 
-# These two rubrics judge an idea for one student, so they need numbers about that student
-STUDENT_DIMENSIONS = ("feasibility", "learning")
+# The validators send computed features with these rubrics, so drafts must carry them too
+FEATURE_DIMENSIONS = ("feasibility", "learning", "risk")
 # Varied students: from one with a few free hours to a team with many
 PROFILES: tuple[Row, ...] = tuple(
     {
@@ -90,6 +90,7 @@ import json, sys
 from src.agents.feasibility import NOT_DEMONSTRABLE
 from src.effort import estimate
 from src.models import Idea, Profile
+from src.risk_rules import assess_risk
 from src.text import terms
 
 data = json.load(sys.stdin)
@@ -110,6 +111,7 @@ print(json.dumps({
         "new_skills": sorted(set(effort.required_skills) - set(effort.matched_skills)),
         "demonstrable_output": not NOT_DEMONSTRABLE.search(text),
     },
+    "risk": assess_risk(text).features,
 }))
 """
 
@@ -117,8 +119,10 @@ print(json.dumps({
 def validator_features(folder: Path) -> Features:
     """Features for an idea and a sample student, computed by services/validators."""
 
-    def features(idea_id: str, text: str) -> dict[str, Row]:
+    def features(idea_id: str, text: str, student: int | None = None) -> dict[str, Row]:
         number = int(hashlib.sha256(idea_id.encode()).hexdigest(), 16) % len(PROFILES)
+        if student is not None:
+            number = student
         title = text.split(". ")[0][:200] or "idea"
         data = {
             "idea": {"title": title, "description": text.ljust(10)[:4000]},
@@ -197,6 +201,7 @@ def draft(
     delay: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
     features: Features | None = None,
+    written: list[Row] | None = None,
 ) -> Counter[str]:
     """Append drafted rows. Safe to stop and run again: finished pairs are skipped.
 
@@ -211,27 +216,35 @@ def draft(
         done |= {(idea, dimension) for idea, dimension in (line.split() for line in lines)}
     result: Counter[str] = Counter()
     failures = 0
-    for idea in sample_ideas(kb, count, excluded):
-        response = kb.get(f"/cards/{idea['card_id']}")
-        response.raise_for_status()
-        card = response.json()
-        parts = dict.fromkeys([card["name"], card["summary"]])
-        text = ". ".join(parts)[:1000]
+    # Hand-written ideas come first: they cover what sampled cards rarely do
+    ideas = [*(written or []), *sample_ideas(kb, count, excluded)]
+    for idea in ideas:
+        if "text" in idea:
+            idea_id = idea["id"]
+            text = f"{idea['title']}. {idea['text']}"[:1000]
+        else:
+            idea_id = idea["card_id"]
+            response = kb.get(f"/cards/{idea_id}")
+            response.raise_for_status()
+            card = response.json()
+            parts = dict.fromkeys([card["name"], card["summary"]])
+            text = ". ".join(parts)[:1000]
+        wanted = [d for d in idea.get("dimensions", DIMENSIONS) if (idea_id, d) not in done]
+        if not wanted:
+            continue
         found = kb.post("/search", json={"query": text[:500], "k": EVIDENCE + 1})
         found.raise_for_status()
         evidence = [
             {"evidence_id": h["evidence_id"], "quote": h["quote"][:600], "source": h["source"]}
             for h in found.json()["results"]
-            if h["card_id"] != idea["card_id"]
+            if h["card_id"] != idea_id
         ][:EVIDENCE]
-        student: dict[str, Row] = {}
-        for dimension in DIMENSIONS:
-            if (idea["card_id"], dimension) in done:
-                continue
+        computed: dict[str, Row] = {}
+        for dimension in wanted:
             request = {"rubric": rubrics[dimension], "idea": text, "evidence": evidence}
-            if features is not None and dimension in STUDENT_DIMENSIONS:
-                student = student or features(idea["card_id"], text)
-                request["features"] = student[dimension]
+            if features is not None and dimension in FEATURE_DIMENSIONS:
+                computed = computed or features(idea_id, text, idea.get("student"))
+                request["features"] = computed[dimension]
             if delay and (result or failures):
                 sleep(delay)
             answer = scorer.post("/score", json=request)
@@ -247,12 +260,12 @@ def draft(
                 result["skipped"] += 1
                 abstained_file.parent.mkdir(parents=True, exist_ok=True)
                 with abstained_file.open("a", encoding="utf-8") as log:
-                    log.write(f"{idea['card_id']} {dimension}\n")
+                    log.write(f"{idea_id} {dimension}\n")
                 continue
             # The exact messages the model receives in production
             messages = scorer.post("/prompt", json=request)
             messages.raise_for_status()
-            rows.append(training_row(idea["card_id"], dimension, messages.json(), answer.json()))
+            rows.append(training_row(idea_id, dimension, messages.json(), answer.json()))
             result["drafted"] += 1
             write_rows(path, rows)
     return result
@@ -334,6 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--input", type=Path, default=Path("data/drafts.jsonl"))
     parser.add_argument("--ideas", type=int, default=60)
+    parser.add_argument("--ideas-file", type=Path, help="hand-written ideas to draft first")
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between requests")
     parser.add_argument("--rubrics", type=Path, default=Path("../../rubrics"))
     parser.add_argument("--validators", type=Path, default=Path("../../services/validators"))
@@ -356,6 +370,7 @@ def main(argv: list[str] | None = None) -> int:
             excluded,
             args.delay,
             features=validator_features(args.validators),
+            written=read_rows(args.ideas_file) if args.ideas_file else None,
         )
         print(dict(result))
         if result["stopped"]:
