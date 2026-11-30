@@ -1,13 +1,13 @@
 # 0005. Route to the hosted model
 
-- **Status:** Open
+- **Status:** Proposed (option 1 built; both members to confirm in issue #3)
 - **Context:** The scorer falls back to a hosted model, but only the tool layer may reach the internet.
 - **Options:** (1) Send model calls through M5, (2) a second, narrow egress rule for a model proxy.
-- **Decision:** Not decided (issue #3). Suggested: option 2, an egress rule from the scorer to a
-  small proxy that may reach only the chosen model host.
-- **Why:** M5 fetches public pages with GET, robots.txt and a sanitiser. A model call is an
-  authenticated POST with a different failure and cost profile, and would weaken those rules.
-- **Cost:** One more narrow NetworkPolicy exception to explain, and the invariant "only M5
-  reaches the internet" must be reworded. If that is not acceptable, run without a hosted model
-  in the cluster and compare it offline only (#27).
+- **Decision:** Option 1. M5 offers `POST /v1/chat/completions` for one configured model and holds
+  its key; the scorer uses it as its fallback. Option 2 was suggested earlier and is not used.
+- **Why:** The specification lets only M5 reach the internet, and option 2 would need a second
+  exception to that rule. The route stays separate from page fetching: one address, one model, only
+  listed request fields, no response details passed on.
+- **Cost:** M5 now serves two kinds of traffic, page fetches and model calls, with different rules,
+  timeouts and counters. Prompts leave the cluster when the fallback is used.
 - **AI use:** Drafted by Claude Code. Options and numbers still to be checked by both members.

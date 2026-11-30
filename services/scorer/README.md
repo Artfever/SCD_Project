@@ -39,8 +39,15 @@ bash scripts/load_model.sh                              # base model, or pass yo
 K8S_DIR=k8s/overlays/model bash scripts/deploy.sh local
 ```
 
-The hosted fallback does not work in the cluster yet: only M5 may reach the internet (decision
-record 0005).
+The fallback goes through M5, the only service with internet access (decision record 0005). The
+model overlay sets `FALLBACK_URL=http://tools:8000/v1`; the key is given to M5 at deployment, from
+the environment and never from a file in the repository:
+
+```bash
+HOSTED_MODEL_KEY=<key> K8S_DIR=k8s/overlays/model bash scripts/deploy.sh local
+```
+
+Without the key M5 answers 503 and the scorer behaves as it does with no fallback.
 
 ## Measured with the base model (2026-11-28)
 
