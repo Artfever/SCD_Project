@@ -49,3 +49,19 @@ python -m src.sheet import --out data/review.xlsx --reviewer <your-name>
 
 Only rows with a score filled in are marked as checked. The export never overwrites a spreadsheet,
 and the import keeps a copy of the data as it was (`drafts.before-import.jsonl`).
+
+## Data
+
+| File | Content |
+| --- | --- |
+| `data/drafts.jsonl` | All 367 labelled rows |
+| `data/train.jsonl` | 281 rows |
+| `data/test.jsonl` | 86 rows from ideas that are not in the training part |
+
+Labels were drafted by `gemini-3.5-flash-lite` and then scored by `Artfever` in a spreadsheet; every
+row is marked as checked on that basis. Where the person kept the model's score and wrote a sentence
+used on many rows, the model's own reason was kept. 17 hand-written ideas the model declined carry
+the person's score, evidence and reason.
+
+**Limits:** every score level appears, but not in every dimension (for example no demand score of 4
+or 5, and learning only 2 and 3). Evidence text is public product descriptions with their ids.
