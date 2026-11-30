@@ -36,3 +36,16 @@ exists. Then merge, convert to GGUF and load with `scripts/load_model.sh <file>`
 Trial on 2026-11-28 with the local `llama3.2:3b`: 24 requests gave 21 rows and no invalid
 answer in 52 seconds. No score of 0 or 1 appeared, so cover the low levels with weak ideas or a
 better labelling model. The trial rows were not committed.
+
+### Scoring in a spreadsheet
+
+Instead of `review`, rows can be scored in Excel (declined hand-written ideas included):
+
+```bash
+python -m src.sheet export --out data/review.xlsx          # needs the knowledge base and scorer
+# fill YOUR SCORE, save, close the file
+python -m src.sheet import --out data/review.xlsx --reviewer <your-name>
+```
+
+Only rows with a score filled in are marked as checked. The export never overwrites a spreadsheet,
+and the import keeps a copy of the data as it was (`drafts.before-import.jsonl`).
