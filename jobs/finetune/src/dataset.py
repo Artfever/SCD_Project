@@ -4,13 +4,14 @@ python -m src.dataset draft  --ideas 60 --out data/drafts.jsonl   # labels draft
 python -m src.dataset review --file data/drafts.jsonl             # check rows by hand
 python -m src.dataset split  --file data/drafts.jsonl --out data  # train.jsonl and test.jsonl
 python -m src.dataset report --file data/drafts.jsonl
+
+Drafting needs the knowledge base, the niche analyst and the scorer.
 """
 
 import argparse
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 from collections import Counter
@@ -20,6 +21,8 @@ from typing import Any
 
 import httpx2
 import yaml
+
+from src.production import Assess, split_idea, validators
 
 DIMENSIONS = (
     "demand_pain",
@@ -32,7 +35,6 @@ DIMENSIONS = (
 MIN_ROWS = 300
 MIN_CHECKED = 60
 TEST_SHARE = 0.2
-EVIDENCE = 5
 # Failures in a row after which drafting stops, for example when a daily quota is used up
 MAX_FAILURES = 8
 # Queries spread over the card collection so that ideas differ
@@ -55,10 +57,7 @@ TOPICS = (
 )
 
 Row = dict[str, Any]
-Features = Callable[..., dict[str, Row]]
 
-# The validators send computed features with these rubrics, so drafts must carry them too
-FEATURE_DIMENSIONS = ("feasibility", "learning", "risk")
 # Varied students: from one with a few free hours to a team with many
 PROFILES: tuple[Row, ...] = tuple(
     {
@@ -84,64 +83,6 @@ PROFILES: tuple[Row, ...] = tuple(
     )
 )
 
-# Runs inside the validators folder, so that the production code computes the features
-FEATURE_SCRIPT = """
-import json, sys
-from src.agents.feasibility import NOT_DEMONSTRABLE
-from src.effort import estimate
-from src.models import Idea, Profile
-from src.risk_rules import assess_risk
-from src.text import terms
-
-data = json.load(sys.stdin)
-idea, profile = Idea(**data["idea"]), Profile(**data["profile"])
-effort = estimate(idea, profile, {})
-text = f"{idea.title}. {idea.description}"
-topics = terms(text) | terms(*effort.required_skills, *(c.key for c in effort.components))
-print(json.dumps({
-    "feasibility": {
-        "estimated_hours": effort.hours,
-        "available_hours": profile.available_hours,
-        "skill_overlap": effort.skill_overlap,
-        "compute_needed": effort.compute_needed,
-        "components": [c.key for c in effort.components],
-    },
-    "learning": {
-        "wanted_skill_overlap": len(terms(*profile.interests) & topics),
-        "new_skills": sorted(set(effort.required_skills) - set(effort.matched_skills)),
-        "demonstrable_output": not NOT_DEMONSTRABLE.search(text),
-    },
-    "risk": assess_risk(text).features,
-}))
-"""
-
-
-def validator_features(folder: Path) -> Features:
-    """Features for an idea and a sample student, computed by services/validators."""
-
-    def features(idea_id: str, text: str, student: int | None = None) -> dict[str, Row]:
-        number = int(hashlib.sha256(idea_id.encode()).hexdigest(), 16) % len(PROFILES)
-        if student is not None:
-            number = student
-        title = text.split(". ")[0][:200] or "idea"
-        data = {
-            "idea": {"title": title, "description": text.ljust(10)[:4000]},
-            "profile": PROFILES[number],
-        }
-        done = subprocess.run(
-            [sys.executable, "-c", FEATURE_SCRIPT],
-            cwd=folder,
-            input=json.dumps(data),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=True,
-        )
-        result: dict[str, Row] = json.loads(done.stdout)
-        return result
-
-    return features
-
 
 def read_rows(path: Path) -> list[Row]:
     if not path.exists():
@@ -164,8 +105,11 @@ def load_rubrics(folder: Path) -> dict[str, Any]:
 def training_row(idea_id: str, dimension: str, messages: list[Row], answer: Row) -> Row:
     """One line in chat format plus the fields needed for review and splitting."""
     # Same keys and order as the scorer asks a model for
-    target = {k: answer[k] for k in ("reason", "evidence_ids", "score", "confidence")}
-    target["abstain"] = False
+    if answer.get("abstained"):
+        target = {"reason": answer["reason"], "evidence_ids": [], "score": 0, "confidence": 0}
+    else:
+        target = {k: answer[k] for k in ("reason", "evidence_ids", "score", "confidence")}
+    target["abstain"] = bool(answer.get("abstained"))
     reply = {"role": "assistant", "content": json.dumps(target, ensure_ascii=False)}
     return {
         "idea_id": idea_id,
@@ -179,7 +123,8 @@ def training_row(idea_id: str, dimension: str, messages: list[Row], answer: Row)
 
 def sample_ideas(kb: httpx2.Client, count: int, excluded: set[str]) -> list[Row]:
     ideas: dict[str, Row] = {}
-    per_topic = count // len(TOPICS) + 2
+    # Ask for more when many cards are excluded
+    per_topic = (count + len(excluded)) // len(TOPICS) + 2
     for topic in TOPICS:
         response = kb.post("/search", json={"query": topic, "k": min(per_topic, 50)})
         response.raise_for_status()
@@ -191,61 +136,70 @@ def sample_ideas(kb: httpx2.Client, count: int, excluded: set[str]) -> list[Row]
     return [ideas[card] for card in ordered[:count]]
 
 
+def student_of(idea_id: str) -> Row:
+    """The same sample student for the same idea."""
+    return PROFILES[int(hashlib.sha256(idea_id.encode()).hexdigest(), 16) % len(PROFILES)]
+
+
 def draft(
     kb: httpx2.Client,
     scorer: httpx2.Client,
+    assess: Assess,
     rubrics: dict[str, Any],
     path: Path,
     count: int,
     excluded: set[str],
     delay: float = 0.0,
     sleep: Callable[[float], None] = time.sleep,
-    features: Features | None = None,
     written: list[Row] | None = None,
 ) -> Counter[str]:
     """Append drafted rows. Safe to stop and run again: finished pairs are skipped.
 
+    The evidence and features of each request are what the validators would send. An abstention of
+    the labelling model is kept as a row, so that the scoring model learns to abstain.
     `delay` seconds pass between two requests, to stay under the rate limit of a hosted model.
     """
     rows = read_rows(path)
     done = {(row["idea_id"], row["dimension"]) for row in rows}
-    # Pairs the model abstained on are remembered, so that a rerun does not pay for them again
-    abstained_file = path.with_suffix(".abstained.txt")
-    if abstained_file.exists():
-        lines = abstained_file.read_text("utf-8").splitlines()
-        done |= {(idea, dimension) for idea, dimension in (line.split() for line in lines)}
     result: Counter[str] = Counter()
     failures = 0
     # Hand-written ideas come first: they cover what sampled cards rarely do
     ideas = [*(written or []), *sample_ideas(kb, count, excluded)]
     for idea in ideas:
+        idea_id = idea["id"] if "text" in idea else idea["card_id"]
+        wanted = [d for d in idea.get("dimensions", DIMENSIONS) if (idea_id, d) not in done]
+        if not wanted:
+            continue
         if "text" in idea:
-            idea_id = idea["id"]
             text = f"{idea['title']}. {idea['text']}"[:1000]
         else:
-            idea_id = idea["card_id"]
             response = kb.get(f"/cards/{idea_id}")
             response.raise_for_status()
             card = response.json()
             parts = dict.fromkeys([card["name"], card["summary"]])
             text = ". ".join(parts)[:1000]
-        wanted = [d for d in idea.get("dimensions", DIMENSIONS) if (idea_id, d) not in done]
-        if not wanted:
-            continue
-        found = kb.post("/search", json={"query": text[:500], "k": EVIDENCE + 1})
-        found.raise_for_status()
-        evidence = [
-            {"evidence_id": h["evidence_id"], "quote": h["quote"][:600], "source": h["source"]}
-            for h in found.json()["results"]
-            if h["card_id"] != idea_id
-        ][:EVIDENCE]
-        computed: dict[str, Row] = {}
+        number = idea.get("student")
+        profile = student_of(idea_id) if number is None else PROFILES[number]
+        # The idea's own card must not count as evidence or as a competitor
+        job = {"idea": split_idea(text), "profile": profile, "exclude": idea_id}
+        seen = assess([job])[0]
         for dimension in wanted:
-            request = {"rubric": rubrics[dimension], "idea": text, "evidence": evidence}
-            if features is not None and dimension in FEATURE_DIMENSIONS:
-                computed = computed or features(idea_id, text, idea.get("student"))
-                request["features"] = computed[dimension]
-            if delay and (result or failures):
+            found = seen.get(dimension)
+            if not found or not found["evidence"]:
+                # The validators abstain without asking a model
+                result["no_evidence"] += 1
+                continue
+            evidence = [
+                {"evidence_id": e["evidence_id"], "quote": e["quote"][:4000], "source": e["source"]}
+                for e in found["evidence"]
+            ]
+            request = {
+                "rubric": rubrics[dimension],
+                "idea": text,
+                "evidence": evidence,
+                "features": found["features"],
+            }
+            if delay and (result["drafted"] or result["failed"]):
                 sleep(delay)
             answer = scorer.post("/score", json=request)
             if answer.status_code != 200:
@@ -256,17 +210,12 @@ def draft(
                     return result
                 continue
             failures = 0
-            if answer.json()["abstained"]:
-                result["skipped"] += 1
-                abstained_file.parent.mkdir(parents=True, exist_ok=True)
-                with abstained_file.open("a", encoding="utf-8") as log:
-                    log.write(f"{idea_id} {dimension}\n")
-                continue
             # The exact messages the model receives in production
             messages = scorer.post("/prompt", json=request)
             messages.raise_for_status()
             rows.append(training_row(idea_id, dimension, messages.json(), answer.json()))
             result["drafted"] += 1
+            result["abstained"] += bool(answer.json()["abstained"])
             write_rows(path, rows)
     return result
 
@@ -321,8 +270,11 @@ def split(rows: list[Row]) -> tuple[list[Row], list[Row]]:
 
 
 def report(rows: list[Row]) -> list[str]:
-    scores = Counter(round(json.loads(r["messages"][2]["content"])["score"]) for r in rows)
-    dimensions = Counter(row["dimension"] for row in rows)
+    # An abstention covers no score level, whatever number its answer carries
+    answers = [(r["dimension"], json.loads(r["messages"][2]["content"])) for r in rows]
+    scored = [(d, a) for d, a in answers if not a.get("abstain")]
+    scores = Counter(round(answer["score"]) for _, answer in scored)
+    dimensions = Counter(dimension for dimension, _ in scored)
     checked = sum(row["checked"] for row in rows)
     problems = []
     if len(rows) < MIN_ROWS:
@@ -333,10 +285,20 @@ def report(rows: list[Row]) -> list[str]:
         problems.append(f"dimensions without rows: {', '.join(missing)}")
     if levels := [str(level) for level in range(6) if not scores[level]]:
         problems.append(f"score levels without rows: {', '.join(levels)}")
-    print(f"rows {len(rows)}, checked {checked}")
+    print(f"rows {len(rows)}, checked {checked}, abstentions {len(rows) - len(scored)}")
     print("by dimension", dict(dimensions))
     print("by score", dict(sorted(scores.items())))
     return problems
+
+
+def excluded_ideas(paths: list[Path]) -> set[str]:
+    ideas: set[str] = set()
+    for path in paths:
+        if path.suffix == ".jsonl":
+            ideas |= {row["idea_id"] for row in read_rows(path)}
+        else:
+            ideas |= set(path.read_text("utf-8").split())
+    return ideas
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -351,25 +313,37 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between requests")
     parser.add_argument("--rubrics", type=Path, default=Path("../../rubrics"))
     parser.add_argument("--validators", type=Path, default=Path("../../services/validators"))
-    parser.add_argument("--exclude", type=Path, help="file with card ids of the labelled set")
+    parser.add_argument(
+        "--exclude",
+        type=Path,
+        nargs="*",
+        default=[],
+        help="files of card ids, or .jsonl datasets, whose ideas are not drafted",
+    )
     parser.add_argument("--reviewer", default=os.environ.get("USERNAME", ""))
     args = parser.parse_args(argv)
     if args.command == "draft":
-        excluded = set(args.exclude.read_text("utf-8").split()) if args.exclude else set()
+        excluded = excluded_ideas(args.exclude)
         kb = httpx2.Client(base_url=os.environ.get("KB_URL", "http://127.0.0.1:8001"), timeout=60)
         scorer = httpx2.Client(
             base_url=os.environ.get("SCORER_URL", "http://127.0.0.1:8002"), timeout=300
         )
         rubrics = load_rubrics(args.rubrics)
+        assess = validators(
+            args.validators,
+            args.rubrics,
+            os.environ.get("KB_URL", "http://127.0.0.1:8001"),
+            os.environ.get("ANALYST_URL", "http://127.0.0.1:8003"),
+        )
         result = draft(
             kb,
             scorer,
+            assess,
             rubrics,
             args.path,
             args.ideas,
             excluded,
             args.delay,
-            features=validator_features(args.validators),
             written=read_rows(args.ideas_file) if args.ideas_file else None,
         )
         print(dict(result))

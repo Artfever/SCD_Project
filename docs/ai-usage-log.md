@@ -36,3 +36,6 @@ changed afterwards and why.
 | 2026-11-30 | Claude Code | Spreadsheet export and import for scoring the training rows by hand (#24) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Import the member's spreadsheet scores, check coverage and consistency, publish the training data (#24) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Prepare the Colab notebook and the training, evaluation and merge script for the scoring model (#25); tested on CPU with a tiny model only | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Record the first Colab run; compare base, trained and hosted models through a model server, on the CPU and hosted (#25, #27) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Correct two faults of the first training set: features for all dimensions from the validators' code, and abstention examples (#24) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Route the scorer's hosted fallback through the tool layer (#26, pull request #69) | Not yet reviewed | |

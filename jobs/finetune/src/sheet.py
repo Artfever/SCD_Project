@@ -25,15 +25,13 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 from src.dataset import (
     DIMENSIONS,
-    EVIDENCE,
-    FEATURE_DIMENSIONS,
-    Features,
     Row,
     load_rubrics,
     read_rows,
-    validator_features,
+    student_of,
     write_rows,
 )
+from src.production import Assess, split_idea, validators
 
 # name, width, filled in by the person
 COLUMNS: tuple[tuple[str, int, bool], ...] = (
@@ -86,37 +84,33 @@ def ordered(rows: list[Row], blanks: list[Row]) -> list[Row]:
 
 
 def blank_rows(
-    kb: httpx2.Client,
     scorer: httpx2.Client,
+    assess: Assess,
     rubrics: dict[str, Any],
     written: list[Row],
     rows: list[Row],
-    features: Features,
 ) -> Iterator[Row]:
     """Hand-written ideas without a label, with the exact messages a model would get."""
     done = {(row["idea_id"], row["dimension"]) for row in rows}
     for idea in written:
+        wanted = [d for d in idea["dimensions"] if (idea["id"], d) not in done]
+        if not wanted:
+            continue
         text = f"{idea['title']}. {idea['text']}"[:1000]
-        for dimension in idea["dimensions"]:
-            if (idea["id"], dimension) in done:
+        profile = student_of(idea["id"])
+        seen = assess([{"idea": split_idea(text), "profile": profile}])[0]
+        for dimension in wanted:
+            found = seen.get(dimension)
+            if not found or not found["evidence"]:
                 continue
-            found = kb.post("/search", json={"query": text[:500], "k": EVIDENCE})
-            found.raise_for_status()
             request: Row = {
                 "rubric": rubrics[dimension],
                 "idea": text,
                 "evidence": [
-                    {
-                        "evidence_id": h["evidence_id"],
-                        "quote": h["quote"][:600],
-                        "source": h["source"],
-                    }
-                    for h in found.json()["results"]
+                    {k: e[k] for k in ("evidence_id", "quote", "source")} for e in found["evidence"]
                 ],
+                "features": found["features"],
             }
-            if dimension in FEATURE_DIMENSIONS:
-                computed = features(idea["id"], text, idea.get("student"))
-                request["features"] = computed[dimension]
             messages = scorer.post("/prompt", json=request)
             messages.raise_for_status()
             yield {
@@ -290,15 +284,17 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "export":
         blanks: list[Row] = []
         if not args.no_blanks:
-            kb = httpx2.Client(
-                base_url=os.environ.get("KB_URL", "http://127.0.0.1:8001"), timeout=60
-            )
             scorer = httpx2.Client(
                 base_url=os.environ.get("SCORER_URL", "http://127.0.0.1:8002"), timeout=60
             )
-            features = validator_features(args.validators)
+            assess = validators(
+                args.validators,
+                args.rubrics,
+                os.environ.get("KB_URL", "http://127.0.0.1:8001"),
+                os.environ.get("ANALYST_URL", "http://127.0.0.1:8003"),
+            )
             written = read_rows(args.ideas_file)
-            blanks = list(blank_rows(kb, scorer, rubrics, written, rows, features))
+            blanks = list(blank_rows(scorer, assess, rubrics, written, rows))
             write_rows(blank_file, blanks)
         if args.out.exists():
             parser.error(f"{args.out} exists: it may hold your scores, move it away first")

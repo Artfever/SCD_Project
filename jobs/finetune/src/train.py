@@ -39,7 +39,8 @@ class Settings:
     epochs: float = 4
     batch_size: int = 4
     gradient_steps: int = 2
-    max_length: int = 2048
+    # The context size of the model server: longer rows would lose their answer
+    max_length: int = 4096
     seed: int = 7
 
 
@@ -66,6 +67,17 @@ def example(row: Row) -> dict[str, Any]:
 def expected(row: Row) -> Row:
     answer: Row = json.loads(row["messages"][2]["content"])
     return answer
+
+
+def target(row: Row) -> float | None:
+    """The score a model should give, or None when it should abstain."""
+    answer = expected(row)
+    return None if answer.get("abstain") else float(answer["score"])
+
+
+def usable(rows: list[Row]) -> list[Row]:
+    """Rows to evaluate on: checked by a person, or labelled by the way they were built."""
+    return [row for row in rows if row["checked"] or row.get("by_construction")]
 
 
 def given_ids(row: Row) -> set[str]:
@@ -104,8 +116,13 @@ def judge(row: Row, output: str) -> dict[str, Any]:
 
 
 def metrics(records: list[Row]) -> dict[str, float | int | None]:
-    """The comparison table of the guide: agreement, valid JSON, real ids, latency."""
-    scored = [r for r in records if r["score"] is not None]
+    """The comparison table of the guide: agreement, valid JSON, real ids, latency.
+
+    Rows without an expected score are those where the right answer is to abstain.
+    """
+    scorable = [r for r in records if r["expected"] is not None]
+    unscorable = [r for r in records if r["expected"] is None]
+    scored = [r for r in scorable if r["score"] is not None]
     errors = [abs(r["score"] - r["expected"]) for r in scored]
     cited = sum(r["cited"] for r in records)
 
@@ -114,12 +131,13 @@ def metrics(records: list[Row]) -> dict[str, float | int | None]:
 
     return {
         "examples": len(records),
-        "usable_score": share(len(scored), len(records)),
+        "usable_score": share(len(scored), len(scorable)),
         "mean_absolute_error": share(sum(errors), len(errors)),
         "within_1_point": share(sum(e <= 1 for e in errors), len(errors)),
         "valid_json": share(sum(r["valid_json"] for r in records), len(records)),
         "real_evidence_ids": share(sum(r["real"] for r in records), cited),
-        "abstained": share(sum(r["abstained"] for r in records), len(records)),
+        "abstained_wrongly": share(sum(r["abstained"] for r in scorable), len(scorable)),
+        "abstained_rightly": share(sum(r["abstained"] for r in unscorable), len(unscorable)),
         "seconds_per_score": share(sum(r["seconds"] for r in records), len(records)),
     }
 
@@ -209,10 +227,10 @@ def train(data: Path, out: Path, settings: Settings) -> Row:
 def evaluate(
     data: Path, out: Path, model_name: str, adapter: Path | None, limit: int, new_tokens: int
 ) -> dict[str, float | int | None]:
-    """Let one model answer every hand-checked test row and keep what it said."""
+    """Let one model answer every test row and keep what it said."""
     import torch
 
-    rows = [row for row in read_rows(data) if row["checked"]]
+    rows = usable(read_rows(data))
     rows = rows[:limit] if limit else rows
     # Full precision, so that 16-bit overflow cannot distort either side of the comparison
     model, tokenizer = _load(model_name, "float32")
@@ -243,7 +261,7 @@ def evaluate(
             | {
                 "idea_id": row["idea_id"],
                 "dimension": row["dimension"],
-                "expected": float(expected(row)["score"]),
+                "expected": target(row),
                 "seconds": round(seconds, 3),
                 "output": output,
             }
