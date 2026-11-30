@@ -35,3 +35,4 @@ changed afterwards and why.
 | 2026-11-30 | Claude Code | Draft training rows with Gemini; add risky and oversized ideas, risk features, abstain on uncited scores (#24) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Spreadsheet export and import for scoring the training rows by hand (#24) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Import the member's spreadsheet scores, check coverage and consistency, publish the training data (#24) | Not yet reviewed | |
+| 2026-12-01 | Claude Code | Take the screenshots of the platform tasks by script from the running cluster, Jenkins and the retrieval evaluation, including a deliberately broken gateway release and its rollback; write the captions (#35, #5, #31) | Not yet reviewed | |
