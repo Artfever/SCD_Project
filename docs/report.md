@@ -165,8 +165,36 @@ verdict; a model timeout degrades to a marked fallback; an empty source gives
 INSUFFICIENT_EVIDENCE with no invented score and no model call; a poisoned page never reaches a
 model and is counted.
 
-**[to do: numbers from a run on the cluster with real data: cost per verdict, latency per agent,
-a trace, the dashboard, a drift report]**
+**Run on the cluster** (2026-12-01): 12 sample ideas that are not in the labelled set, one student
+profile, 9,322 cards, the fine-tuned model of section 5.
+
+| Verdict | Ideas | Reason |
+| --- | --- | --- |
+| GO | 0 | |
+| PIVOT | 2 | score below the GO threshold |
+| NO-GO | 2 | score below the NO-GO threshold |
+| INSUFFICIENT_EVIDENCE | 8 | 2 failed the evidence gate (one platform only), 6 had a dimension without a score |
+
+The scorer abstained on 11 of 72 dimension scores: differentiation 6 of 12, competition 3,
+feasibility 1, risk 1, demand and learning none. Because the verdict needs all six dimensions, only
+5 ideas had a complete set of scores. In the one abstaining idea that was inspected, the retrieved
+cards were mostly about something else.
+
+| Measure (median per run) | Value |
+| --- | --- |
+| Time to a verdict, 9 runs on an otherwise idle cluster | 81 s (68 to 93 s) |
+| Tokens, steps | 23,228 tokens, 8 steps |
+| Cost at the configured estimate price (nothing was charged) | 0.0116 USD |
+| Model call, including the wait for the one request slot (72 calls) | 34 s (longest 82 s) |
+| Knowledge base search (132 calls) | 5.8 s |
+| Verdict engine, critic | 4 ms, 6 ms |
+
+All 72 model calls were answered by the local model without a retry or fallback; 2 knowledge base
+searches timed out. The model server uses 4 threads on a node with 4 CPUs, which probably slows the
+other services while it generates. In a separate check with the local model made unreachable, the
+hosted fallback answered through the tool layer.
+
+**[to do: a trace, the dashboard and a drift report as screenshots]**
 
 ## 7. Platform
 
@@ -189,7 +217,11 @@ and the final table.
 - Evidence relevance, duplicate detection and claim checks compare words, so they miss negation
   and paraphrase and can accept a loosely related card.
 - Effort estimates and risk rules are hand-written, English only and not calibrated.
-- Without a trained model, scores rest on computed features with low confidence.
+- A GO, PIVOT or NO-GO verdict is still uncommon: one abstaining dimension is enough for
+  INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6).
+- The scoring model rests on 340 training rows judged mostly by one person, and is not clearly
+  better than guessing the median score (section 5).
+- Without a model server (the base deployment), the scorer abstains.
 - Run state is in memory: a restart loses unfinished runs.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.

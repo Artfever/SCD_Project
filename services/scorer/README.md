@@ -50,6 +50,13 @@ HOSTED_MODEL_KEY=<key> K8S_DIR=k8s/overlays/model bash scripts/deploy.sh local
 
 Without the key M5 answers 503 and the scorer behaves as it does with no fallback.
 
+## Measured with the fine-tuned model (2026-12-01)
+
+Q5_K_M file (1.13 GB) on the cluster: the model container used 247 MiB in `kubectl top` while
+scoring (the model file is held as reclaimable file cache). Over 12 sample ideas it answered 72
+requests without a retry and abstained on 11. Accuracy and sizes:
+[jobs/finetune/results](../../jobs/finetune/results/README.md).
+
 ## Measured with the base model (2026-11-28)
 
 llama.cpp on 4 CPU threads, `qwen2.5:1.5b` GGUF (986 MB): about 920 MiB of memory, 4 to 8 seconds
