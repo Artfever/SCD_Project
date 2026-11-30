@@ -3,6 +3,7 @@
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 import httpx2
 from fastapi import FastAPI, HTTPException
@@ -11,10 +12,20 @@ from pydantic import BaseModel, Field
 
 from src.config import Settings, load_settings
 from src.fetcher import Fetcher, FetchResult, TooLargeError, UpstreamError
+from src.limits import RateLimiter
+from src.model_route import ChatRequest, ModelRoute, RouteError
 from src.policy import PolicyError
 
 SERVICE = "tools"
-METRICS = ("requests", "cache_hits", "robots_blocked", "upstream_errors", "blocked_injections")
+METRICS = (
+    "requests",
+    "cache_hits",
+    "robots_blocked",
+    "upstream_errors",
+    "blocked_injections",
+    "model_calls",
+    "model_errors",
+)
 
 
 class FetchRequest(BaseModel):
@@ -32,7 +43,18 @@ def create_app(
             transport=transport, timeout=settings.timeout, follow_redirects=False
         ) as client:
             app.state.fetcher = Fetcher(settings, client)
-            yield
+            # A model call takes longer than a page
+            async with httpx2.AsyncClient(transport=transport, timeout=120) as slow:
+                host = httpx2.URL(settings.model_url or "").host
+                limiter = RateLimiter({host: settings.model_interval})
+                app.state.route = ModelRoute(
+                    slow,
+                    settings.model_url,
+                    settings.model_name,
+                    settings.model_key,
+                    limiter,
+                )
+                yield
 
     app = FastAPI(title=f"scd-{SERVICE}", lifespan=lifespan)
 
@@ -57,6 +79,18 @@ def create_app(
             raise HTTPException(413, str(error)) from error
         except UpstreamError as error:
             raise HTTPException(502, str(error)) from error
+
+    @app.post("/v1/chat/completions")
+    async def chat(request: ChatRequest) -> dict[str, Any]:
+        """The hosted model, for services that have no way out of the cluster."""
+        route: ModelRoute = app.state.route
+        fetcher: Fetcher = app.state.fetcher
+        fetcher.metrics["model_calls"] += 1
+        try:
+            return await route.chat(request)
+        except RouteError as error:
+            fetcher.metrics["model_errors"] += 1
+            raise HTTPException(error.status, str(error)) from error
 
     @app.get("/metrics", response_class=PlainTextResponse)
     def metrics() -> str:

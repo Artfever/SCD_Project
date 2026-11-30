@@ -1,0 +1,10 @@
+| Measure | eval-base | eval-tuned |
+| --- | --- | --- |
+| examples | 86 | 86 |
+| usable_score | 0.035 | 1.0 |
+| mean_absolute_error | 1.667 | 0.756 |
+| within_1_point | 0.333 | 0.802 |
+| valid_json | 0.663 | 1.0 |
+| real_evidence_ids | 0.502 | 1.0 |
+| abstained | 0.628 | 0.0 |
+| seconds_per_score | 5.329 | 7.472 |

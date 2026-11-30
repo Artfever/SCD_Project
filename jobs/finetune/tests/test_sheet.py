@@ -101,21 +101,22 @@ def test_bad_values_are_reported_not_imported(tmp_path: Path) -> None:
 
 def test_blank_rows_cover_only_unlabelled_hand_ideas() -> None:
     def handler(request: httpx2.Request) -> httpx2.Response:
-        if request.url.path == "/search":
-            hit = {"evidence_id": "card_a#c0", "quote": "q", "source": "s"}
-            return httpx2.Response(200, json={"results": [hit]})
         body = json.loads(request.content)
         assert body["features"] == {"personal_data": True}
+        assert body["evidence"] == [{"evidence_id": "card_a#c0", "quote": "q", "source": "s"}]
         return httpx2.Response(200, json=row("x", "risk", None)["messages"])
+
+    def assess(jobs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        item = {"evidence_id": "card_a#c0", "quote": "q", "source": "s", "name": "n"}
+        return [{"risk": {"evidence": [item], "features": {"personal_data": True}}}]
 
     client = httpx2.Client(base_url="http://s", transport=httpx2.MockTransport(handler))
     written = [
         {"id": "hand_x", "dimensions": ["risk"], "title": "t", "text": "words"},
         {"id": "hand_y", "dimensions": ["risk"], "title": "t", "text": "words"},
     ]
-    features = lambda *_: {"risk": {"personal_data": True}}  # noqa: E731
     rubrics = load_rubrics(RUBRICS)
-    blanks = list(blank_rows(client, client, rubrics, written, [row("hand_y", "risk")], features))
+    blanks = list(blank_rows(client, assess, rubrics, written, [row("hand_y", "risk")]))
     assert [b["idea_id"] for b in blanks] == ["hand_x"]
 
 

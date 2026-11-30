@@ -19,6 +19,10 @@ fi
 if ! k -n "$ns" get secret gateway-auth >/dev/null 2>&1; then
   k -n "$ns" create secret generic gateway-auth --from-literal=secret="$(openssl rand -hex 32)"
 fi
+# The hosted model's key comes from the caller's environment and only M5 receives it
+if [ -n "${HOSTED_MODEL_KEY:-}" ]; then
+  k -n "$ns" create secret generic hosted-model --from-literal=api-key="$HOSTED_MODEL_KEY"     --dry-run=client -o yaml | k apply -f -
+fi
 # What runs now, so that a failed release can be undone exactly (scripts/rollback.sh)
 k -n "$ns" get deployments \
   -o jsonpath='{range .items[*]}{.metadata.name} {.metadata.annotations.deployment\.kubernetes\.io/revision}{"\n"}{end}' \

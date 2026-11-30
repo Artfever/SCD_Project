@@ -18,5 +18,5 @@ asyncio_default_fixture_loop_scope = "function"
 
 # Libraries without type information
 [[tool.mypy.overrides]]
-module = ["onnxruntime.*", "sklearn.*"]
+module = ["onnxruntime.*", "sklearn.*", "torch.*", "transformers.*", "peft.*", "trl.*", "datasets.*"]
 ignore_missing_imports = true

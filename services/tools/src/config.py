@@ -19,6 +19,11 @@ class Settings:
     max_attempts: int = 3
     max_wait: float = 70.0
     github_token: str | None = None
+    # The hosted model: its API root, name and key. Not on the page allow-list
+    model_url: str | None = None
+    model_name: str | None = None
+    model_key: str | None = None
+    model_interval: float = 4.0
 
 
 def parse_domains(value: str) -> dict[str, float]:
@@ -35,4 +40,8 @@ def load_settings(env: Mapping[str, str]) -> Settings:
         intervals=parse_domains(env.get("ALLOWED_DOMAINS", DEFAULT_DOMAINS)),
         cache_ttl=float(env.get("CACHE_TTL_SECONDS", "3600")),
         github_token=env.get("GITHUB_TOKEN") or None,
+        model_url=env.get("HOSTED_MODEL_URL") or None,
+        model_name=env.get("HOSTED_MODEL_NAME") or None,
+        model_key=env.get("HOSTED_MODEL_KEY") or None,
+        model_interval=float(env.get("HOSTED_MODEL_INTERVAL_SECONDS") or 4.0),
     )

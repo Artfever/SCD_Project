@@ -26,6 +26,10 @@ spec:
           ports: [{ containerPort: 8000 }]
           envFrom:
             - configMapRef: { name: tools-config }
+          env:
+            - name: HOSTED_MODEL_KEY
+              valueFrom:
+                secretKeyRef: { name: hosted-model, key: api-key, optional: true }
           readinessProbe:
             httpGet: { path: /ready, port: 8000 }
             periodSeconds: 5
