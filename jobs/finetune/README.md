@@ -2,8 +2,8 @@
 
 Owner: `Artfever`. Issues #24, #25, #27. Offline; no container. Model weights are never committed.
 
-**State:** the dataset is committed and the training code is ready. The model has not been
-trained on a GPU yet, so no comparison exists.
+**State:** a first model was trained and compared ([results](results/README.md)). The second
+training set (`data/v2`) is ready; its model has not been trained yet.
 
 ## Dataset (#24)
 
@@ -97,6 +97,10 @@ load in the model server). That checks the code, not the quality of any result.
 | `data/drafts.jsonl` | All 367 labelled rows |
 | `data/train.jsonl` | 281 rows |
 | `data/test.jsonl` | 86 rows from ideas that are not in the training part |
+| `data/drafts-v2.jsonl` | 30 further drafted rows (12 abstentions), none checked by a person |
+| `data/v2/train.jsonl` | 340 rows: 281 checked, 59 unchecked; 41 ask to abstain (12 from the labelling model, 29 built) |
+| `data/v2/test.jsonl` | The same 86 labels as `data/test.jsonl`, with features |
+| `data/v2/irrelevant.jsonl` | 30 rows with unrelated evidence for test ideas, not person-checked |
 
 Labels were drafted by `gemini-3.5-flash-lite` and then scored by `Artfever` in a spreadsheet; every
 row is marked as checked on that basis. Where the person kept the model's score and wrote a sentence
