@@ -32,3 +32,10 @@ changed afterwards and why.
 | 2026-11-30 | Claude Code | Load test of the whole system; fix the slow keyword query and database health check; adjust profile memory (#31) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | Support Gemini as the hosted model and pace training data drafting (#26, #24) | Not yet reviewed | |
 | 2026-11-30 | Claude Code | "Merge Artfever PRs", then "approve 65 and merge it": read the diffs, wrote the review notes, approved and merged #61, #63, #64 and #65 under Taha's account after CI passed. Nothing was rerun on a cluster | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Draft training rows with Gemini; add risky and oversized ideas, risk features, abstain on uncited scores (#24) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Spreadsheet export and import for scoring the training rows by hand (#24) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Import the member's spreadsheet scores, check coverage and consistency, publish the training data (#24) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Prepare the Colab notebook and the training, evaluation and merge script for the scoring model (#25); tested on CPU with a tiny model only | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Record the first Colab run; compare base, trained and hosted models through a model server, on the CPU and hosted (#25, #27) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Correct two faults of the first training set: features for all dimensions from the validators' code, and abstention examples (#24) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Route the scorer's hosted fallback through the tool layer (#26, pull request #69) | Not yet reviewed | |

@@ -13,7 +13,8 @@ Applies a rubric to an idea using only the evidence given.
 
 `rubric` is the content of a file in `rubrics/` as JSON. A score cites only ids from `evidence`;
 without evidence the service abstains (`abstained: true`, `score: null`). An invalid answer is
-retried once, then the fallback model is asked. If all fail the answer is 502.
+retried once, then the fallback model is asked. If no answer was usable but a model gave a score
+without citing anything, the service abstains; otherwise it answers 502.
 
 The server is asked to enforce a JSON schema (`STRUCTURED_OUTPUT=off` disables this, for model
 comparisons).

@@ -168,3 +168,18 @@ def test_hosted_models_get_a_larger_reply_limit() -> None:
     seen: list[httpx2.Request] = []
     service({"model": ["junk", "junk"], "hosted": [GOOD]}, seen).post("/score", json=REQUEST)
     assert [json.loads(r.content)["max_tokens"] for r in seen][:2] == [400, 400]
+
+
+def test_abstains_when_no_model_cites_evidence() -> None:
+    uncited = GOOD | {"evidence_ids": []}
+    seen: list[httpx2.Request] = []
+    client = service({"model": [uncited, uncited], "hosted": [uncited]}, seen)
+    body = client.post("/score", json=REQUEST).json()
+    assert (body["abstained"], body["score"], body["evidence_ids"]) == (True, None, [])
+    assert [r.url.host for r in seen] == ["model", "model", "hosted"]
+
+
+def test_invented_ids_are_still_an_error() -> None:
+    invented = GOOD | {"evidence_ids": ["card_invented#c0"]}
+    answers = {"model": [invented, invented], "hosted": [invented]}
+    assert service(answers, []).post("/score", json=REQUEST).status_code == 502
