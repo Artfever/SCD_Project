@@ -11,6 +11,9 @@ spec:
           env:
             - { name: MODEL_URL, value: "http://127.0.0.1:8080" }
             - { name: MODEL_NAME, value: qwen2.5-1.5b-base }
+            # Through M5, which holds the key (decision record 0005)
+            - { name: FALLBACK_URL, value: "http://tools:8000/v1" }
+            - { name: FALLBACK_MODEL, value: gemini-3.5-flash-lite }
         - name: model
           image: scd/llama-server:pinned
           imagePullPolicy: Never

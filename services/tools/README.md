@@ -9,6 +9,14 @@ Owner: `Artfever`. Work is tracked in #9.
 of instruction-like segments taken out). Errors: 403 rule broken, 413 too large, 502 upstream
 failure. `GET /metrics` gives counters.
 
+## Hosted model
+
+`POST /v1/chat/completions` forwards a chat request to one configured model, so that the
+scorer can fall back to it without internet access of its own (decision record 0005). Only
+`messages`, `temperature`, `max_tokens` and `response_format` are forwarded; the model name is
+replaced by the configured one. Errors: 503 not configured, 413 prompt too long, 429 rate
+limit, 502 any other failure.
+
 ## Rules
 
 - https on port 443 to hosts on the allow-list only; redirects are checked the same way.
@@ -25,3 +33,6 @@ failure. `GET /metrics` gives counters.
 | `ALLOWED_DOMAINS` | `host=seconds` pairs, comma separated (`config/tools.env`) |
 | `CACHE_TTL_SECONDS` | Cache lifetime |
 | `GITHUB_TOKEN` | Optional, sent to `api.github.com` only |
+| `HOSTED_MODEL_URL`, `HOSTED_MODEL_NAME` | API root (https) and name of the hosted model |
+| `HOSTED_MODEL_KEY` | Its API key (Kubernetes secret `hosted-model`) |
+| `HOSTED_MODEL_INTERVAL_SECONDS` | Minimum seconds between two model calls, default 4 |
