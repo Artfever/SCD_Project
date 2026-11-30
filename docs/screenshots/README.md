@@ -70,3 +70,39 @@ A deliberately broken gateway release (image that does not exist): the new pod n
 Rollback of that release with `scripts/rollback.sh`.
 
 ![14-rollback](14-rollback.png)
+
+### 05a-colab-loss-epoch1
+
+Second training run on a Colab T4: validation loss 0.500 after epoch 1.
+
+![05a-colab-loss-epoch1](05a-colab-loss-epoch1.png)
+
+### 05b-colab-loss-epoch2
+
+Validation loss 0.480 after epoch 2, the lowest, so this model is kept.
+
+![05b-colab-loss-epoch2](05b-colab-loss-epoch2.png)
+
+### 05c-colab-loss-epoch3
+
+Validation loss 0.521 after epoch 3: it starts to rise.
+
+![05c-colab-loss-epoch3](05c-colab-loss-epoch3.png)
+
+### 05d-colab-loss-epoch4
+
+Validation loss 0.599 after epoch 4, and the end of the run: 17.9 minutes.
+
+![05d-colab-loss-epoch4](05d-colab-loss-epoch4.png)
+
+### 06a-colab-comparison-test
+
+Base and second trained model on the 86 hand-checked test rows (Colab GPU).
+
+![06a-colab-comparison-test](06a-colab-comparison-test.png)
+
+### 06b-colab-comparison-irrelevant
+
+The same models on 30 rows with unrelated evidence: the trained model abstains on none.
+
+![06b-colab-comparison-irrelevant](06b-colab-comparison-irrelevant.png)
