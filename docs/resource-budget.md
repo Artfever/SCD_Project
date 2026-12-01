@@ -54,12 +54,13 @@ Starting estimates. Replace them with `kubectl top` measurements under load (iss
 | validators | 160 Mi | 320 Mi |
 | orchestrator, ideation, critic (each) | 128 Mi | 256 Mi |
 | profile | 128 Mi | 256 Mi |
-| gateway, scouts, tools (each) | 96 Mi | 192 Mi |
+| gateway, scouts (each) | 96 Mi | 192 Mi |
+| tools | 96 Mi | 256 Mi |
 | verdict (2 replicas, each) | 64 Mi | 128 Mi |
 | redis | 64 Mi | 128 Mi |
 | ui | 24 Mi | 64 Mi |
-| **Total without the model server** | **2712 Mi** | **5440 Mi** |
-| **Total with the model server** | **3736 Mi** | **7232 Mi** |
+| **Total without the model server** | **2712 Mi** | **5504 Mi** |
+| **Total with the model server** | **3736 Mi** | **7296 Mi** |
 
 Scheduled jobs add while they run: scouts 96 Mi, ingestion 192 Mi, analyst 256 Mi of requests.
 
@@ -136,3 +137,7 @@ they need and can be lowered if memory gets tight.
 `%USERPROFILE%\.wslconfig`.
 
 Run Docker Compose with only the services in use, no Kubernetes cluster and no model training.
+
+## The tool layer ran out of memory (2026-12-02)
+
+Collecting 24 months of cards for the knowledge base made `tools` exit with `OOMKilled` three times at its limit of 192 Mi, and the scouts then stopped DEV.to and GitHub after three failed requests. The cache held up to 128 pages of up to 5 MB each. It is now also limited to 16 million characters of page text, and the limit of the container is 256 Mi.

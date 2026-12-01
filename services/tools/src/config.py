@@ -14,6 +14,8 @@ class Settings:
     intervals: Mapping[str, float]
     cache_ttl: float = 3600.0
     cache_entries: int = 128
+    # Characters of page text kept in the cache, so a few large pages cannot fill the memory
+    cache_chars: int = 16_000_000
     max_bytes: int = 5_000_000
     timeout: float = 20.0
     max_attempts: int = 3
