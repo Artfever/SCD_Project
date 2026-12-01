@@ -36,13 +36,13 @@ card keeps its source and URL.
 
 | Source | Cards |
 | --- | --- |
-| Hacker News | 6,492 |
-| GitHub | 5,309 |
-| DEV.to | 8,643 |
-| **Total** | **20,444** (172 seen in more than one place, 1,750 with a complaint sentence) |
+| Hacker News | 6,277 |
+| GitHub | 10,852 |
+| DEV.to | 9,174 |
+| **Total** | **26,303** (391 seen in more than one place, 1,835 with a complaint sentence) |
 
 Collected for the previous 24 months (the scouts' maximum): `python -m src.cli` loads what the
 scouts wrote, and the committed snapshot is the union of the first snapshot of 2026-11-28 (9,251
-cards, 12 months) and the second collection. The cluster held one more card than the snapshot.
-For DEV.to and GitHub the older months may be incomplete: the scouts stop a source after three
-failed requests in a row.
+cards, 12 months) and the later collections. The cluster held one more card than the snapshot.
+A source is abandoned after three failed requests in a row; the first collection of GitHub and
+DEV.to stopped that way when the tool layer ran out of memory, and a second one completed.

@@ -78,8 +78,9 @@ under the same change (73.07). The unit tests assert these numbers.
 **Tuning results.** The labelled set has 24 ideas, drafted by an AI and then judged by both
 members separately with a tool that hides the other's answer. They agreed on 14 at first (Cohen's
 kappa 0.40) and settled the other 10 together: 11 GO, 6 PIVOT, 6 NO-GO, 1 INSUFFICIENT_EVIDENCE.
-None of these ideas was used for training. The system ran each one through the public API (one
-refused by the input rail, so 23 verdict requests). Rows are the agreed verdict, columns the system:
+None of these ideas was used for training. The system ran each one through the public API (second
+run, 20,445 cards; one idea was refused by the input rail, so 23 verdict requests). Rows are the
+agreed verdict, columns the system:
 
 | Before tuning (T_go 70, floor 1.5) | GO | PIVOT | NO-GO | INSUFFICIENT |
 | --- | --- | --- | --- | --- |
@@ -110,12 +111,21 @@ changed. The gain from tuning is therefore not proven; the larger problem is tha
 answers INSUFFICIENT_EVIDENCE for 8 of 24 ideas, mostly where evidence is missing, not where the
 score is close to a threshold.
 
-**Agreement with the labels, whole system.** First run (9,322 cards): 4 of 24 ideas, 15 answers of
-INSUFFICIENT_EVIDENCE. After collecting 24 months instead of 12 (20,445 cards) and refreshing the
-niche analysis: 7 of 24 (29%), 8 answers of INSUFFICIENT_EVIDENCE. Never a GO for an idea judged
-NO-GO. The checks of tools used, evidence cited and budget kept passed on 23 of 23 ideas, and the
-injection test on 2 of 2. The remaining misses are mostly ideas judged GO or PIVOT that the system
-holds back as INSUFFICIENT_EVIDENCE (7 of 17) or scores as PIVOT or NO-GO (7 of 17).
+**Agreement with the labels, whole system** (three runs of the same 24 ideas):
+
+| Run | Cards | Thresholds | Agreement | INSUFFICIENT_EVIDENCE |
+| --- | --- | --- | --- | --- |
+| 1 | 9,322 | 70 and 1.5 | 4 of 24 (17%) | 15 |
+| 2 | 20,445 | 70 and 1.5 | 7 of 24 (29%) | 8 |
+| 3 (final) | 26,304 | 60 and 1.0 | 6 of 24 (25%) | 8 |
+
+Run 3 followed a second collection that completed the older GitHub and DEV.to months, and used the
+tuned thresholds and the short-input fix. Never a GO for an idea judged NO-GO. One GO matched and
+one GO was given for an idea judged PIVOT. Of the 17 ideas judged GO or PIVOT, 3 matched, 6 were
+held back as INSUFFICIENT_EVIDENCE and 8 got another verdict. A difference of one or two ideas
+between runs is within noise: the set has 24 ideas, so neither the extra cards after run 2 nor the
+tuning is shown to help. Run 3 checks of tools used, evidence cited and budget kept passed on 23 of
+23 ideas, and the injection test on 2 of 2.
 
 ## 4. Knowledge base
 
@@ -124,15 +134,16 @@ the tool layer):
 
 | Source | Cards |
 | --- | --- |
-| Hacker News | 6,492 |
-| GitHub | 5,309 |
-| DEV.to | 8,643 |
-| Total | 20,444 (172 seen in more than one place, 1,750 with a complaint sentence) |
+| Hacker News | 6,277 |
+| GitHub | 10,852 |
+| DEV.to | 9,174 |
+| Total | 26,303 (391 seen in more than one place, 1,835 with a complaint sentence) |
 
-The first evaluation ran on 9,322 cards (12 months). Doubling the history raised the agreement of
-the whole system with the members' verdicts from 17% to 29% (section 3; the niche analysis was
-refreshed too). The scouts stopped early
-for DEV.to and GitHub after three failed requests in a row, so the older months may be incomplete.
+The first evaluation ran on 9,322 cards (12 months). Doubling the history raised the agreement of the
+whole system with the members' verdicts from 17% to 29% (section 3; the niche analysis was refreshed
+too); completing the older GitHub and DEV.to months (26,304 cards) did not raise it further. The
+first collection of those two sources had stopped early because the tool layer ran out of memory;
+its cache is now bounded by size (`docs/resource-budget.md`).
 
 **Retrieval** (22 queries over 1,607 cards; the queries and judgements are an AI draft that
 **[to do: both members check and rewrite]**):
@@ -269,7 +280,8 @@ and the final table.
   and paraphrase and can accept a loosely related card.
 - Effort estimates and risk rules are hand-written, English only and not calibrated.
 - A GO, PIVOT or NO-GO verdict is still uncommon: one abstaining dimension is enough for
-  INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6).
+  INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6) and for 8 of 24 labelled ideas
+  (section 3).
 - The scoring model rests on 340 training rows judged mostly by one person, and is not clearly
   better than guessing the median score (section 5).
 - Without a model server (the base deployment), the scorer abstains.
