@@ -42,3 +42,4 @@ changed afterwards and why.
 | 2026-12-01 | Claude Code | Take the screenshots of the platform tasks by script from the running cluster, Jenkins and the retrieval evaluation, including a deliberately broken gateway release and its rollback; write the captions (#35, #5, #31) | Not yet reviewed | |
 | 2026-12-01 | Claude Code | Measure the second model's three sizes and the base on the CPU, record the results with their uncertainty and weak points, fill report section 5, serve the Q5_K_M file (#25, #27) | Not yet reviewed | |
 | 2026-12-01 | Claude Code | Deploy the fine-tuned model to the cluster, check the hosted fallback, validate 12 AI-written sample ideas and record verdicts, latency and cost in the report (#26, #31, #35) | Not yet reviewed | |
+| 2026-12-02 | Claude Code | Accept a short niche, title or answer at the input rail while still checking it for injection, harm and private data; tests in the critic and gateway (#62) | Not yet reviewed | |

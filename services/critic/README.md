@@ -6,7 +6,7 @@ Stops unsupported claims and manipulation. Deterministic by default; no model is
 
 | Endpoint | Purpose |
 | --- | --- |
-| `POST /input` | Input rail: block injections and clearly harmful requests, redact emails and phones |
+| `POST /input` | Input rail: block injections and clearly harmful requests, redact emails and phones. Idea text needs 10 characters; with `short: true` (niche, title, answer) one is enough |
 | `POST /check` | Mark each claim supported or not against its cited evidence |
 | `POST /approval` | Approval is required when an action would go over any budget cap |
 | `GET /ready` | 503 until the prompt files are readable |
