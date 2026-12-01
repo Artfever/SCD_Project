@@ -271,8 +271,27 @@ rules, budgets, rubrics and prompts; Secrets generated at deploy; autoscaler on 
 default-deny NetworkPolicy with internet access only for the tool layer; rolling updates (the
 orchestrator and agentops use Recreate because of in-memory run state and a single-writer volume).
 
-**Requests and limits [to do, issue #31]:** how they were measured with `kubectl top` under load,
-and the final table.
+**Requests and limits.** Measured with `kubectl top` every 10 seconds while three validations ran at
+once on the 7 GiB node (`docs/resource-budget.md` has every run). Requests were set from the first
+measurements and raised or lowered after each failure:
+
+| Container | Peak memory | Request / limit |
+| --- | --- | --- |
+| model server (5-bit file) | 1,005 MiB (base file); 273 MiB working set generating | 1,024 / 1,792 Mi |
+| knowledge base | 443 MiB at 9,251 cards; 527 MiB at 26,303 cards | 576 / 1,280 Mi |
+| profile | 136 MiB | 128 / 256 Mi |
+| analyst | 113 MiB | 256 / 768 Mi |
+| gateway | 73 MiB | 96 / 192 Mi |
+| tool layer | 45 MiB normally | 96 / 256 Mi |
+| every other service | 39 to 50 MiB | 64 to 192 Mi |
+
+Three failures led to changes: eight concurrent searches killed the knowledge base (`OOMKilled`),
+so model inference is serialised and the CPU limit doubled; the model server's prompt cache grew to
+its limit and is now off; and a 24-month card collection killed the tool layer, so its cache is
+bounded by size and its limit is 256 Mi. A slow keyword query (8.8 s, now 89 ms) had made
+Postgres fail its health check. The node used about 5.9 of 7.2 GiB, no container restarted in the
+final run, and the model server, which answers one request at a time, is the bottleneck: a
+validation takes about 2 minutes alone and about 6 with three at once.
 
 ## 8. Known limits and next steps
 
