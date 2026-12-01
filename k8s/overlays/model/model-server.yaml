@@ -10,7 +10,7 @@ spec:
         - name: scorer
           env:
             - { name: MODEL_URL, value: "http://127.0.0.1:8080" }
-            - { name: MODEL_NAME, value: qwen2.5-1.5b-base }
+            - { name: MODEL_NAME, value: qwen2.5-1.5b-scorer-v2-q5_k_m }
             # Through M5, which holds the key (decision record 0005)
             - { name: FALLBACK_URL, value: "http://tools:8000/v1" }
             - { name: FALLBACK_MODEL, value: gemini-3.5-flash-lite }
