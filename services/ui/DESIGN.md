@@ -31,6 +31,13 @@ The whole interface uses the tokens at the top of `src/styles.css`. Read this pa
 - The account menu follows the menu pattern: it opens on its first item, arrow keys, Home and End move, Escape closes and returns focus. Below 48 rem the navigation folds behind the menu button.
 - Tables sit in `.table-wrap`: on a narrow screen they scroll sideways instead of squeezing columns.
 
+## Feedback and charts
+
+- Confirm an action with `useToast()` (`src/components/Toast.tsx`): a polite live region that never takes the focus, closes by itself and has a Dismiss button. Use `'error'` for a failure the student should see.
+- A busy button keeps its name, gets `aria-busy` and shows `Spinner`; it is disabled until the action ends.
+- A page or section with nothing to show uses `EmptyState`: a picture, what is missing and the next step.
+- Charts (`src/components/charts.tsx`) are SVG with an accessible name that says what the picture shows. They draw the numbers the engine returned (score, thresholds, confidence, counts) and never compute a verdict.
+
 ## Do not
 
 - Add a colour, duration or easing outside the tokens.

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGateway } from '../../auth/AuthContext';
-import { ErrorMessage } from '../../components/Feedback';
+import { ErrorMessage, Spinner } from '../../components/Feedback';
 import { useLoad, useSubmit } from '../../components/hooks';
 import { Page } from '../../components/Page';
 import { NicheMap } from './NicheMap';
@@ -56,7 +56,8 @@ export function DiscoverPage() {
           />
         </label>
         <ErrorMessage message={error} />
-        <button className="button primary" disabled={busy}>
+        <button className="button primary" disabled={busy} aria-busy={busy}>
+          {busy && <Spinner />}
           Find ideas
         </button>
       </form>

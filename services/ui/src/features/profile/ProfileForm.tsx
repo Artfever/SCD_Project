@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Spinner } from '../../components/Feedback';
 import { COMPUTE, GOALS, type Compute, type Goal, type ProfileFields } from '../../api/types';
 import { humanise } from '../../components/format';
 
@@ -52,6 +53,7 @@ export function ProfileForm({ initial, busy, onSave }: ProfileFormProps) {
   const [interests, setInterests] = useState(initial.interests.join(', '));
   const [hours, setHours] = useState(String(initial.hours_per_week));
   const [weeks, setWeeks] = useState(String(initial.weeks_available));
+  const total = Number(hours) * Number(weeks);
   const [team, setTeam] = useState(String(initial.team_size));
   const [compute, setCompute] = useState<Compute>(initial.compute);
   const [goal, setGoal] = useState<Goal>(initial.goal);
@@ -86,6 +88,9 @@ export function ProfileForm({ initial, busy, onSave }: ProfileFormProps) {
         <NumberField label="Weeks available" value={weeks} min={1} max={104} onChange={setWeeks} />
         <NumberField label="Team size" value={team} min={1} max={10} onChange={setTeam} />
       </div>
+      <p className="hint" aria-live="polite">
+        {total > 0 ? `That is ${total} hours in total.` : 'Enter hours and weeks to see the total.'}
+      </p>
       <div className="grid">
         <label className="field">
           Compute
@@ -109,7 +114,8 @@ export function ProfileForm({ initial, busy, onSave }: ProfileFormProps) {
           <span className="hint">The goal chooses the weights of the six dimensions.</span>
         </label>
       </div>
-      <button className="button primary" disabled={busy}>
+      <button className="button primary" disabled={busy} aria-busy={busy}>
+        {busy && <Spinner />}
         Save profile
       </button>
     </form>

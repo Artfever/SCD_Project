@@ -201,6 +201,7 @@ a {
 
 .field {
   display: grid;
+  align-content: start;
   gap: 0.25rem;
   font-weight: 600;
 }
@@ -1486,6 +1487,108 @@ thead th {
 .reveal-on .gauge-marker {
   animation: sweep calc(var(--motion-slow) * 2) var(--ease-out) both;
   animation-delay: var(--gates-total);
+}
+
+/* Forms and feedback: example chips, character counter, busy buttons, toasts */
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+.counter {
+  font-variant-numeric: tabular-nums;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentcolor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin calc(var(--motion-slow) * 1.2) linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+.toasts {
+  position: fixed;
+  right: var(--gap);
+  bottom: var(--gap);
+  z-index: 40;
+  display: grid;
+  gap: 0.5rem;
+  max-width: min(24rem, calc(100vw - 2 * var(--gap)));
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--good);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  animation: rise var(--motion-base) var(--ease-out);
+}
+
+.toast-error {
+  border-left-color: var(--bad);
+}
+
+.toast > .icon {
+  flex: none;
+  color: var(--good);
+}
+
+.toast-error > .icon {
+  color: var(--bad);
+}
+
+.toast-close {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  padding: 0.2rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
 }
 
 /* Reduced motion: every animation and transition becomes an instant change */

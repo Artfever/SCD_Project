@@ -6,11 +6,14 @@ import { CountUp } from '../../components/CountUp';
 import { ErrorMessage } from '../../components/Feedback';
 import { DIMENSION_LABELS, percent } from '../../components/format';
 import { useSubmit } from '../../components/hooks';
+import { Icon } from '../../components/icons';
+import { useToast } from '../../components/Toast';
 import { useReducedMotion } from '../../components/useReducedMotion';
 import { VerdictBadge } from '../../components/VerdictBadge';
 import type { KnownEvidence } from './EvidenceLinks';
 import { GATE_STEP_MS, GateList, gateSteps } from './GateList';
 import { Radar } from './Radar';
+import { verdictSummary } from './summary';
 import { RuleDetails } from './RuleDetails';
 import { ScoreList } from './ScoreList';
 import { WhatIfPanel } from './WhatIfPanel';
@@ -53,6 +56,18 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
   }, [gatesMs]);
   const animate = !reduced && !skipped && playing;
   const hasScores = current.scores.some((score) => score.score !== null);
+  const toast = useToast();
+
+  const copySummary = () => {
+    if (!navigator.clipboard) {
+      toast('Copying is not available in this browser.', 'error');
+      return;
+    }
+    navigator.clipboard.writeText(verdictSummary(current)).then(
+      () => toast('Summary copied'),
+      () => toast('The browser did not allow copying.', 'error'),
+    );
+  };
 
   const onChallenge = (dimension: Dimension) =>
     void submit(async () => {
@@ -69,11 +84,16 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
       <header className="stack">
         <div className="page-header">
           <h2 id="verdict-heading">Verdict, version {current.version}</h2>
-          {animate && (
-            <button type="button" className="button small" onClick={() => setSkipped(true)}>
-              Skip animation
+          <div className="row">
+            {animate && (
+              <button type="button" className="button small" onClick={() => setSkipped(true)}>
+                Skip animation
+              </button>
+            )}
+            <button type="button" className="button small" onClick={copySummary}>
+              <Icon name="copy" size={16} /> Copy summary
             </button>
-          )}
+          </div>
         </div>
         <div className="verdict-summary">
           <div className="stack">

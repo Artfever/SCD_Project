@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useGateway } from '../../auth/AuthContext';
+import { EmptyState } from '../../components/EmptyState';
 import { ErrorMessage, Loading } from '../../components/Feedback';
 import { date, number } from '../../components/format';
 import { useLoad } from '../../components/hooks';
@@ -36,9 +37,11 @@ export function HistoryPage() {
       {ideas.loading && <Loading shape="table" />}
       <ErrorMessage message={ideas.error} />
       {ideas.data?.length === 0 && (
-        <p className="alert info">
-          Nothing yet. <Link to="/validate">Validate an idea</Link> to see it here.
-        </p>
+        <EmptyState>
+          <p>
+            Nothing yet. <Link to="/validate">Validate an idea</Link> to see it here.
+          </p>
+        </EmptyState>
       )}
       {!!ideas.data?.length && (
         <div className="table-wrap">

@@ -4,6 +4,7 @@ import { useGateway } from '../../auth/AuthContext';
 import { ErrorMessage, Loading } from '../../components/Feedback';
 import { useLoad, useSubmit } from '../../components/hooks';
 import { Page } from '../../components/Page';
+import { useToast } from '../../components/Toast';
 import { DEFAULT_PROFILE, ProfileForm } from './ProfileForm';
 
 export function ProfilePage() {
@@ -11,12 +12,16 @@ export function ProfilePage() {
   const stored = useLoad(() => gateway.profile(), 'profile');
   const [saved, setSaved] = useState<Profile | null>(null);
   const { submit, busy, error } = useSubmit();
+  const toast = useToast();
   const profile = saved ?? stored.data;
   // 404 means no profile has been saved yet
   const missing = stored.status === 404;
 
   const save = (fields: ProfileFields) =>
-    void submit(async () => setSaved(await gateway.saveProfile(fields)));
+    void submit(async () => {
+      setSaved(await gateway.saveProfile(fields));
+      toast('Profile saved');
+    });
 
   return (
     <Page

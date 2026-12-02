@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { EmptyState } from '../../components/EmptyState';
 import type { DiscoverIdea, DroppedIdea } from '../../api/types';
 import { number } from '../../components/format';
 import { VerdictBadge } from '../../components/VerdictBadge';
@@ -27,7 +28,11 @@ export function DiscoverResults({ ideas, dropped }: DiscoverResultsProps) {
     <>
       <section className="stack" aria-labelledby="ideas-heading">
         <h2 id="ideas-heading">Ranked ideas</h2>
-        {ideas.length === 0 && <p className="alert info">No idea survived this run.</p>}
+        {ideas.length === 0 && (
+          <EmptyState symbol="0">
+            <p>No idea survived this run. Try another niche, or ask for more ideas.</p>
+          </EmptyState>
+        )}
         <ol className="ideas">
           {ideas.map((idea) => (
             <li className="card stack" key={idea.ref}>

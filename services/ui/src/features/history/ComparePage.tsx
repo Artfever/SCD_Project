@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import { DIMENSIONS, type CompareEntry, type Dimension } from '../../api/types';
 import { useGateway } from '../../auth/AuthContext';
+import { EmptyState } from '../../components/EmptyState';
 import { ErrorMessage, Loading } from '../../components/Feedback';
 import { DIMENSION_LABELS, number, percent } from '../../components/format';
 import { useLoad } from '../../components/hooks';
@@ -88,9 +89,11 @@ export function ComparePage() {
       crumbs={[{ label: 'History', to: '/history' }, { label: 'Compare' }]}
     >
       {!valid && (
-        <p className="alert info">
-          Choose 2 to 4 ideas in your <Link to="/history">history</Link>.
-        </p>
+        <EmptyState symbol="2">
+          <p>
+            Choose 2 to 4 ideas in your <Link to="/history">history</Link>.
+          </p>
+        </EmptyState>
       )}
       {valid && entries.loading && <Loading shape="table" />}
       <ErrorMessage message={entries.error} />

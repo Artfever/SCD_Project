@@ -17,6 +17,11 @@ export function ErrorMessage({ message }: { message?: string | null }) {
   );
 }
 
+/** A small turning circle inside a busy button; the button's own text stays its name. */
+export function Spinner() {
+  return <span className="spinner" aria-hidden="true" />;
+}
+
 // [height in rem, width in percent] of each placeholder bar
 const SHAPES = {
   lines: [

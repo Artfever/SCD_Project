@@ -5,6 +5,7 @@ import { useApp } from './auth/AuthContext';
 import { AppHeader } from './components/AppHeader';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Loading } from './components/Feedback';
+import { ToastProvider } from './components/Toast';
 import { sectionOf } from './routeKey';
 
 // Each page is its own chunk, loaded the first time it is opened
@@ -29,7 +30,7 @@ export function App() {
   const { pathname } = useLocation();
 
   return (
-    <>
+    <ToastProvider>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -67,6 +68,6 @@ export function App() {
           )}
         </div>
       </main>
-    </>
+    </ToastProvider>
   );
 }
