@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { ChallengeResult, Claim, Dimension, EvidenceItem, Verdict } from '../../api/types';
 import { useGateway } from '../../auth/AuthContext';
+import { ConfidenceRing, ScoreGauge } from '../../components/charts';
 import { CountUp } from '../../components/CountUp';
 import { ErrorMessage } from '../../components/Feedback';
 import { DIMENSION_LABELS, percent } from '../../components/format';
@@ -74,27 +75,43 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
             </button>
           )}
         </div>
-        <div className="verdict-line">
-          <VerdictBadge verdict={current.verdict} />
-          {!insufficient && (
-            <span className={`tag ${current.stability.toLowerCase()}`}>{current.stability}</span>
-          )}
-        </div>
-        <p className="lead">{current.reason}</p>
-        <dl className="facts">
-          {!insufficient && current.score !== null && (
-            <div>
-              <dt>Score</dt>
-              <dd>
-                <CountUp value={current.score} instant={!animate} delayMs={gatesMs} /> / 100
-              </dd>
+        <div className="verdict-summary">
+          <div className="stack">
+            <div className="verdict-line">
+              <VerdictBadge verdict={current.verdict} />
+              {!insufficient && (
+                <span className={`tag ${current.stability.toLowerCase()}`}>
+                  {current.stability}
+                </span>
+              )}
             </div>
-          )}
-          <div>
-            <dt>Confidence</dt>
-            <dd>{percent(current.confidence)}</dd>
+            <p className="lead">{current.reason}</p>
+            <dl className="facts">
+              {!insufficient && current.score !== null && (
+                <div>
+                  <dt>Score</dt>
+                  <dd>
+                    <CountUp value={current.score} instant={!animate} delayMs={gatesMs} /> / 100
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Confidence</dt>
+                <dd>{percent(current.confidence)}</dd>
+              </div>
+            </dl>
           </div>
-        </dl>
+          <div className="verdict-visuals">
+            {!insufficient && current.score !== null && (
+              <ScoreGauge
+                score={current.score}
+                tNo={current.thresholds.T_no}
+                tGo={current.thresholds.T_go}
+              />
+            )}
+            <ConfidenceRing value={current.confidence} />
+          </div>
+        </div>
       </header>
       {insufficient && (
         <section className="alert warning" aria-labelledby="missing-heading">

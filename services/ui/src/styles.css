@@ -1291,6 +1291,203 @@ thead th {
   font-weight: 700;
 }
 
+/* Charts: score gauge and confidence ring on the verdict card, verdict donut on the dashboard */
+.verdict-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.verdict-summary > .stack {
+  flex: 1 1 18rem;
+}
+
+.verdict-visuals {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.gauge {
+  width: 12rem;
+  height: auto;
+}
+
+.gauge-band {
+  fill: none;
+  stroke-width: 14;
+}
+
+.band-no-go {
+  stroke: color-mix(in srgb, var(--bad) 75%, transparent);
+}
+
+.band-pivot {
+  stroke: color-mix(in srgb, var(--warn) 75%, transparent);
+}
+
+.band-go {
+  stroke: color-mix(in srgb, var(--good) 75%, transparent);
+}
+
+.gauge-tick {
+  fill: var(--muted);
+  font-size: 10px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.gauge-marker {
+  transform-box: view-box;
+  transform-origin: 100px 100px;
+}
+
+.gauge-marker line {
+  stroke: var(--text);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.gauge-marker circle {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.gauge-hub {
+  fill: var(--text);
+}
+
+.gauge-value {
+  fill: var(--text);
+  font-size: 19px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring {
+  width: 4.5rem;
+  height: 4.5rem;
+}
+
+.ring-track,
+.donut-track {
+  fill: none;
+  stroke: var(--border);
+}
+
+.ring-track,
+.ring-value {
+  stroke-width: 6;
+}
+
+.ring-value {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linecap: round;
+}
+
+.ring-text,
+.donut-total,
+.donut-caption {
+  fill: var(--text);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.ring-text {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.donut-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.donut {
+  width: 11rem;
+  height: 11rem;
+}
+
+.donut-track,
+.donut-slice {
+  fill: none;
+  stroke-width: 13;
+}
+
+.donut-total {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.donut-caption {
+  fill: var(--muted);
+  font-size: 8px;
+}
+
+.slice-go {
+  stroke: var(--good);
+  background: var(--good);
+}
+
+.slice-pivot {
+  stroke: var(--warn);
+  background: var(--warn);
+}
+
+.slice-no-go {
+  stroke: var(--bad);
+  background: var(--bad);
+}
+
+.slice-insufficient_evidence {
+  stroke: var(--unknown);
+  background: var(--unknown);
+}
+
+.legend {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+  flex: 1 1 12rem;
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.legend strong {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.swatch {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(0deg);
+  }
+}
+
+.reveal-on .gauge-marker {
+  animation: sweep calc(var(--motion-slow) * 2) var(--ease-out) both;
+  animation-delay: var(--gates-total);
+}
+
 /* Reduced motion: every animation and transition becomes an instant change */
 @media (prefers-reduced-motion: reduce) {
   *,
