@@ -56,3 +56,4 @@ changed afterwards and why.
 | 2026-12-02 | Claude Code | Enter the member's roll number and approximate hours (21) and the typed signatures of both members (each confirmed in the session by the member himself), in the report and the contribution table (#2, #35) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add light and dark design tokens, a theme toggle, motion tokens, a reduced-motion rule, a design guide and tests for contrast and the rules (#85) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add the Scene wrapper with lazy three.js, WebGL, reduced-motion and frame-rate fallbacks, test stubs and the 3D design rules (#86) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Add the radar chart, the gate-by-gate verdict reveal with skip and reduced-motion handling, a count-up that keeps the final text in the page, and tests (#89) | Not yet reviewed | |

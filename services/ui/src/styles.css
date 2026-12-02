@@ -532,6 +532,106 @@ td {
   inset: 0;
 }
 
+/* Verdict card: radar, and the reveal that plays once when the card opens (.reveal-on) */
+.radar {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.radar-ring,
+.radar-axis {
+  fill: none;
+  stroke: var(--border);
+}
+
+.radar-label {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.radar-area {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.radar-dot {
+  fill: var(--accent);
+}
+
+.radar-gap {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+
+.count::after {
+  content: attr(data-shown);
+}
+
+.tag.stable {
+  border-color: var(--good);
+  color: var(--good);
+  box-shadow: 0 0 0.6rem color-mix(in srgb, var(--good) 45%, transparent);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+@keyframes grow {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+}
+
+@keyframes wobble {
+  25% {
+    transform: rotate(-4deg);
+  }
+
+  75% {
+    transform: rotate(4deg);
+  }
+}
+
+.reveal-on .gate {
+  animation: rise var(--motion-base) var(--ease-out) both;
+  animation-delay: calc(var(--i) * var(--step));
+}
+
+.reveal-on .verdict-line {
+  animation: pop var(--motion-slow) var(--ease-out) both;
+  animation-delay: var(--gates-total);
+  transform-origin: left center;
+}
+
+.reveal-on .radar-shape {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: grow var(--motion-slow) var(--ease-out) both;
+  animation-delay: var(--gates-total);
+}
+
+.reveal-on .tag.borderline {
+  animation: wobble var(--motion-slow) var(--ease-in-out) 2;
+  animation-delay: calc(var(--gates-total) + var(--motion-slow));
+}
+
 /* Reduced motion: every animation and transition becomes an instant change */
 @media (prefers-reduced-motion: reduce) {
   *,

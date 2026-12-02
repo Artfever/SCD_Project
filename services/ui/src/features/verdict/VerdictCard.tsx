@@ -1,15 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import type { ChallengeResult, Claim, Dimension, EvidenceItem, Verdict } from '../../api/types';
 import { useGateway } from '../../auth/AuthContext';
+import { CountUp } from '../../components/CountUp';
 import { ErrorMessage } from '../../components/Feedback';
-import { DIMENSION_LABELS, number, percent } from '../../components/format';
+import { DIMENSION_LABELS, percent } from '../../components/format';
 import { useSubmit } from '../../components/hooks';
+import { useReducedMotion } from '../../components/useReducedMotion';
 import { VerdictBadge } from '../../components/VerdictBadge';
 import type { KnownEvidence } from './EvidenceLinks';
-import { GateList } from './GateList';
+import { GATE_STEP_MS, GateList, gateSteps } from './GateList';
+import { Radar } from './Radar';
 import { RuleDetails } from './RuleDetails';
 import { ScoreList } from './ScoreList';
 import { WhatIfPanel } from './WhatIfPanel';
+
+/** Time the score, the radar and the badge need after the last gate (CSS uses the same tokens). */
+const REVEAL_MS = 1500;
 
 interface VerdictCardProps {
   verdict: Verdict;
@@ -34,6 +40,19 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
   );
   const insufficient = current.verdict === 'INSUFFICIENT_EVIDENCE';
 
+  // The reveal: gates tick in order, then the score counts up, the radar grows and the badge lands.
+  // It is only visual: the text of the card is all there from the start.
+  const reduced = useReducedMotion();
+  const [skipped, setSkipped] = useState(false);
+  const [playing, setPlaying] = useState(true);
+  const gatesMs = gateSteps(current.gates) * GATE_STEP_MS;
+  useEffect(() => {
+    const timer = setTimeout(() => setPlaying(false), gatesMs + REVEAL_MS);
+    return () => clearTimeout(timer);
+  }, [gatesMs]);
+  const animate = !reduced && !skipped && playing;
+  const hasScores = current.scores.some((score) => score.score !== null);
+
   const onChallenge = (dimension: Dimension) =>
     void submit(async () => {
       const result = await gateway.challenge(current.idea_id, dimension, current.version);
@@ -41,9 +60,20 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
     });
 
   return (
-    <article className="card stack verdict" aria-labelledby="verdict-heading">
+    <article
+      className={`card stack verdict${animate ? ' reveal-on' : ''}`}
+      style={{ '--step': `${GATE_STEP_MS}ms`, '--gates-total': `${gatesMs}ms` } as CSSProperties}
+      aria-labelledby="verdict-heading"
+    >
       <header className="stack">
-        <h2 id="verdict-heading">Verdict, version {current.version}</h2>
+        <div className="page-header">
+          <h2 id="verdict-heading">Verdict, version {current.version}</h2>
+          {animate && (
+            <button type="button" className="button small" onClick={() => setSkipped(true)}>
+              Skip animation
+            </button>
+          )}
+        </div>
         <div className="verdict-line">
           <VerdictBadge verdict={current.verdict} />
           {!insufficient && (
@@ -55,7 +85,9 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
           {!insufficient && current.score !== null && (
             <div>
               <dt>Score</dt>
-              <dd>{number(current.score)} / 100</dd>
+              <dd>
+                <CountUp value={current.score} instant={!animate} delayMs={gatesMs} /> / 100
+              </dd>
             </div>
           )}
           <div>
@@ -99,6 +131,12 @@ export function VerdictCard({ verdict, evidence = [], claims = [], onApplied }: 
         )}
       </div>
       <ErrorMessage message={error} />
+      {hasScores && (
+        <section aria-labelledby="radar-heading">
+          <h3 id="radar-heading">Shape of the scores</h3>
+          <Radar scores={current.scores} />
+        </section>
+      )}
       <ScoreList
         verdict={current}
         evidence={byId}
