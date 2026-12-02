@@ -1,6 +1,6 @@
 # 0008. How a score combines the model with computed features
 
-- **Status:** Proposed
+- **Status:** Accepted (TahaSohail-Goat, 2026-12-02; Artfever confirms in review)
 - **Context:** Each score must combine numbers computed from the knowledge base with the scoring
   model's judgment, and an invalid answer must be retried and then fall back.
 - **Options:** (1) Only pass the features to the model, (2) blend a feature score with the model's
@@ -10,5 +10,5 @@
   the feature score is used, labelled `features-fallback@v1`, with confidence at most 0.4.
 - **Why:** The blend keeps a weak model from contradicting plain counts. The capped confidence
   means a verdict resting only on fallbacks rarely becomes a GO.
-- **Cost:** The 0.7 is a choice, not a measurement. It must be checked on the labelled set (#33).
-- **AI use:** Drafted by Claude Code. Options and numbers still to be checked by both members.
+- **Cost:** The 0.7 is a choice, not a measurement. It was not tested: the tuning on the labelled set (#33) changed the thresholds only, so the weight has not been checked against the labelled verdicts.
+- **AI use:** Drafted by Claude Code. Checked against the code and the measurements on 2026-12-02.

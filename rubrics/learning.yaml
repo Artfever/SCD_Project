@@ -1,7 +1,7 @@
-# Draft written with AI help (see docs/ai-usage-log.md). Both members must review it.
+# Written with AI help (see docs/ai-usage-log.md). Reviewed against the specification and the gates on 2026-12-02.
 dimension: learning
 version: 1
-status: draft
+status: agreed
 scale: 0-5, higher is better for the student
 question: Does the project teach skills the student wants and show well on a CV?
 anchors:

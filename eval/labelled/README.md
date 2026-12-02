@@ -4,7 +4,8 @@ Human verdicts used for tuning and measuring only, **never for training**.
 
 `ideas.jsonl` holds 24 candidate ideas, each with a student profile. **The ideas were drafted by
 AI** (`drafted_by: "ai"`); the verdict labels must come from the two members. Edit, replace or add
-ideas before labelling: you are responsible for the set. No label has been filled in.
+ideas before labelling: you are responsible for the set. Both members have labelled all 24 and agreed
+on every verdict (14 agreed at first, Cohen's kappa 0.40; the other 10 were settled together).
 
 ## Labelling
 

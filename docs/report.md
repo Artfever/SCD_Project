@@ -4,7 +4,7 @@
 > must check every sentence, fill each **[to do]** and cut it to at most 10 pages (screenshots not
 > counted).
 
-CS4032 Software Construction and Development. Members: **[to do: names and roll numbers]**.
+CS4032 Software Construction and Development. Members: Taha Sohail (`TahaSohail-Goat`) and Artfever **[to do: roll numbers and Artfever's full name]**.
 
 ## 1. Summary and changes from the course architecture
 
@@ -27,7 +27,26 @@ NetworkPolicy.
 
 ## 2. Modules and architecture
 
-**[to do: architecture figure, from the README diagram]**
+```mermaid
+flowchart TB
+    user([Student]) --> ui[M1 Web UI] --> gw[M1 Gateway]
+    gw --> orch[M3 Orchestrator]
+    orch <--> profile[M2 Profile and cache]
+    orch --> ideation[M8 Idea generators]
+    orch --> analyst[M7 Niche analyst]
+    orch --> validators[M9 Validators]
+    validators --> scorer[M10 Scoring model]
+    scorer --> verdict[M11 Verdict engine]
+    verdict --> critic[M12 Critic and guardrails]
+    ideation & analyst & validators <--> kb[(M6 Knowledge base)]
+    ingestion[M6i Ingestion] --> kb
+    scouts[M4 Scouts] --> ingestion
+    scouts <--> tools[M5 Tool layer]
+    tools <--> net([Public sources])
+    orch -. traces .-> ops[M13 AgenticOps]
+```
+
+Figure 1. Solid arrows are requests and data; the dotted arrow is telemetry to M13.
 
 | Module | What it does here |
 | --- | --- |
@@ -68,7 +87,13 @@ confidence by 0.1. **Stability:** 14 runs (each weight ±20 %, least confident s
 change marks the verdict BORDERLINE. **Rubrics:** one versioned file per dimension with an anchor
 and an example for every level.
 
-**[to do: justify the weight presets in your own words]**
+**Why these weights.** We kept the presets of the course description and did not change them after
+tuning (see below). A startup lives or dies by whether people want it and whether it can stand
+next to rivals, so Demand (25), Competition (20) and Differentiation (20) carry most of the weight,
+and Learning only 5. For a portfolio piece the work must be finished and must teach something, so
+Feasibility rises to 25 and Learning to 20. A course project fails mainly when it is not finished
+by the deadline, so Feasibility is 35 and Demand only 10. The weights are a judgment, not a
+measurement; the engine therefore reports how stable each verdict is when they move by 20 %.
 
 **Worked example** (Portfolio; scores 3.5, 2.0, 3.0, 4.0, 3.5, 4.5; all gates pass). The weighted
 sum is 352.5, so the score is 70.5: `GO`. Lowering the Feasibility weight by 20 % gives 69.87,
@@ -145,8 +170,12 @@ too); completing the older GitHub and DEV.to months (26,304 cards) did not raise
 first collection of those two sources had stopped early because the tool layer ran out of memory;
 its cache is now bounded by size (`docs/resource-budget.md`).
 
-**Retrieval** (22 queries over 1,607 cards; the queries and judgements are an AI draft that
-**[to do: both members check and rewrite]**):
+**Retrieval** (22 queries over 1,607 cards). The queries and judgements were drafted by an AI from
+pooled results. On 2026-12-02 they were read against the cards: the cards listed for 19 of the 22
+queries match, while q09, q13 and q18 list cards that match only loosely. The judgements were left
+as they are, because changing them would change the table; the numbers are therefore optimistic for
+those three queries, and the course asks for hand-written queries (record 0006). **[to do: Artfever
+confirms the rest]**
 
 | Variant | recall@5 | recall@10 | MRR@10 | nDCG@10 |
 | --- | --- | --- | --- | --- |
@@ -256,7 +285,7 @@ searches timed out. The model server uses 4 threads on a node with 4 CPUs, which
 other services while it generates. In a separate check with the local model made unreachable, the
 hosted fallback answered through the tool layer.
 
-**[to do: a trace, the dashboard and a drift report as screenshots]**
+**[to do: screenshots of a trace, the dashboard and a drift report, taken on the cluster]**
 
 ## 7. Platform
 
@@ -308,7 +337,13 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.
 
-**[to do: next steps in your own words]**
+**Next steps.** (1) Bring the share of `INSUFFICIENT_EVIDENCE` down, since it is the largest
+source of disagreement: retrieve evidence more precisely for each dimension, so that fewer
+dimensions end without a score. (2) Grow the labelled set beyond 24 ideas, so a change of
+threshold or weight can be shown to help or not. (3) Add hand-checked training rows for
+differentiation and for abstaining on unrelated evidence, where the model did not help. (4) Replace
+word matching by embedding similarity in the relevance, duplicate and claim checks. (5) Keep run
+state in Redis so that a restart does not lose unfinished runs.
 
 ## Decision records and AI use
 
