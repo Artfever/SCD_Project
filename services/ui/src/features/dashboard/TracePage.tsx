@@ -45,6 +45,7 @@ export function TracePage() {
   return (
     <Page
       title="Trace"
+      crumbs={[{ label: 'Dashboard', to: '/dashboard' }, { label: 'Trace' }]}
       intro={runId}
       actions={
         <Link className="button" to={`/runs/${encodeURIComponent(runId)}`}>

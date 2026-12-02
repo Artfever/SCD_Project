@@ -23,6 +23,14 @@ The whole interface uses the tokens at the top of `src/styles.css`. Read this pa
 - Budget: the main chunk may grow by at most 10 % over the 302.5 kB (94.2 kB gzip) measured before the 3D work. Check with `npm run build`.
 - In tests there is no WebGL and motion is reduced (`src/test/setup.ts`), so no scene is loaded. To test a scene, set `motion.reduced = false` (`src/test/motion.ts`), set `gl.available = true` and mock the two modules with the stand-ins in `src/test/sceneMock.tsx` (its header shows how); the setup file resets both after each test. Animations are never timed in tests: use fake timers or leave motion reduced.
 
+## Shell and pages
+
+- Icons come from `src/components/icons.tsx` (inline SVG, no library); they are decorative, so the text beside them or the button's label is what is announced. `Illustration` draws the hexagon used on empty and error pages.
+- Every page is loaded on demand (`React.lazy` in `App.tsx`) behind one skeleton; add a page there, not as a static import.
+- Detail pages pass `crumbs` to `Page` for the way back. Unknown addresses show the "Page not found" page; a crash inside a page shows the `ErrorBoundary` page, cleared by opening another section.
+- The account menu follows the menu pattern: it opens on its first item, arrow keys, Home and End move, Escape closes and returns focus. Below 48 rem the navigation folds behind the menu button.
+- Tables sit in `.table-wrap`: on a narrow screen they scroll sideways instead of squeezing columns.
+
 ## Do not
 
 - Add a colour, duration or easing outside the tokens.

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { saveTheme, storedTheme, systemTheme, type Theme } from '../theme';
+import { Icon } from './icons';
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(() => storedTheme() ?? systemTheme());
@@ -15,8 +16,8 @@ export function ThemeToggle() {
         setTheme(next);
       }}
     >
-      <span aria-hidden="true">{theme === 'dark' ? '☀' : '☾'}</span>{' '}
-      {next === 'dark' ? 'Dark' : 'Light'}
+      <Icon name={theme === 'dark' ? 'sun' : 'moon'} />
+      <span className="label">{next === 'dark' ? 'Dark' : 'Light'}</span>
     </button>
   );
 }

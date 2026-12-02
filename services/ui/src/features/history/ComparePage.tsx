@@ -83,7 +83,10 @@ export function ComparePage() {
   );
 
   return (
-    <Page title="Compare ideas">
+    <Page
+      title="Compare ideas"
+      crumbs={[{ label: 'History', to: '/history' }, { label: 'Compare' }]}
+    >
       {!valid && (
         <p className="alert info">
           Choose 2 to 4 ideas in your <Link to="/history">history</Link>.
