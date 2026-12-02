@@ -4,7 +4,8 @@
 > must check every sentence, fill each **[to do]** and cut it to at most 10 pages (screenshots not
 > counted).
 
-CS4032 Software Construction and Development. Members: Taha Sohail (`TahaSohail-Goat`) and Artfever **[to do: roll numbers and Artfever's full name]**.
+CS4032 Software Construction and Development. Members: Muhammad Shaheer (24I-3063, `Artfever`) and Taha Sohail (`TahaSohail-Goat`,
+**[to do: roll number]**).
 
 ## 1. Summary and changes from the course architecture
 
@@ -174,8 +175,8 @@ its cache is now bounded by size (`docs/resource-budget.md`).
 pooled results. On 2026-12-02 they were read against the cards: the cards listed for 19 of the 22
 queries match, while q09, q13 and q18 list cards that match only loosely. The judgements were left
 as they are, because changing them would change the table; the numbers are therefore optimistic for
-those three queries, and the course asks for hand-written queries (record 0006). **[to do: Artfever
-confirms the rest]**
+those three queries, and the course asks for hand-written queries (record 0006). Muhammad Shaheer
+confirmed the judgements on 2026-12-02.
 
 | Variant | recall@5 | recall@10 | MRR@10 | nDCG@10 |
 | --- | --- | --- | --- | --- |
@@ -285,7 +286,7 @@ searches timed out. The model server uses 4 threads on a node with 4 CPUs, which
 other services while it generates. In a separate check with the local model made unreachable, the
 hosted fallback answered through the tool layer.
 
-**[to do: screenshots of a trace, the dashboard and a drift report, taken on the cluster]**
+A trace of a Discover run is in screenshot 25, and the dashboard with a drift report in screenshot 26.
 
 ## 7. Platform
 
@@ -336,6 +337,8 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - Run state is in memory: a restart loses unfinished runs.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.
+- The dashboard's cache hit rate is wrong: a trace record is written only for a cache hit, so the
+  rate shows 100 % whenever there was any.
 
 **Next steps.** (1) Bring the share of `INSUFFICIENT_EVIDENCE` down, since it is the largest
 source of disagreement: retrieve evidence more precisely for each dimension, so that fewer

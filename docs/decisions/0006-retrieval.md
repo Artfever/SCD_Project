@@ -21,5 +21,5 @@
 - **Cost:** Two models in the image and in memory. Vector search alone has higher recall@10.
 - **Limits:** The variants were chosen on the same 22 queries used to report them, and the gap
   between the best ones is small. Queries and relevance judgements were drafted by AI from the pooled
-  results and were reviewed against the cards on 2026-12-02: the cards listed for 19 of the 22 queries match them; q09, q13 and q18 each list cards that match only loosely (for example q09 asks to plan meals and two of its three cards are about ordering groceries). The judgements were not changed because that would change the measured table; the course asks for hand-written queries, so the numbers are optimistic for those three and Artfever should confirm the rest.
+  results and were reviewed against the cards on 2026-12-02: the cards listed for 19 of the 22 queries match them; q09, q13 and q18 each list cards that match only loosely (for example q09 asks to plan meals and two of its three cards are about ordering groceries). The judgements were not changed because that would change the measured table; the course asks for hand-written queries, so the numbers are optimistic for those three Muhammad Shaheer confirmed the judgements on 2026-12-02.
 - **AI use:** Implemented, measured and drafted by Claude Code.
