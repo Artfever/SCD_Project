@@ -152,5 +152,5 @@ def test_weights_follow_the_goal() -> None:
 
 def test_versions_are_recorded() -> None:
     versions = decide().versions
-    assert (versions.engine, versions.profile_weights) == ("m11@v1", "w1")
+    assert (versions.engine, versions.profile_weights) == ("m11@v1", "w2")
     assert "risk@v1" in versions.rubrics

@@ -43,13 +43,13 @@ Jenkins build 3, run from a temporary branch whose gateway never became ready: t
 
 ### 10-pods
 
-All pods of namespace `idea-validator`; completed pods are CronJob runs.
+All pods of namespace `idea-validator`; completed pods are CronJob and backfill runs.
 
 ![10-pods](10-pods.png)
 
 ### 11-top
 
-Node and pod resource use while idle, with the base model loaded.
+Node and pod resource use with the fine-tuned model served (the model container, 273 MiB, is generating).
 
 ![11-top](11-top.png)
 
@@ -106,3 +106,21 @@ Base and second trained model on the 86 hand-checked test rows (Colab GPU).
 The same models on 30 rows with unrelated evidence: the trained model abstains on none.
 
 ![06b-colab-comparison-irrelevant](06b-colab-comparison-irrelevant.png)
+
+### 15-evaluation-final
+
+Evaluation of the whole system on the 24 labelled ideas (final run): agreement 25%, no GO for an idea judged NO-GO, all behaviour checks passed.
+
+![15-evaluation-final](15-evaluation-final.png)
+
+### 16-labelled-set
+
+Both members labelled all 24 ideas and agreed on every verdict after resolving the disagreements.
+
+![16-labelled-set](16-labelled-set.png)
+
+### 17-model-release
+
+The fine-tuned model published as a GitHub release with its checksums.
+
+![17-model-release](17-model-release.png)

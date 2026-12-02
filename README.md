@@ -13,7 +13,7 @@ Members: [`Artfever`](https://github.com/Artfever) and
 | State | Modules |
 | --- | --- |
 | Working, tested end to end with a stubbed knowledge base and model | M1, M2, M3, M8, M9, M11, M12, M13 |
-| Working | M4 scouts, M5 tool layer, M6 knowledge base (9,251 cards), M6i ingestion, M7 analyst, M14 delivery |
+| Working | M4 scouts, M5 tool layer, M6 knowledge base (26,303 cards), M6i ingestion, M7 analyst, M14 delivery |
 | Partly | M10 scoring service (untrained base model), M10t (dataset tool only) |
 
 Not done yet: the fine-tuned model, a run of the new modules on the cluster, the labelled verdict

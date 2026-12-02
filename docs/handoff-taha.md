@@ -103,7 +103,7 @@ Create `.env` from `.env.example` and set `POSTGRES_PASSWORD`.
 # Knowledge base with keyword search only: light and quick to load
 SEARCH_MODELS=off docker compose --profile app up -d --build kb
 docker compose --profile app --profile jobs run --rm --build ingestion \
-  python -m src.cli --from-snapshot snapshot/cards.jsonl.gz        # 9,251 cards
+  python -m src.cli --from-snapshot snapshot/cards.jsonl.gz        # 26,303 cards
 curl -s http://127.0.0.1:8001/search -H 'content-type: application/json' \
   -d '{"query":"flashcards from lecture notes","k":3}'
 docker compose --profile app --profile jobs stop                   # when you finish

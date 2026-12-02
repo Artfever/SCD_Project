@@ -32,13 +32,17 @@ card keeps its source and URL.
 | `KB_URL` | `http://kb:8000` |
 | `DATA_DIR` | `/data` in the container |
 
-## Snapshot of 2026-11-28
+## Snapshot of 2026-12-01
 
 | Source | Cards |
 | --- | --- |
-| Hacker News | 3,715 |
-| GitHub | 3,418 |
-| DEV.to | 2,118 |
-| **Total** | **9,251** (120 seen in more than one place, 725 with a complaint sentence) |
+| Hacker News | 6,277 |
+| GitHub | 10,852 |
+| DEV.to | 9,174 |
+| **Total** | **26,303** (391 seen in more than one place, 1,835 with a complaint sentence) |
 
-Collected for the previous twelve months. A second load added and changed nothing.
+Collected for the previous 24 months (the scouts' maximum): `python -m src.cli` loads what the
+scouts wrote, and the committed snapshot is the union of the first snapshot of 2026-11-28 (9,251
+cards, 12 months) and the later collections. The cluster held one more card than the snapshot.
+A source is abandoned after three failed requests in a row; the first collection of GitHub and
+DEV.to stopped that way when the tool layer ran out of memory, and a second one completed.

@@ -8,7 +8,14 @@ from src.config import Config, load_config
 from src.models import DIMENSIONS, VerdictRequest
 
 ROOT = Path(__file__).resolve().parents[3]
-CONFIG: Config = load_config(ROOT / "config" / "verdict.yaml")
+SHIPPED: Config = load_config(ROOT / "config" / "verdict.yaml")
+# The tests of the engine follow the worked example and the boundaries of the project
+# description (T_go 70, floor 1.5), whatever values were tuned for the shipped file.
+CONFIG: Config = SHIPPED.model_copy(
+    update={
+        "thresholds": SHIPPED.thresholds.model_copy(update={"t_go": 70.0, "floor": 1.5}),
+    }
+)
 
 # Project section 5.4
 WORKED = {

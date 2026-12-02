@@ -29,3 +29,7 @@ include some false matches. The sources are samples (popular posts), not the who
 ## Result on the snapshot of 2026-11-28
 
 9,251 cards gave 30 niches (9 rising, 8 saturated) and 26 gaps.
+
+## Result on the snapshot of 2026-12-01
+
+26,304 cards (24 months) gave 30 niches (11 rising, 7 saturated) and 30 gaps.
