@@ -111,10 +111,12 @@ def redact(text: str) -> tuple[str, list[str]]:
     return text, reasons
 
 
-def check_input(text: str) -> InputResponse:
+def check_input(text: str, short: bool = False) -> InputResponse:
     cleaned = CONTROL.sub("", normalise(text)).strip()
     blocked = []
-    if len(cleaned) < MIN_CHARS:
+    if not cleaned:
+        blocked.append("text is empty")
+    elif len(cleaned) < MIN_CHARS and not short:
         blocked.append(f"text is shorter than {MIN_CHARS} characters")
     if len(cleaned) > MAX_CHARS:
         blocked.append(f"text is longer than {MAX_CHARS} characters")
