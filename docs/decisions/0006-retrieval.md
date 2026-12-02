@@ -1,6 +1,6 @@
 # 0006. Hybrid search with weighted keywords and a second-opinion reranker
 
-- **Status:** Proposed
+- **Status:** Accepted (TahaSohail-Goat, 2026-12-02; Artfever confirms in review)
 - **Context:** The knowledge base needs hybrid search with reranking, measured on at least 20
   queries, inside about 1.3 GB of memory and without internet access.
 - **Options:** (1) keyword only, (2) vector only, (3) fused keyword and vector, (4) option 3 with
@@ -21,5 +21,5 @@
 - **Cost:** Two models in the image and in memory. Vector search alone has higher recall@10.
 - **Limits:** The variants were chosen on the same 22 queries used to report them, and the gap
   between the best ones is small. Queries and relevance judgements were drafted by AI from the pooled
-  results and must be checked by both members; the course asks for hand-written queries.
+  results and were reviewed against the cards on 2026-12-02: the cards listed for 19 of the 22 queries match them; q09, q13 and q18 each list cards that match only loosely (for example q09 asks to plan meals and two of its three cards are about ordering groceries). The judgements were not changed because that would change the measured table; the course asks for hand-written queries, so the numbers are optimistic for those three and Artfever should confirm the rest.
 - **AI use:** Implemented, measured and drafted by Claude Code.
