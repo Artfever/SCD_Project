@@ -190,3 +190,20 @@ The trace of the Discover run (top part).
 Dashboard and a new drift report. The figures add up all runs kept on the cluster, including tests. The cache hit rate is wrong: only hits are recorded, so it shows 100%.
 
 ![26-ui-dashboard-drift](26-ui-dashboard-drift.png)
+### 27a-merge-conflict-pr
+
+Pull request #80 after #78 was merged: GitHub reports conflicts in README.md and cannot merge.
+
+![27a-merge-conflict-pr](27a-merge-conflict-pr.png)
+
+### 27b-merge-conflict-markers
+
+Merging main into the branch: Git stops with a conflict and marks both versions of the paragraph.
+
+![27b-merge-conflict-markers](27b-merge-conflict-markers.png)
+
+### 27c-merge-conflict-resolved
+
+The resolved merge commit: one paragraph with the open points of both sides.
+
+![27c-merge-conflict-resolved](27c-merge-conflict-resolved.png)
