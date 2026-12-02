@@ -1,5 +1,6 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { useApp } from './auth/AuthContext';
+import { ThemeToggle } from './components/ThemeToggle';
 import { AuthPage } from './auth/AuthPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { TracePage } from './features/dashboard/TracePage';
@@ -29,19 +30,22 @@ export function App() {
       </a>
       <header className="topbar">
         <span className="brand">Idea Go / No-Go</span>
+        {user ? (
+          <nav aria-label="Main">
+            {NAVIGATION.map(([to, label]) => (
+              <NavLink key={to} to={to}>
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        ) : (
+          <span className="spacer" />
+        )}
+        <ThemeToggle />
         {user && (
-          <>
-            <nav aria-label="Main">
-              {NAVIGATION.map(([to, label]) => (
-                <NavLink key={to} to={to}>
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-            <button type="button" className="button small" onClick={signOut}>
-              Sign out <span className="visually-hidden">{user.email}</span>
-            </button>
-          </>
+          <button type="button" className="button small" onClick={signOut}>
+            Sign out <span className="visually-hidden">{user.email}</span>
+          </button>
         )}
       </header>
       <main id="main">

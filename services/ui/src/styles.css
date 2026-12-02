@@ -1,34 +1,52 @@
+/*
+ * Design tokens. Colours are written as light-dark(light, dark): the browser picks the side from
+ * color-scheme, which follows the system unless the toggle sets data-theme (see theme.ts).
+ * Nothing below this block may contain a colour value; see DESIGN.md.
+ */
 :root {
   color-scheme: light dark;
-  --bg: #f6f7f9;
-  --surface: #ffffff;
-  --text: #17202e;
-  --muted: #566174;
-  --border: #d8dde6;
-  --accent: #2f55d4;
-  --accent-text: #ffffff;
-  --good: #17703a;
-  --warn: #8a5a00;
-  --bad: #b3261e;
-  --unknown: #566174;
+
+  /* Colour roles */
+  --bg: light-dark(#f6f7f9, #10141b);
+  --surface: light-dark(#ffffff, #19202a);
+  --text: light-dark(#17202e, #e7ecf3);
+  --muted: light-dark(#566174, #a3afc0);
+  --border: light-dark(#d8dde6, #2e3846);
+  --accent: light-dark(#2f55d4, #8aa6ff);
+  --accent-text: light-dark(#ffffff, #0e1420);
+  --good: light-dark(#17703a, #6fd294);
+  --warn: light-dark(#8a5a00, #f0bd5c);
+  --bad: light-dark(#b3261e, #ff8d85);
+  --unknown: light-dark(#566174, #a3afc0);
+
+  /* The stage: a dark panel for 3D scenes and graphs, the same in both themes */
+  --stage-bg: #0d1220;
+  --stage-text: #e7ecf3;
+  --stage-line: #2a3550;
+
+  /* Shape, space and type */
   --radius: 10px;
+  --radius-sm: 6px;
   --gap: 1rem;
+  --shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 4px 16px rgb(0 0 0 / 8%);
+  --text-sm: 0.9rem;
+  --text-lg: 1.1rem;
+
+  /* Motion: three durations, two easings. Reduced motion is handled once, at the end of this file. */
+  --motion-fast: 120ms;
+  --motion-base: 240ms;
+  --motion-slow: 600ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #10141b;
-    --surface: #19202a;
-    --text: #e7ecf3;
-    --muted: #a3afc0;
-    --border: #2e3846;
-    --accent: #8aa6ff;
-    --accent-text: #0e1420;
-    --good: #6fd294;
-    --warn: #f0bd5c;
-    --bad: #ff8d85;
-    --unknown: #a3afc0;
-  }
+/* The toggle in the top bar sets one of these; without it the system setting applies */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
@@ -141,6 +159,10 @@ nav a[aria-current='page'] {
   color: var(--accent-text);
 }
 
+.spacer {
+  flex: 1;
+}
+
 .page {
   max-width: 60rem;
   margin: 0 auto;
@@ -216,7 +238,7 @@ textarea {
   color: var(--text);
   background: var(--bg);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 0.5rem;
   max-width: 100%;
 }
@@ -224,7 +246,7 @@ textarea {
 .hint,
 .muted {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   font-weight: 400;
 }
 
@@ -238,6 +260,13 @@ textarea {
   background: transparent;
   color: var(--accent);
   text-decoration: none;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.button:not(:disabled):active {
+  transform: translateY(1px);
 }
 
 .button.primary {
@@ -247,7 +276,7 @@ textarea {
 
 .button.small {
   padding: 0.25rem 0.7rem;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   justify-self: start;
 }
 
@@ -265,7 +294,7 @@ textarea {
 .alert {
   border: 1px solid var(--border);
   border-left: 5px solid var(--accent);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 0.75rem var(--gap);
   background: var(--surface);
 }
@@ -324,7 +353,7 @@ ul.alert {
 }
 
 .lead {
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
 }
 
 .facts {
@@ -375,7 +404,7 @@ ul.alert {
   gap: 0.5rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .gate-pass strong {
@@ -435,7 +464,7 @@ blockquote {
 .events {
   max-height: 20rem;
   overflow: auto;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .prewrap {
@@ -448,7 +477,7 @@ pre {
   overflow: auto;
   background: var(--bg);
   padding: 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .table-wrap {
@@ -484,5 +513,18 @@ td {
 
   .score-head h4 {
     min-width: 100%;
+  }
+}
+
+/* Reduced motion: every animation and transition becomes an instant change */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
