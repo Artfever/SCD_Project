@@ -5,47 +5,48 @@ changed afterwards and why.
 
 | Date | Tool | What was asked for | What you changed | Why |
 | --- | --- | --- | --- | --- |
-| 2026-11-27 | Claude Code | Read the course documents and set up the local environment (tools, Python environment, images, models, cluster) | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Initialise git; write `.gitignore`, `AGENTS.md`, `CLAUDE.md` | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Repository structure: service skeletons, Dockerfiles, Kubernetes manifests, network policies, CI workflow, scripts, Compose file, Jenkinsfile, `config/verdict.yaml` | Not yet reviewed | |
-| 2026-11-28 | Claude Code | README, work plan, memory budget, proposed decision records, issues, milestones, repository settings | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Tool layer M5 (#9): code and tests | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Scouts M4 (#13): connectors, CronJobs and tests | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Knowledge base M6 (#8): schema, search API, seed cards, tests | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Ingestion M6i (#14): job, tests, collected snapshot of 9,251 cards | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Retrieval (#15): embeddings, hybrid search, reranker, evaluation queries and judgements, CI gate | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Niche and trend analyst M7 (#16): clustering, trends, gaps, tests | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Rubrics (#17): drafted anchors and examples for six dimensions | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Scoring service M10 (#26): API, validation, fallback, model server overlay, base model measurement | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Dataset tool (#24): draft, review, split, report; local trial run | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Jenkins (#5): server image, configuration as code, pipeline, scripts | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Handoff page, status updates, restack script | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Dated plan to the 6 December deadline, handoff update, merge settings | Not yet reviewed | |
-| 2026-11-28 | Claude Code | Replace the dated schedule with an ordered task list; add AI identity rules to the handoff | Not yet reviewed | |
+| 2026-11-27 | Claude Code | Read the course documents and set up the local environment (tools, Python environment, images, models, cluster) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Initialise git; write `.gitignore`, `AGENTS.md`, `CLAUDE.md` | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Repository structure: service skeletons, Dockerfiles, Kubernetes manifests, network policies, CI workflow, scripts, Compose file, Jenkinsfile, `config/verdict.yaml` | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | README, work plan, memory budget, proposed decision records, issues, milestones, repository settings | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Tool layer M5 (#9): code and tests | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Scouts M4 (#13): connectors, CronJobs and tests | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Knowledge base M6 (#8): schema, search API, seed cards, tests | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Ingestion M6i (#14): job, tests, collected snapshot of 9,251 cards | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Retrieval (#15): embeddings, hybrid search, reranker, evaluation queries and judgements, CI gate | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Niche and trend analyst M7 (#16): clustering, trends, gaps, tests | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Rubrics (#17): drafted anchors and examples for six dimensions | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Scoring service M10 (#26): API, validation, fallback, model server overlay, base model measurement | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Dataset tool (#24): draft, review, split, report; local trial run | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Jenkins (#5): server image, configuration as code, pipeline, scripts | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Handoff page, status updates, restack script | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Dated plan to the 6 December deadline, handoff update, merge settings | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-28 | Claude Code | Replace the dated schedule with an ordered task list; add AI identity rules to the handoff | Reviewed by Muhammad Shaheer (2026-12-02) | |
 | 2026-11-29 | OpenAI Codex | Set up Taha’s checkout and convert both course PDFs for future agent sessions. Codex created the local Markdown copies, updated AGENTS.md and ignore rules, configured Git hooks and the WSL limit, and tested the bootstrap revision in a separate checkout. | Pending Taha’s confirmation | Keep the references readable locally and check the development environment before reviewing the bootstrap. |
 | 2026-11-29 | OpenAI Codex | Review and approve pending PRs in order with specific comments. Codex checked the stack and posted the bootstrap approval on #36, documenting a false-pass case in the NetworkPolicy test. | Pending confirmation by Taha | Record the review evidence and why review stopped at #37, which still targets the bootstrap branch. |
 | 2026-11-29 | OpenAI Codex | Merge #36 and recheck #37. Merged the approved bootstrap, updated #37 from main, ran its 46 tests, and approved it after all 22 CI checks passed. The review flagged date-form Retry-After handling and credential scope. | Pending confirmation by Taha | Verify the tool layer before its separate merge decision. |
 | 2026-11-29 | Claude Code | "Complete all of my issues", using parallel sub-agents. Wrote the shared contracts (#4), verdict engine (#7, #19, tuning tool for #33), profile and gateway (#6, #11), orchestrator and replay (#10, #22), validators (#18), critic and ideation (#20, #21), agentops, evaluation harness and labelling tool (#28, #29, #32), web UI (#12, #23), end-to-end behaviour tests (#30), Kubernetes and Compose wiring, decision records 0007 to 0009 and the report draft | Not yet reviewed | |
-| 2026-11-29 | Claude Code | Review, approve and merge pull requests #49 to #60 under Artfever's account after local and cluster tests | Not yet reviewed | |
-| 2026-11-29 | Claude Code | Find and fix the knowledge base out-of-memory crash and the model server cache growth (#31) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Jenkins success and failure runs; make rollback restore only what a release changed (#5) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Load test of the whole system; fix the slow keyword query and database health check; adjust profile memory (#31) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Support Gemini as the hosted model and pace training data drafting (#26, #24) | Not yet reviewed | |
+| 2026-11-29 | Claude Code | Review, approve and merge pull requests #49 to #60 under Artfever's account after local and cluster tests | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-29 | Claude Code | Find and fix the knowledge base out-of-memory crash and the model server cache growth (#31) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Jenkins success and failure runs; make rollback restore only what a release changed (#5) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Load test of the whole system; fix the slow keyword query and database health check; adjust profile memory (#31) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Support Gemini as the hosted model and pace training data drafting (#26, #24) | Reviewed by Muhammad Shaheer (2026-12-02) | |
 | 2026-11-30 | Claude Code | "Merge Artfever PRs", then "approve 65 and merge it": read the diffs, wrote the review notes, approved and merged #61, #63, #64 and #65 under Taha's account after CI passed. Nothing was rerun on a cluster | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Draft training rows with Gemini; add risky and oversized ideas, risk features, abstain on uncited scores (#24) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Spreadsheet export and import for scoring the training rows by hand (#24) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Import the member's spreadsheet scores, check coverage and consistency, publish the training data (#24) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Prepare the Colab notebook and the training, evaluation and merge script for the scoring model (#25); tested on CPU with a tiny model only | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Record the first Colab run; compare base, trained and hosted models through a model server, on the CPU and hosted (#25, #27) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Correct two faults of the first training set: features for all dimensions from the validators' code, and abstention examples (#24) | Not yet reviewed | |
-| 2026-11-30 | Claude Code | Route the scorer's hosted fallback through the tool layer (#26, pull request #69) | Not yet reviewed | |
-| 2026-12-01 | Claude Code | Take the screenshots of the platform tasks by script from the running cluster, Jenkins and the retrieval evaluation, including a deliberately broken gateway release and its rollback; write the captions (#35, #5, #31) | Not yet reviewed | |
-| 2026-12-01 | Claude Code | Measure the second model's three sizes and the base on the CPU, record the results with their uncertainty and weak points, fill report section 5, serve the Q5_K_M file (#25, #27) | Not yet reviewed | |
-| 2026-12-01 | Claude Code | Deploy the fine-tuned model to the cluster, check the hosted fallback, validate 12 AI-written sample ideas and record verdicts, latency and cost in the report (#26, #31, #35) | Not yet reviewed | |
-| 2026-12-02 | Claude Code | Find why the tool layer was killed for lack of memory during the card collection, bound its cache by size and raise its memory limit to 256 Mi, with a test (#14, #31) | Not yet reviewed | |
-| 2026-12-02 | Claude Code | Collect 24 months of cards and refresh the snapshot and niche analysis; run the evaluation on the 24 labelled ideas twice; tune T_go and the floor with a leave-one-out check; compare the hosted model on the same requests; write the results into the report (#32, #33, #35) | Not yet reviewed | |
-| 2026-12-02 | Claude Code | Retake the screenshots of the pods and resource use with the fine-tuned model, and add the evaluation result, the labelled set and the model release (#35) | Not yet reviewed | |
-| 2026-12-02 | Claude Code | Accept a short niche, title or answer at the input rail while still checking it for injection, harm and private data; tests in the critic and gateway (#62) | Not yet reviewed | |
+| 2026-11-30 | Claude Code | Draft training rows with Gemini; add risky and oversized ideas, risk features, abstain on uncited scores (#24) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Spreadsheet export and import for scoring the training rows by hand (#24) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Import the member's spreadsheet scores, check coverage and consistency, publish the training data (#24) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Prepare the Colab notebook and the training, evaluation and merge script for the scoring model (#25); tested on CPU with a tiny model only | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Record the first Colab run; compare base, trained and hosted models through a model server, on the CPU and hosted (#25, #27) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Correct two faults of the first training set: features for all dimensions from the validators' code, and abstention examples (#24) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-11-30 | Claude Code | Route the scorer's hosted fallback through the tool layer (#26, pull request #69) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-01 | Claude Code | Take the screenshots of the platform tasks by script from the running cluster, Jenkins and the retrieval evaluation, including a deliberately broken gateway release and its rollback; write the captions (#35, #5, #31) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-01 | Claude Code | Measure the second model's three sizes and the base on the CPU, record the results with their uncertainty and weak points, fill report section 5, serve the Q5_K_M file (#25, #27) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-01 | Claude Code | Deploy the fine-tuned model to the cluster, check the hosted fallback, validate 12 AI-written sample ideas and record verdicts, latency and cost in the report (#26, #31, #35) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-02 | Claude Code | Find why the tool layer was killed for lack of memory during the card collection, bound its cache by size and raise its memory limit to 256 Mi, with a test (#14, #31) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-02 | Claude Code | Collect 24 months of cards and refresh the snapshot and niche analysis; run the evaluation on the 24 labelled ideas twice; tune T_go and the floor with a leave-one-out check; compare the hosted model on the same requests; write the results into the report (#32, #33, #35) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-02 | Claude Code | Retake the screenshots of the pods and resource use with the fine-tuned model, and add the evaluation result, the labelled set and the model release (#35) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-02 | Claude Code | Accept a short niche, title or answer at the input rail while still checking it for injection, harm and private data; tests in the critic and gateway (#62) | Reviewed by Muhammad Shaheer (2026-12-02) | |
 | 2026-12-02 | Claude Code | Count commits, pull requests and reviews per member from git and GitHub for the contribution table; put the README architecture diagram into the report as Figure 1 (#35) | Not yet reviewed | |
 | 2026-12-02 | Claude Code | Check the nine decision records against the code and measurements and update three stale ones (0001, 0002, 0008); mark the six rubrics agreed after checking anchors, examples and feature names; review the 22 retrieval queries against their cards and record three loose ones; draft the weight justification and next steps in the report (#3, #17, #35) | Not yet reviewed | |
-| 2026-12-02 | Claude Code | Take the interface, trace, dashboard and drift screenshots by script with a demo account, write the captions, and note the wrong cache hit rate (#35) | Not yet reviewed | |
+| 2026-12-02 | Claude Code | Take the interface, trace, dashboard and drift screenshots by script with a demo account, write the captions, and note the wrong cache hit rate (#35) | Reviewed by Muhammad Shaheer (2026-12-02) | |
+| 2026-12-02 | Claude Code | Enter the member's name, roll number, hours and confirmations in the report, decision record, contribution table and this log (#35) | Reviewed by Muhammad Shaheer (2026-12-02) | The member reported having reviewed the log and the retrieval judgements |
