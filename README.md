@@ -16,8 +16,9 @@ Members: [`Artfever`](https://github.com/Artfever) and
 | Working | M4 scouts, M5 tool layer, M6 knowledge base (26,303 cards), M6i ingestion, M7 analyst, M14 delivery |
 | Partly | M10 scoring service (untrained base model), M10t (dataset tool only) |
 
-Not done yet: the fine-tuned model, a run of the new modules on the cluster, the labelled verdict
-set and the tuning that depends on it. Progress is tracked in the
+Not done yet, from the product side: the interface screenshots taken on the cluster, the report as a PDF and
+the signed contribution table. The retrieval queries and the rubrics are AI drafts that both members still
+have to check. Progress is tracked in the
 [issues](https://github.com/Artfever/SCD_Project/issues) and the [work plan](docs/plan.md).
 
 ## What a student does
