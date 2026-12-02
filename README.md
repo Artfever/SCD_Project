@@ -16,9 +16,10 @@ Members: [`Artfever`](https://github.com/Artfever) and
 | Working | M4 scouts, M5 tool layer, M6 knowledge base (26,303 cards), M6i ingestion, M7 analyst, M14 delivery |
 | Partly | M10 scoring service (untrained base model), M10t (dataset tool only) |
 
-Not done yet, from the platform side: the whole system agrees with the members' verdicts on only 25 %
-of the labelled ideas, mostly because it finds too little evidence. Evidence retrieval has to improve.
-Progress is tracked in the
+Not done yet: the interface screenshots taken on the cluster, the report as a PDF, the signed
+contribution table and the second member's check of the retrieval queries. The whole system agrees
+with the members' verdicts on only 25 % of the labelled ideas, mostly because it finds too little
+evidence, so evidence retrieval has to improve. Progress is tracked in the
 [issues](https://github.com/Artfever/SCD_Project/issues) and the [work plan](docs/plan.md).
 
 ## What a student does
