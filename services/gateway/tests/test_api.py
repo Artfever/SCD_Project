@@ -255,3 +255,26 @@ def test_cors_is_off_unless_configured() -> None:
     opened = gateway(Backends(), cors_origins=("http://ui.test",))
     answer = opened.options("/ideas", headers=preflight)
     assert answer.headers["access-control-allow-origin"] == "http://ui.test"
+
+
+def test_titles_niches_and_answers_use_the_short_form_of_the_rail() -> None:
+    backends = Backends()
+    backends.answers["POST orchestrator/runs"] = httpx2.Response(202, json={"run_id": "run_1"})
+    backends.answers["POST orchestrator/runs/run_1/answer"] = httpx2.Response(200, json={})
+    client = gateway(backends)
+    headers = login(client)
+    assert client.post("/discover", json={"niche": "education"}, headers=headers).status_code == 202
+    assert (
+        client.post("/validate", json={"text": IDEA, "title": "CI"}, headers=headers).status_code
+        == 202
+    )
+    answered = client.post(
+        "/runs/run_1/answer", json={"answers": {"hours": "100"}}, headers=headers
+    )
+    assert answered.status_code == 200
+    asked = [json.loads(r.content) for r in backends.asked("critic")]
+    assert {"text": "education", "short": True} in asked
+    assert {"text": "CI", "short": True} in asked
+    assert {"text": "100", "short": True} in asked
+    # The idea itself still needs the full length
+    assert {"text": IDEA, "short": False} in asked

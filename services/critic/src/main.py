@@ -117,7 +117,7 @@ def create_app(
 
     @app.post("/input")
     def input_rail(request: InputRequest) -> InputResponse:
-        response = check_input(request.text)
+        response = check_input(request.text, request.short)
         metrics["blocked_inputs"] += not response.allowed
         metrics["redactions"] += sum(r.startswith("redacted") for r in response.reasons)
         return response

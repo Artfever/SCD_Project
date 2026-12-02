@@ -56,11 +56,16 @@ class Upstream:
             raise self._error(service, response, also_pass)
         return response
 
-    async def screen(self, text: str) -> str:
-        """The input rail of M12. Returns the redacted text and fails closed."""
+    async def screen(self, text: str, short: bool = False) -> str:
+        """The input rail of M12. Returns the redacted text and fails closed.
+
+        `short` is for a niche, title or answer, which may be a word or two. Injection, harm and
+        private data are checked either way."""
         try:
             response = await self.client.post(
-                f"{self.urls['critic']}/input", json={"text": text}, timeout=CRITIC_TIMEOUT
+                f"{self.urls['critic']}/input",
+                json={"text": text, "short": short},
+                timeout=CRITIC_TIMEOUT,
             )
             response.raise_for_status()
             answer = response.json()
