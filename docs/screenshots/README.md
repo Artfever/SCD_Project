@@ -11,8 +11,8 @@ Add each image here with a one-line caption. The report ([draft](../report.md)) 
 | All pods running | Artfever |
 | A rollout and a rollback | Artfever |
 | The NetworkPolicy test | Artfever |
-| Interface: profile, Discover results, verdict card, challenge, what-if version 2, INSUFFICIENT EVIDENCE | Taha |
-| A trace, the dashboard and a drift report | Taha |
+| Interface: profile, Discover results, verdict card, challenge, what-if version 2, INSUFFICIENT EVIDENCE (done: 18 to 24b) | Taha |
+| A trace, the dashboard and a drift report (done: 25, 26) | Taha |
 | Retrieval result and fine-tuning comparison | Artfever |
 
 ## Taken
@@ -124,3 +124,69 @@ Both members labelled all 24 ideas and agreed on every verdict after resolving t
 The fine-tuned model published as a GitHub release with its checksums.
 
 ![17-model-release](17-model-release.png)
+
+### 18-ui-profile
+
+The saved profile of a demo student.
+
+![18-ui-profile](18-ui-profile.png)
+
+### 19-ui-discover-results
+
+A Discover run with its live events, one ranked idea, three dropped in the debate, and a request for approval because the token budget would be exceeded. Idea titles taken from complaint sentences read poorly.
+
+![19-ui-discover-results](19-ui-discover-results.png)
+
+### 20-ui-verdict-card
+
+A verdict card (PIVOT): four gates, six scores with evidence ids, confidence, stability, what would make it GO and the penalties from objections.
+
+![20-ui-verdict-card](20-ui-verdict-card.png)
+
+### 21-ui-challenge
+
+After a challenge: the critic removed the claim for Demand and pain, so the verdict is INSUFFICIENT_EVIDENCE.
+
+![21-ui-challenge](21-ui-challenge.png)
+
+### 22a-ui-what-would-make-go
+
+The suggestion under "What would make this GO?".
+
+![22a-ui-what-would-make-go](22a-ui-what-would-make-go.png)
+
+### 22b-ui-what-if-version-2
+
+Version 2 of the same idea after applying that suggestion: still PIVOT, now held back by Competition.
+
+![22b-ui-what-if-version-2](22b-ui-what-if-version-2.png)
+
+### 23-ui-insufficient-evidence
+
+INSUFFICIENT_EVIDENCE with what was missing: one independent source and one platform.
+
+![23-ui-insufficient-evidence](23-ui-insufficient-evidence.png)
+
+### 24-ui-history
+
+History of the demo student's ideas.
+
+![24-ui-history](24-ui-history.png)
+
+### 24b-ui-compare
+
+Two ideas compared side by side.
+
+![24b-ui-compare](24b-ui-compare.png)
+
+### 25-ui-trace
+
+The trace of the Discover run (top part).
+
+![25-ui-trace](25-ui-trace.png)
+
+### 26-ui-dashboard-drift
+
+Dashboard and a new drift report. The figures add up all runs kept on the cluster, including tests. The cache hit rate is wrong: only hits are recorded, so it shows 100%.
+
+![26-ui-dashboard-drift](26-ui-dashboard-drift.png)

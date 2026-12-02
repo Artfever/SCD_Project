@@ -285,7 +285,7 @@ searches timed out. The model server uses 4 threads on a node with 4 CPUs, which
 other services while it generates. In a separate check with the local model made unreachable, the
 hosted fallback answered through the tool layer.
 
-**[to do: screenshots of a trace, the dashboard and a drift report, taken on the cluster]**
+A trace of a Discover run is in screenshot 25, and the dashboard with a drift report in screenshot 26.
 
 ## 7. Platform
 
@@ -336,6 +336,8 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - Run state is in memory: a restart loses unfinished runs.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.
+- The dashboard's cache hit rate is wrong: a trace record is written only for a cache hit, so the
+  rate shows 100 % whenever there was any.
 
 **Next steps.** (1) Bring the share of `INSUFFICIENT_EVIDENCE` down, since it is the largest
 source of disagreement: retrieve evidence more precisely for each dimension, so that fewer
