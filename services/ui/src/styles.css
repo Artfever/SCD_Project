@@ -516,6 +516,22 @@ td {
   }
 }
 
+/* A scene or its fallback sits on the stage panel */
+.scene {
+  position: relative;
+  min-height: 12rem;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--stage-bg);
+  color: var(--stage-text);
+  border: 1px solid var(--stage-line);
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+}
+
 /* Reduced motion: every animation and transition becomes an instant change */
 @media (prefers-reduced-motion: reduce) {
   *,

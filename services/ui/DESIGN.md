@@ -12,7 +12,16 @@ The whole interface uses the tokens at the top of `src/styles.css`. Read this pa
 
 - Three durations (`--motion-fast` 120 ms, `--motion-base` 240 ms, `--motion-slow` 600 ms) and two easings (`--ease-out`, `--ease-in-out`). Use these, not new numbers.
 - Reduced motion is handled once, in the last block of `styles.css`: under `prefers-reduced-motion: reduce` every CSS animation and transition becomes instant.
-- Animation is only visual. The same information must be in the text of the page for screen readers, and nothing may need a moving element to be read or used.
+- Animation done in script calls `useReducedMotion()` (`src/components/useReducedMotion.ts`) and shows its end state at once. Animation is only visual. The same information must be in the text of the page for screen readers, and nothing may need a moving element to be read or used.
+
+## 3D
+
+- Every scene goes through `Scene` (`src/components/Scene.tsx`). The page passes a `fallback` that carries the same information, and the scene as a lazily loaded component. three.js is a separate chunk (`SceneCanvas.tsx`), so a page without a scene never downloads it.
+- The fallback is shown instead of the scene when WebGL is missing, motion is reduced, the scene fails to start, or it holds fewer than 30 frames per second for 3 seconds (after a first second of warm-up). Drawing pauses while the tab or the canvas is out of sight, and the pixel ratio is capped at 1.5.
+- A canvas is decorative (`aria-hidden`). Anything it shows is also in the page as text or a control, and keyboard users never need it.
+- Scenes sit on the stage panel (`--stage-bg`), dark in both themes. A script cannot read `light-dark()` tokens, so scene colours are constants that mirror the dark theme.
+- Budget: the main chunk may grow by at most 10 % over the 302.5 kB (94.2 kB gzip) measured before the 3D work. Check with `npm run build`.
+- In tests there is no WebGL and motion is reduced (`src/test/setup.ts`), so no scene is loaded. Set `motion.reduced = false` from `src/test/motion.ts` and mock `SceneCanvas` to test a scene.
 
 ## Do not
 
