@@ -4,8 +4,7 @@
 > must check every sentence, fill each **[to do]** and cut it to at most 10 pages (screenshots not
 > counted).
 
-CS4032 Software Construction and Development. Members: Muhammad Shaheer (24I-3063, `Artfever`) and Taha Sohail (`TahaSohail-Goat`,
-**[to do: roll number]**).
+CS4032 Software Construction and Development. Members: Muhammad Shaheer (24I-3063, `Artfever`) and Taha Sohail (24I-3165, `TahaSohail-Goat`).
 
 ## 1. Summary and changes from the course architecture
 
