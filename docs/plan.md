@@ -62,22 +62,8 @@ closes on 6 December 2026, 11:59 pm.
 Keep every required capability thin before perfecting any of them. Do not leave Docker, Jenkins or
 Kubernetes to the end (Guide section 12).
 
-### Progress on 2026-11-28
-
-Written and in review as a stack of pull requests (#36 to #47): #1, #8, #9, #13,
-#14, #15, #16. Partly done: #5 (no failing run yet), #17 (draft), #24 (tool, no data), #26 (no
-fine-tuned model). Not started on `Artfever`'s side: #25, #27, #31, and the joint tasks.
-
-Most of the heavy-side work came early, so effort is currently far from even. `TahaSohail-Goat`
-starts with #4, #7 and #6. See the [handoff page](handoff-taha.md).
-
-### Progress on 2026-11-29
-
-`TahaSohail-Goat`'s modules are written and in review: #4, #6, #7, #10, #11, #12, #18 to #23,
-#28 to #30. The labelling tool and 24 unlabelled candidate ideas for #32 and the tuning tool for
-#33 are ready. Left for people: labelling (#32), tuning on those labels (#33), the merge conflict
-(#34, see the [runbook](merge-conflict-runbook.md)), the decisions (#3), screenshots and the final
-report (#35).
+The dated progress notes of 28 and 29 November were removed once their tasks were done: the closed
+issues and pull requests are the record of what was built and when.
 
 ## 4. Hand-offs
 

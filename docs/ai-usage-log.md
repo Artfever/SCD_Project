@@ -54,3 +54,4 @@ changed afterwards and why.
 | 2026-12-02 | Claude Code | Review and merge pull requests #80 and #81 at the member's request, resolve their log and README conflict, check the new screenshots for private details; add the three GitHub screenshots under new numbers with captions (#34, #35) | Not yet reviewed | |
 | 2026-12-02 | Claude Code | Correct the README status table and paragraph to match the report and the cluster runs (#35) | Not yet reviewed | |
 | 2026-12-02 | Claude Code | Enter the member's roll number and approximate hours (21) and the typed signatures of both members (each confirmed in the session by the member himself), in the report and the contribution table (#2, #35) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Find the repository files that no longer matter, remove the finished hand-off and runbook pages, trim the dated progress notes from the plan and check that no link breaks (#105) | Not yet reviewed | |
