@@ -12,14 +12,14 @@ Members: [`Artfever`](https://github.com/Artfever) and
 
 | State | Modules |
 | --- | --- |
-| Working, tested end to end with a stubbed knowledge base and model | M1, M2, M3, M8, M9, M11, M12, M13 |
-| Working | M4 scouts, M5 tool layer, M6 knowledge base (26,303 cards), M6i ingestion, M7 analyst, M14 delivery |
-| Partly | M10 scoring service (untrained base model), M10t (dataset tool only) |
+| Working, tested end to end and run on the cluster | M1, M2, M3, M8, M9, M11, M12, M13 |
+| Working | M4 scouts, M5 tool layer, M6 knowledge base (26,303 cards), M6i ingestion, M7 analyst, M14 delivery (Actions, Jenkins, rollout and rollback) |
+| Working, with limits | M10 scoring model (LoRA-tuned Qwen2.5-1.5B served on the CPU, with a hosted fallback) and M10t fine-tuning data and scripts: on 24 test ideas it is not clearly better than guessing the median score ([report](docs/report.md) section 5) |
 
-Not done yet: the interface screenshots taken on the cluster, the report as a PDF, the signed
-contribution table and the second member's check of the retrieval queries. The whole system agrees
-with the members' verdicts on only 25 % of the labelled ideas, mostly because it finds too little
-evidence, so evidence retrieval has to improve. Progress is tracked in the
+Not done yet: the report as a PDF, the signed contribution table, the second member's roll number
+and a screenshot of a pull request that shows "Review required". The whole system agrees with the
+members' verdicts on only 25 % of the labelled ideas, mostly because it finds too little evidence,
+so evidence retrieval has to improve. Progress is tracked in the
 [issues](https://github.com/Artfever/SCD_Project/issues) and the [work plan](docs/plan.md).
 
 ## What a student does
