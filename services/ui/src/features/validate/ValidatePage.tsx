@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useGateway } from '../../auth/AuthContext';
 import { ErrorMessage } from '../../components/Feedback';
+import { Hero } from '../../components/Hero';
 import { useSubmit } from '../../components/hooks';
 import { Page } from '../../components/Page';
 
@@ -48,6 +49,7 @@ export function ValidatePage() {
       intro="Agents gather evidence and score it; fixed rules, not a model, decide the verdict."
       narrow
     >
+      {!ideaId && <Hero />}
       <form className="card stack" onSubmit={onSubmit}>
         <label className="field">
           Title (optional)

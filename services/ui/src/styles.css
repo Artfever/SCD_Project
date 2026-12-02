@@ -731,6 +731,50 @@ td {
   }
 }
 
+/* The hero above the first form: a scene on the stage panel, with its caption under it */
+.hero {
+  background: var(--stage-bg);
+  color: var(--stage-text);
+  border: 1px solid var(--stage-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.hero .scene {
+  min-height: 13rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.hero-fallback {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      circle at 28% 42%,
+      color-mix(in srgb, var(--stage-accent) 38%, transparent),
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 70% 58%,
+      color-mix(in srgb, var(--stage-good) 28%, transparent),
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 52% 24%,
+      color-mix(in srgb, var(--stage-bad) 20%, transparent),
+      transparent 40%
+    );
+}
+
+.hero-caption {
+  margin: 0;
+  padding: 0 var(--gap) var(--gap);
+  font-size: var(--text-sm);
+  color: var(--stage-muted);
+}
+
 /* Reduced motion: every animation and transition becomes an instant change */
 @media (prefers-reduced-motion: reduce) {
   *,
