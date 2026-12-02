@@ -56,7 +56,12 @@ class Fetcher:
         self._client = client
         self._limiter = limiter or RateLimiter(settings.intervals, sleep=sleep)
         self._sleep = sleep
-        self._cache: TTLCache[FetchResult] = TTLCache(settings.cache_ttl, settings.cache_entries)
+        self._cache: TTLCache[FetchResult] = TTLCache(
+            settings.cache_ttl,
+            settings.cache_entries,
+            weigh=lambda result: len(result.body),
+            max_weight=settings.cache_chars,
+        )
         self._robots: TTLCache[list[robots.Rule]] = TTLCache(ROBOTS_TTL, 64)
 
     async def fetch(self, url: str) -> FetchResult:

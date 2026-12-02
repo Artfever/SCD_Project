@@ -132,3 +132,18 @@ def test_cache_expires_and_evicts() -> None:
     assert cache.get("b") is None
     now[0] = 11
     assert cache.get("a") is None
+
+
+def test_cache_is_bounded_by_size_too() -> None:
+    cache: TTLCache[str] = TTLCache(ttl=10, max_entries=100, weigh=len, max_weight=10)
+    cache.put("a", "x" * 6)
+    cache.put("b", "y" * 6)
+    # The second pushes the total over 10, so the least recently used one goes
+    assert cache.get("a") is None and cache.get("b") == "y" * 6
+    cache.put("big", "z" * 11)
+    assert cache.get("big") is None, "an entry larger than the whole cache is not kept"
+    cache.put("b", "w")
+    cache.put("c", "v" * 9)
+    assert cache.get("b") == "w" and cache.get("c") == "v" * 9
+    cache.put("b", "u" * 2)
+    assert cache.get("c") is None, "replacing an entry counts its new size"

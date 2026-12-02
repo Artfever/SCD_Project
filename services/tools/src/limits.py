@@ -33,26 +33,49 @@ class RateLimiter:
 
 
 class TTLCache[Value]:
-    """Least recently used cache whose entries expire."""
+    """Least recently used cache whose entries expire.
 
-    def __init__(self, ttl: float, max_entries: int, clock: Clock = time.monotonic) -> None:
+    With `weigh` and `max_weight` the total size is bounded too: a count of entries alone let a few
+    large pages fill the memory of the container.
+    """
+
+    def __init__(
+        self,
+        ttl: float,
+        max_entries: int,
+        clock: Clock = time.monotonic,
+        weigh: Callable[[Value], int] | None = None,
+        max_weight: int = 0,
+    ) -> None:
         self._ttl = ttl
         self._max = max_entries
         self._clock = clock
-        self._items: OrderedDict[str, tuple[float, Value]] = OrderedDict()
+        self._weigh = weigh
+        self._max_weight = max_weight
+        self._weight = 0
+        self._items: OrderedDict[str, tuple[float, Value, int]] = OrderedDict()
+
+    def _drop(self, key: str) -> None:
+        self._weight -= self._items.pop(key)[2]
 
     def get(self, key: str) -> Value | None:
         item = self._items.get(key)
         if item is None:
             return None
         if item[0] <= self._clock():
-            del self._items[key]
+            self._drop(key)
             return None
         self._items.move_to_end(key)
         return item[1]
 
     def put(self, key: str, value: Value) -> None:
-        self._items[key] = (self._clock() + self._ttl, value)
+        weight = self._weigh(value) if self._weigh else 0
+        if key in self._items:
+            self._drop(key)
+        if self._weigh and weight > self._max_weight:
+            return
+        self._items[key] = (self._clock() + self._ttl, value, weight)
+        self._weight += weight
         self._items.move_to_end(key)
-        while len(self._items) > self._max:
-            self._items.popitem(last=False)
+        while len(self._items) > self._max or (self._weigh and self._weight > self._max_weight):
+            self._drop(next(iter(self._items)))
