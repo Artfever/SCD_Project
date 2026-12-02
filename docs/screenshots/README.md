@@ -124,3 +124,21 @@ Both members labelled all 24 ideas and agreed on every verdict after resolving t
 The fine-tuned model published as a GitHub release with its checksums.
 
 ![17-model-release](17-model-release.png)
+
+### 27a-merge-conflict-pr
+
+Pull request #80 after #78 was merged: GitHub reports conflicts in README.md and cannot merge.
+
+![27a-merge-conflict-pr](27a-merge-conflict-pr.png)
+
+### 27b-merge-conflict-markers
+
+Merging main into the branch: Git stops with a conflict and marks both versions of the paragraph.
+
+![27b-merge-conflict-markers](27b-merge-conflict-markers.png)
+
+### 27c-merge-conflict-resolved
+
+The resolved merge commit: one paragraph with the open points of both sides.
+
+![27c-merge-conflict-resolved](27c-merge-conflict-resolved.png)
