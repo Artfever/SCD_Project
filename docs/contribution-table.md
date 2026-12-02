@@ -13,5 +13,5 @@ author, not distinct pull requests. Update them on the day of submission.
 | Pull requests merged: authored | 26 | 14 |
 | Reviews given on the other member's pull requests | 15 | 29 |
 | Commits on `main` (without merge commits) | 49 | 14 |
-| Approximate hours | 22 (provisional) | |
+| Approximate hours | 22 (provisional) | 21 |
 | Signature | | |
