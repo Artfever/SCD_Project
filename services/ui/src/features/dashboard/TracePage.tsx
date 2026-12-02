@@ -52,7 +52,7 @@ export function TracePage() {
         </Link>
       }
     >
-      {trace.loading && <Loading />}
+      {trace.loading && <Loading shape="table" />}
       <ErrorMessage message={trace.error} />
       {trace.data?.records.length === 0 && <p className="alert info">No step was recorded.</p>}
       <ol className="trace">

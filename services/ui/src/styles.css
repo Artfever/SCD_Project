@@ -802,6 +802,69 @@ td {
   color: var(--accent-text);
 }
 
+/* Entrance, feedback and loading placeholders. All of it is switched off by the reduced-motion rule. */
+.route,
+.alert,
+.events > li,
+.trace > li,
+.ideas > li,
+tbody tr {
+  animation: rise var(--motion-base) var(--ease-out) both;
+}
+
+.button:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.button.primary:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+input,
+select,
+textarea {
+  transition: border-color var(--motion-fast) var(--ease-out);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+}
+
+.loading {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.skeleton {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.skeleton-tiles {
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.skeleton span {
+  display: block;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    90deg,
+    var(--border) 25%,
+    color-mix(in srgb, var(--border) 45%, var(--surface)) 50%,
+    var(--border) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer calc(var(--motion-slow) * 3) linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
 /* Reduced motion: every animation and transition becomes an instant change */
 @media (prefers-reduced-motion: reduce) {
   *,

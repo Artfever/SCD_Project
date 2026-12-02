@@ -24,7 +24,7 @@ export function ProfilePage() {
       intro="Verdicts depend on it: the same idea can be a GO for one student and not for another."
       narrow
     >
-      {stored.loading && <Loading />}
+      {stored.loading && <Loading shape="card" />}
       {!missing && <ErrorMessage message={stored.error} />}
       {missing && !saved && <p className="alert info">No profile yet. Fill this in to start.</p>}
       {(profile || missing) && (

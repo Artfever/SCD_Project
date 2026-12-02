@@ -33,7 +33,7 @@ export function HistoryPage() {
         </button>
       }
     >
-      {ideas.loading && <Loading />}
+      {ideas.loading && <Loading shape="table" />}
       <ErrorMessage message={ideas.error} />
       {ideas.data?.length === 0 && (
         <p className="alert info">

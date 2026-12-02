@@ -25,7 +25,7 @@ export function IdeaPage() {
         </Link>
       }
     >
-      {idea.loading && <Loading />}
+      {idea.loading && <Loading shape="card" />}
       <ErrorMessage message={idea.error} />
       {version && (
         <>

@@ -89,7 +89,7 @@ export function ComparePage() {
           Choose 2 to 4 ideas in your <Link to="/history">history</Link>.
         </p>
       )}
-      {valid && entries.loading && <Loading />}
+      {valid && entries.loading && <Loading shape="table" />}
       <ErrorMessage message={entries.error} />
       {valid && entries.data && <CompareTable entries={entries.data} />}
     </Page>

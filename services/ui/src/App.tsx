@@ -1,6 +1,7 @@
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from './auth/AuthContext';
 import { ThemeToggle } from './components/ThemeToggle';
+import { sectionOf } from './routeKey';
 import { AuthPage } from './auth/AuthPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { TracePage } from './features/dashboard/TracePage';
@@ -22,6 +23,7 @@ const NAVIGATION = [
 
 export function App() {
   const { user, signOut } = useApp();
+  const { pathname } = useLocation();
 
   return (
     <>
@@ -49,23 +51,26 @@ export function App() {
         )}
       </header>
       <main id="main">
-        {user ? (
-          <Routes>
-            <Route path="/validate" element={<ValidatePage />} />
-            <Route path="/discover" element={<DiscoverPage />} />
-            <Route path="/runs/:runId" element={<RunPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/ideas/:ideaId" element={<IdeaPage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/dashboard/trace/:runId" element={<TracePage />} />
-            <Route path="*" element={<Navigate to="/validate" replace />} />
-          </Routes>
-        ) : (
-          // The address is kept, so that logging in lands on the page that was asked for
-          <AuthPage />
-        )}
+        {/* A new key per section replays the entrance; a change of parameters keeps the page */}
+        <div key={sectionOf(pathname)} className="route">
+          {user ? (
+            <Routes>
+              <Route path="/validate" element={<ValidatePage />} />
+              <Route path="/discover" element={<DiscoverPage />} />
+              <Route path="/runs/:runId" element={<RunPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/ideas/:ideaId" element={<IdeaPage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/dashboard/trace/:runId" element={<TracePage />} />
+              <Route path="*" element={<Navigate to="/validate" replace />} />
+            </Routes>
+          ) : (
+            // The address is kept, so that logging in lands on the page that was asked for
+            <AuthPage />
+          )}
+        </div>
       </main>
     </>
   );

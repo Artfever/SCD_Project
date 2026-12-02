@@ -74,6 +74,13 @@ describe('design tokens', () => {
     expect(rule).toMatch(/animation-delay: 0s !important/);
   });
 
+  it('keeps the focus outline and never hides anything in a keyframe', () => {
+    expect(css).toMatch(/:focus-visible\s*\{[^}]*outline:/);
+    const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{[\s\S]*?\n\}/g)].map((m) => m[0]);
+    expect(keyframes.length).toBeGreaterThan(5);
+    for (const block of keyframes) expect(block).not.toMatch(/outline|visibility|display/);
+  });
+
   it('defines the motion tokens', () => {
     for (const name of ['motion-fast', 'motion-base', 'motion-slow', 'ease-out', 'ease-in-out']) {
       expect(css).toContain(`--${name}:`);
