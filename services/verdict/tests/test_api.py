@@ -65,7 +65,7 @@ def test_a_score_without_evidence_is_rejected() -> None:
 
 def test_config_ready_and_metrics() -> None:
     assert client.get("/config").json()["thresholds"]["t_go"] == 70
-    assert client.get("/ready").json()["rules"] == "w1"
+    assert client.get("/ready").json()["rules"] == "w2"
     client.post("/verdict", json=request_data())
     assert 'verdict_decisions_total{verdict="GO"}' in client.get("/metrics").text
 

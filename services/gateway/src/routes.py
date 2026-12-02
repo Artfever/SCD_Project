@@ -100,14 +100,14 @@ def api_routes(security: Security, upstream: Upstream, long_timeout: float) -> A
     @router.post("/validate", status_code=202)
     async def validate(body: ValidateRequest, caller: Worker) -> Response:
         text = await upstream.screen(body.text)
-        title = await upstream.screen(body.title) if body.title else None
+        title = await upstream.screen(body.title, short=True) if body.title else None
         return await start(
             {"kind": "validate", "text": text, "title": title, "idea_id": body.idea_id}, caller
         )
 
     @router.post("/discover", status_code=202)
     async def discover(body: DiscoverRequest, caller: Worker) -> Response:
-        niche = await upstream.screen(body.niche) if body.niche else None
+        niche = await upstream.screen(body.niche, short=True) if body.niche else None
         return await start({"kind": "discover", "niche": niche, "count": body.count}, caller)
 
     async def view(run_id: str, caller: Identity) -> httpx2.Response:
@@ -136,7 +136,9 @@ def api_routes(security: Security, upstream: Upstream, long_timeout: float) -> A
 
     @router.post("/runs/{run_id}/answer")
     async def answer(run_id: PathId, body: AnswerRequest, caller: Caller) -> Response:
-        cleaned = await asyncio.gather(*(upstream.screen(text) for text in body.answers.values()))
+        cleaned = await asyncio.gather(
+            *(upstream.screen(text, short=True) for text in body.answers.values())
+        )
         payload = {
             "user_id": caller.user_id,
             "answers": dict(zip(body.answers, cleaned, strict=True)),

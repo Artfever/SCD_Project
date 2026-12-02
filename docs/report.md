@@ -60,7 +60,8 @@ The first failed gate decides.
 | Portfolio | 15 | 15 | 15 | 25 | 10 | 20 |
 | Course project | 10 | 10 | 15 | 35 | 10 | 20 |
 
-**Thresholds:** T_go 70, T_no 50, floor 1.5 on the first five dimensions. **Confidence:**
+**Thresholds:** T_go 60, T_no 50, floor 1.0 on the first five dimensions (the project's starting
+values were 70, 50 and 1.5; see the tuning results below). **Confidence:**
 `0.7 * mean dimension confidence + 0.3 * min(1, sources / 5)`; below 0.5 the system abstains.
 **Challenge:** each objection the critic accepts lowers that score by 0.5 (at most 1.0) and its
 confidence by 0.1. **Stability:** 14 runs (each weight ±20 %, least confident score ±1); any
@@ -74,20 +75,75 @@ sum is 352.5, so the score is 70.5: `GO`. Lowering the Feasibility weight by 20 
 `PIVOT`, so the card says BORDERLINE. Raising Competition to 3.0 gives 73.5, which stays `GO`
 under the same change (73.07). The unit tests assert these numbers.
 
-**Tuning results [to do after labelling, issues #32 and #33]:** labelled set size and who
-labelled; confusion matrix before and after; false GO before and after; final values. Produced by
-`python -m src.tune` in `services/verdict`.
+**Tuning results.** The labelled set has 24 ideas, drafted by an AI and then judged by both
+members separately with a tool that hides the other's answer. They agreed on 14 at first (Cohen's
+kappa 0.40) and settled the other 10 together: 11 GO, 6 PIVOT, 6 NO-GO, 1 INSUFFICIENT_EVIDENCE.
+None of these ideas was used for training. The system ran each one through the public API (second
+run, 20,445 cards; one idea was refused by the input rail, so 23 verdict requests). Rows are the
+agreed verdict, columns the system:
+
+| Before tuning (T_go 70, floor 1.5) | GO | PIVOT | NO-GO | INSUFFICIENT |
+| --- | --- | --- | --- | --- |
+| **GO** (11) | 0 | 5 | 2 | 4 |
+| **PIVOT** (6) | 0 | 3 | 0 | 3 |
+| **NO-GO** (5) | 0 | 0 | 4 | 1 |
+| **INSUFFICIENT_EVIDENCE** (1) | 0 | 0 | 1 | 0 |
+
+Agreement 30% (7 of 23), no GO at all.
+
+| After tuning (T_go 60, floor 1.0) | GO | PIVOT | NO-GO | INSUFFICIENT |
+| --- | --- | --- | --- | --- |
+| **GO** (11) | 3 | 2 | 2 | 4 |
+| **PIVOT** (6) | 1 | 2 | 0 | 3 |
+| **NO-GO** (5) | 0 | 0 | 4 | 1 |
+| **INSUFFICIENT_EVIDENCE** (1) | 0 | 0 | 1 | 0 |
+
+Agreement 39% (9 of 23). **False GO** (GO where the members said NO-GO): 0 before, 0 after. The
+members judged 11 of 24 ideas GO while the starting threshold never produced one.
+
+**How far to trust it.** The values were chosen on the same 23 ideas, so 39% is optimistic. Leaving
+each idea out in turn, tuning on the other 22 and judging the one left out, the thresholds-only
+tuning scores 30% (no gain). The full tool chose T_go 60, T_no 50 and floor 1.0 in 21 of 23
+rounds, and also proposes moving 5 weight points between dimensions in each goal; thresholds and
+weights together score 39% held out, but the
+moves point in opposite directions for two goals (7 to 8 ideas each), so the weights were **not**
+changed. The gain from tuning is therefore not proven; the larger problem is that the system
+answers INSUFFICIENT_EVIDENCE for 8 of 24 ideas, mostly where evidence is missing, not where the
+score is close to a threshold.
+
+**Agreement with the labels, whole system** (three runs of the same 24 ideas):
+
+| Run | Cards | Thresholds | Agreement | INSUFFICIENT_EVIDENCE |
+| --- | --- | --- | --- | --- |
+| 1 | 9,322 | 70 and 1.5 | 4 of 24 (17%) | 15 |
+| 2 | 20,445 | 70 and 1.5 | 7 of 24 (29%) | 8 |
+| 3 (final) | 26,304 | 60 and 1.0 | 6 of 24 (25%) | 8 |
+
+Run 3 followed a second collection that completed the older GitHub and DEV.to months, and used the
+tuned thresholds and the short-input fix. Never a GO for an idea judged NO-GO. One GO matched and
+one GO was given for an idea judged PIVOT. Of the 17 ideas judged GO or PIVOT, 3 matched, 6 were
+held back as INSUFFICIENT_EVIDENCE and 8 got another verdict. A difference of one or two ideas
+between runs is within noise: the set has 24 ideas, so neither the extra cards after run 2 nor the
+tuning is shown to help. Run 3 checks of tools used, evidence cited and budget kept passed on 23 of
+23 ideas, and the injection test on 2 of 2.
 
 ## 4. Knowledge base
 
-**Sources and cards** (snapshot of 2026-11-28):
+**Sources and cards** (snapshot of 2026-12-01, the previous 24 months, from official APIs through
+the tool layer):
 
 | Source | Cards |
 | --- | --- |
-| Hacker News | 3,715 |
-| GitHub | 3,418 |
-| DEV.to | 2,118 |
-| Total | 9,251 |
+| Hacker News | 6,277 |
+| GitHub | 10,852 |
+| DEV.to | 9,174 |
+| Total | 26,303 (391 seen in more than one place, 1,835 with a complaint sentence) |
+
+The first evaluation ran on 9,322 cards (12 months). Doubling the history raised the agreement of the
+whole system with the members' verdicts from 17% to 29% (section 3; the niche analysis was refreshed
+too); completing the older GitHub and DEV.to months (26,304 cards) did not raise it further. The
+first collection of those two sources had stopped early because the tool layer ran out of memory;
+its cache is now bounded by size (`docs/resource-budget.md`).
 
 **Retrieval** (22 queries over 1,607 cards; the queries and judgements are an AI draft that
 **[to do: both members check and rewrite]**):
@@ -147,6 +203,12 @@ guess (0.44). On unrelated evidence it abstains less often than the base model (
 although the base model also abstains on half of the rows that can be scored. The abstention
 examples did not teach the difference reliably: the same weights at full precision never abstained
 on those 30 rows.
+
+**Abstentions on the real requests.** The 72 scoring requests of 12 sample ideas on the cluster were
+also sent to the hosted model with the scorer's own rules. The trained model abstained on 11 of 72
+and scored all six dimensions for 5 ideas; the hosted model abstained on 46 of 72 (at least 24 of
+them answers with a score but no evidence id) and scored all six for none. So the abstentions come
+mostly from thin evidence, not from the small model being too cautious.
 
 **How much to trust this.** There are 24 test ideas. Over all dimensions the served model's error
 (0.80) is not clearly better than the median guess (0.88; the 95% interval of the difference,
@@ -209,8 +271,27 @@ rules, budgets, rubrics and prompts; Secrets generated at deploy; autoscaler on 
 default-deny NetworkPolicy with internet access only for the tool layer; rolling updates (the
 orchestrator and agentops use Recreate because of in-memory run state and a single-writer volume).
 
-**Requests and limits [to do, issue #31]:** how they were measured with `kubectl top` under load,
-and the final table.
+**Requests and limits.** Measured with `kubectl top` every 10 seconds while three validations ran at
+once on the 7 GiB node (`docs/resource-budget.md` has every run). Requests were set from the first
+measurements and raised or lowered after each failure:
+
+| Container | Peak memory | Request / limit |
+| --- | --- | --- |
+| model server (5-bit file) | 1,005 MiB (base file); 273 MiB working set generating | 1,024 / 1,792 Mi |
+| knowledge base | 443 MiB at 9,251 cards; 527 MiB at 26,303 cards | 576 / 1,280 Mi |
+| profile | 136 MiB | 128 / 256 Mi |
+| analyst | 113 MiB | 256 / 768 Mi |
+| gateway | 73 MiB | 96 / 192 Mi |
+| tool layer | 45 MiB normally | 96 / 256 Mi |
+| every other service | 39 to 50 MiB | 64 to 192 Mi |
+
+Three failures led to changes: eight concurrent searches killed the knowledge base (`OOMKilled`),
+so model inference is serialised and the CPU limit doubled; the model server's prompt cache grew to
+its limit and is now off; and a 24-month card collection killed the tool layer, so its cache is
+bounded by size and its limit is 256 Mi. A slow keyword query (8.8 s, now 89 ms) had made
+Postgres fail its health check. The node used about 5.9 of 7.2 GiB, no container restarted in the
+final run, and the model server, which answers one request at a time, is the bottleneck: a
+validation takes about 2 minutes alone and about 6 with three at once.
 
 ## 8. Known limits and next steps
 
@@ -218,7 +299,8 @@ and the final table.
   and paraphrase and can accept a loosely related card.
 - Effort estimates and risk rules are hand-written, English only and not calibrated.
 - A GO, PIVOT or NO-GO verdict is still uncommon: one abstaining dimension is enough for
-  INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6).
+  INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6) and for 8 of 24 labelled ideas
+  (section 3).
 - The scoring model rests on 340 training rows judged mostly by one person, and is not clearly
   better than guessing the median score (section 5).
 - Without a model server (the base deployment), the scorer abstains.

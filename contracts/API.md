@@ -123,7 +123,7 @@ Four agents: `demand` (demand_pain), `market` (competition and differentiation),
 
 | Endpoint | Request | Answer |
 | --- | --- | --- |
-| `POST /input` | `{text}` | `{allowed, text, reasons}` (input rail; `text` has private data redacted) |
+| `POST /input` | `{text, short?}` | `{allowed, text, reasons}` (input rail; `text` has private data redacted; `short` for a niche, title or answer: one character is enough, every other check applies) |
 | `POST /check` | `{claims: [{claim, evidence_ids, dimension?, computed?}], evidence: [{evidence_id, quote}]}` | `{results: [{claim, dimension, evidence_ids, supported, reason}], blocked_evidence: [id]}` |
 | `POST /approval` | `{action, estimate: {tokens, pages, steps, cost_usd}, spent: {...}, budget: {...}}` | `{required, reason, estimate}` |
 

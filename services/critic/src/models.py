@@ -10,6 +10,8 @@ EvidenceId = Annotated[str, Field(min_length=1, max_length=100)]
 class InputRequest(BaseModel):
     # The rail itself rejects long text with a reason; this bound only protects the service
     text: str = Field(max_length=20_000)
+    # A niche, title or answer may be a word or two; idea text needs MIN_CHARS
+    short: bool = False
 
 
 class InputResponse(BaseModel):
