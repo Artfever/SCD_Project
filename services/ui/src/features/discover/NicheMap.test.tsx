@@ -4,17 +4,17 @@ import type { Niche } from '../../api/types';
 import { layoutNiches } from '../../scenes/NicheScene';
 import { statusColour, palette } from '../../scenes/palette';
 import { motion } from '../../test/motion';
+import { gl } from '../../test/sceneMock';
 import { fakeGateway, renderWithApp } from '../../test/render';
 import { DiscoverPage } from './DiscoverPage';
 import { NicheMap } from './NicheMap';
 
-const capabilities = vi.hoisted(() => ({ webgl: false }));
-vi.mock('../../components/capabilities', () => ({ webglAvailable: () => capabilities.webgl }));
-// The real canvas needs WebGL; the stand-in scene has one button per niche, like a sphere to click
-vi.mock('../../components/SceneCanvas', () => ({
-  default: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="canvas">{children}</div>
-  ),
+vi.mock(
+  '../../components/capabilities',
+  async () => (await import('../../test/sceneMock')).capabilities,
+);
+vi.mock('../../components/SceneCanvas', async () => ({
+  default: (await import('../../test/sceneMock')).StandInCanvas,
 }));
 vi.mock('../../scenes/NicheScene', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../scenes/NicheScene')>()),
@@ -118,7 +118,7 @@ describe('NicheMap without a scene', () => {
 
 describe('NicheMap with a scene', () => {
   it('chooses a niche from a sphere, and tells what the colours mean', async () => {
-    capabilities.webgl = true;
+    gl.available = true;
     motion.reduced = false;
     const onChange = vi.fn();
     const { user } = renderWithApp(<NicheMap niches={NICHES} value="" onChange={onChange} />);
@@ -127,16 +127,16 @@ describe('NicheMap with a scene', () => {
     await user.click(sphere);
     expect(onChange).toHaveBeenCalledWith('c');
     expect(screen.queryByRole('list', { name: 'Niches' })).not.toBeInTheDocument();
-    capabilities.webgl = false;
+    gl.available = false;
   });
 
   it('names the niche under the pointer', async () => {
-    capabilities.webgl = true;
+    gl.available = true;
     motion.reduced = false;
     const { user } = renderWithApp(<NicheMap niches={NICHES} value="" onChange={vi.fn()} />);
     await user.hover(await screen.findByRole('button', { name: 'sphere Niche b' }));
     expect(screen.getByText('Niche b (rising, 120 cards)')).toBeInTheDocument();
-    capabilities.webgl = false;
+    gl.available = false;
   });
 });
 

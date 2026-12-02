@@ -61,3 +61,4 @@ changed afterwards and why.
 | 2026-12-03 | Claude Code | Add the lazily loaded 3D constellation hero on the login and Validate pages with its static fallback, a scene palette tied to the dark tokens, and tests (#87) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add the 3D niche map for Discover with list fallback, a caption that only shows with the scene, sync with the niche drop-down, and tests (#88) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add keyed page entrances, shaped skeleton loaders, hover and press feedback, row and alert entrances, all behind the reduced-motion rule, with tests (#91) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Extract the shared WebGL and scene mock for the UI tests and add tests for the capability check, reduced-motion hook, pages without WebGL and the run-page graph (#92) | Not yet reviewed | |

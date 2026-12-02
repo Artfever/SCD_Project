@@ -6,15 +6,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { buildConstellation } from '../scenes/HeroScene';
 import { palette } from '../scenes/palette';
 import { motion } from '../test/motion';
+import { gl } from '../test/sceneMock';
 import { Hero } from './Hero';
 
-const capabilities = vi.hoisted(() => ({ webgl: false }));
-vi.mock('./capabilities', () => ({ webglAvailable: () => capabilities.webgl }));
-// The real canvas needs WebGL and the real scene needs the canvas; these show what Hero passes on
-vi.mock('./SceneCanvas', () => ({
-  default: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="canvas">{children}</div>
-  ),
+vi.mock('./capabilities', async () => (await import('../test/sceneMock')).capabilities);
+vi.mock('./SceneCanvas', async () => ({
+  default: (await import('../test/sceneMock')).StandInCanvas,
 }));
 vi.mock('../scenes/HeroScene', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../scenes/HeroScene')>()),
@@ -23,7 +20,7 @@ vi.mock('../scenes/HeroScene', async (importOriginal) => ({
 
 describe('Hero', () => {
   it('tells what the tool does, with the static picture when there is no scene', () => {
-    capabilities.webgl = false;
+    gl.available = false;
     const { container } = render(<Hero />);
     expect(screen.getByText(/Ideas collected from Hacker News, GitHub and DEV\.to/)).toBeVisible();
     expect(container.querySelector('.hero-fallback')).not.toBeNull();
@@ -31,14 +28,14 @@ describe('Hero', () => {
   });
 
   it('keeps the static picture under reduced motion even when WebGL works', () => {
-    capabilities.webgl = true;
+    gl.available = true;
     motion.reduced = true;
     render(<Hero />);
     expect(screen.queryByTestId('canvas')).not.toBeInTheDocument();
   });
 
   it('shows the scene when WebGL works and motion is allowed', async () => {
-    capabilities.webgl = true;
+    gl.available = true;
     motion.reduced = false;
     render(<Hero />);
     expect(await screen.findByTestId('hero-scene')).toBeInTheDocument();

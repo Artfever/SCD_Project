@@ -21,7 +21,7 @@ The whole interface uses the tokens at the top of `src/styles.css`. Read this pa
 - A canvas is decorative (`aria-hidden`). Anything it shows is also in the page as text or a control, and keyboard users never need it.
 - Scenes sit on the stage panel (`--stage-bg`), dark in both themes. A script cannot read `light-dark()` tokens, so scene colours are constants that mirror the dark theme.
 - Budget: the main chunk may grow by at most 10 % over the 302.5 kB (94.2 kB gzip) measured before the 3D work. Check with `npm run build`.
-- In tests there is no WebGL and motion is reduced (`src/test/setup.ts`), so no scene is loaded. Set `motion.reduced = false` from `src/test/motion.ts` and mock `SceneCanvas` to test a scene.
+- In tests there is no WebGL and motion is reduced (`src/test/setup.ts`), so no scene is loaded. To test a scene, set `motion.reduced = false` (`src/test/motion.ts`), set `gl.available = true` and mock the two modules with the stand-ins in `src/test/sceneMock.tsx` (its header shows how); the setup file resets both after each test. Animations are never timed in tests: use fake timers or leave motion reduced.
 
 ## Do not
 

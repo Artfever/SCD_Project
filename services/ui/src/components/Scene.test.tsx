@@ -2,31 +2,12 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { motion } from '../test/motion';
+import { gl } from '../test/sceneMock';
 import { Scene } from './Scene';
 
-const capabilities = vi.hoisted(() => ({ webgl: true }));
-vi.mock('./capabilities', () => ({ webglAvailable: () => capabilities.webgl }));
-
-// The real canvas needs WebGL; this stand-in shows what Scene passes to it
-const canvas = vi.hoisted(() => ({ fail: false }));
-vi.mock('./SceneCanvas', () => ({
-  default: ({
-    active,
-    onSlow,
-    children,
-  }: {
-    active: boolean;
-    onSlow: () => void;
-    children: React.ReactNode;
-  }) => {
-    if (canvas.fail) throw new Error('no WebGL context');
-    return (
-      <div data-testid="canvas" data-active={String(active)}>
-        {children}
-        <button onClick={onSlow}>too slow</button>
-      </div>
-    );
-  },
+vi.mock('./capabilities', async () => (await import('../test/sceneMock')).capabilities);
+vi.mock('./SceneCanvas', async () => ({
+  default: (await import('../test/sceneMock')).StandInCanvas,
 }));
 
 const fallback = <p>Static picture</p>;
@@ -40,8 +21,8 @@ function show() {
 }
 
 beforeEach(() => {
-  capabilities.webgl = true;
-  canvas.fail = false;
+  gl.available = true;
+  gl.fail = false;
 });
 
 describe('Scene', () => {
@@ -55,7 +36,7 @@ describe('Scene', () => {
 
   it('shows the fallback without WebGL', () => {
     motion.reduced = false;
-    capabilities.webgl = false;
+    gl.available = false;
     show();
     expect(screen.getByText('Static picture')).toBeInTheDocument();
     expect(screen.queryByTestId('canvas')).not.toBeInTheDocument();
@@ -78,7 +59,7 @@ describe('Scene', () => {
 
   it('shows the fallback when the scene cannot start', async () => {
     motion.reduced = false;
-    canvas.fail = true;
+    gl.fail = true;
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     show();
     expect(await screen.findByText('Static picture')).toBeInTheDocument();
