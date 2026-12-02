@@ -4,9 +4,9 @@ Add each image here with a one-line caption. The report ([draft](../report.md)) 
 
 | Screenshot | Owner |
 | --- | --- |
-| Protected main and a pull request with required checks | Taha |
+| Protected main and a pull request with required checks (done: 27a shows the Required checks; a pull request page showing "Review required" is still to take while signed in) | Taha |
 | The merge-conflict pull request | Both |
-| A green and a failing GitHub Actions run | Taha |
+| A green and a failing GitHub Actions run (done: 28, 29) | Taha |
 | A green and a failing Jenkins run | Artfever |
 | All pods running | Artfever |
 | A rollout and a rollback | Artfever |
@@ -207,3 +207,21 @@ Merging main into the branch: Git stops with a conflict and marks both versions 
 The resolved merge commit: one paragraph with the open points of both sides.
 
 ![27c-merge-conflict-resolved](27c-merge-conflict-resolved.png)
+
+### 28-actions-green
+
+A green pr-checks run: pull request #75, all jobs passed in 2 min 16 s.
+
+![28-actions-green](28-actions-green.png)
+
+### 29-actions-failing
+
+A failing pr-checks run: pull request #70, lint-and-type failed while the other jobs passed.
+
+![29-actions-failing](29-actions-failing.png)
+
+### 30-github-pr-reviewed
+
+A merged pull request with its description, the review requested from the other member and the approval of TahaSohail-Goat. It was captured without signing in, so it does not show the required-check labels; see 27a.
+
+![30-github-pr-reviewed](30-github-pr-reviewed.png)
