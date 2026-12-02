@@ -8,3 +8,11 @@ export const palette = {
   unknown: '#a3afc0',
   line: '#2a3550',
 } as const;
+
+/** The colour of a niche sphere: rising green, flat blue, saturated amber, anything else grey. */
+export function statusColour(status: string): string {
+  if (status === 'rising') return palette.go;
+  if (status === 'flat') return palette.accent;
+  if (status === 'saturated') return palette.pivot;
+  return palette.unknown;
+}

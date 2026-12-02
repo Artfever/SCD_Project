@@ -4,6 +4,7 @@ import { useGateway } from '../../auth/AuthContext';
 import { ErrorMessage } from '../../components/Feedback';
 import { useLoad, useSubmit } from '../../components/hooks';
 import { Page } from '../../components/Page';
+import { NicheMap } from './NicheMap';
 
 export function DiscoverPage() {
   const gateway = useGateway();
@@ -27,6 +28,7 @@ export function DiscoverPage() {
       intro="Ideas are built from gaps in the collected data, challenged, then validated."
       narrow
     >
+      {niches.data && <NicheMap niches={niches.data} value={niche} onChange={setNiche} />}
       <form className="card stack" onSubmit={onSubmit}>
         <label className="field">
           Niche

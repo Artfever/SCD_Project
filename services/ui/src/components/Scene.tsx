@@ -11,6 +11,8 @@ interface SceneProps {
   fallback: ReactNode;
   /** The scene itself: react-three-fiber elements, loaded lazily by the page. */
   children: ReactNode;
+  /** Shown under the scene, but only when the scene itself is shown (not with the fallback). */
+  caption?: ReactNode;
   className?: string;
 }
 
@@ -51,7 +53,7 @@ function useVisibility(target: RefObject<HTMLElement | null>): boolean {
   return onScreen && tabVisible;
 }
 
-export function Scene({ fallback, children, className = '' }: SceneProps) {
+export function Scene({ fallback, children, caption, className = '' }: SceneProps) {
   const reduced = useReducedMotion();
   const [slow, setSlow] = useState(false);
   const container = useRef<HTMLDivElement>(null);
@@ -62,13 +64,16 @@ export function Scene({ fallback, children, className = '' }: SceneProps) {
   return (
     <div ref={container} className={`scene ${className}`.trim()}>
       {show ? (
-        <SceneBoundary fallback={fallback}>
-          <Suspense fallback={fallback}>
-            <SceneCanvas active={active} onSlow={onSlow}>
-              {children}
-            </SceneCanvas>
-          </Suspense>
-        </SceneBoundary>
+        <>
+          <SceneBoundary fallback={fallback}>
+            <Suspense fallback={fallback}>
+              <SceneCanvas active={active} onSlow={onSlow}>
+                {children}
+              </SceneCanvas>
+            </Suspense>
+          </SceneBoundary>
+          {caption}
+        </>
       ) : (
         fallback
       )}

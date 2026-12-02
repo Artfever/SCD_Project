@@ -775,6 +775,33 @@ td {
   color: var(--stage-muted);
 }
 
+/* The niche map: the canvas keeps its own stage panel, the list fallback sits on the page */
+.niche-map .scene {
+  min-height: 0;
+  border: 0;
+  background: transparent;
+}
+
+.niche-map .scene-canvas {
+  position: relative;
+  height: 18rem;
+  border-radius: var(--radius);
+  background: var(--stage-bg);
+}
+
+.chips {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chips .button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
 /* Reduced motion: every animation and transition becomes an instant change */
 @media (prefers-reduced-motion: reduce) {
   *,
