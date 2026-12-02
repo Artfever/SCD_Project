@@ -6,6 +6,7 @@ import { BrandMark, Icon, type IconName } from './icons';
 import { ThemeToggle } from './ThemeToggle';
 
 const NAVIGATION: [to: string, label: string, icon: IconName][] = [
+  ['/', 'Home', 'home'],
   ['/validate', 'Validate', 'validate'],
   ['/discover', 'Discover', 'discover'],
   ['/history', 'History', 'history'],
@@ -89,7 +90,7 @@ export function AppHeader() {
         {user ? (
           <nav id="main-nav" aria-label="Main" className={navOpen ? 'open' : undefined}>
             {NAVIGATION.map(([to, label, icon]) => (
-              <NavLink key={to} to={to}>
+              <NavLink key={to} to={to} end={to === '/'}>
                 <Icon name={icon} />
                 {label}
               </NavLink>

@@ -26,11 +26,12 @@ describe('header', () => {
     signIn();
     renderWithApp(<App />, { at: '/history', gateway: fakeGateway() });
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    for (const name of ['Validate', 'Discover', 'History', 'Dashboard']) {
+    for (const name of ['Home', 'Validate', 'Discover', 'History', 'Dashboard']) {
       expect(screen.getByRole('link', { name })).toBeInTheDocument();
     }
     expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
-    expect(nav.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(4);
+    expect(nav.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(5);
+    expect(screen.getByRole('link', { name: 'Home' })).not.toHaveAttribute('aria-current');
   });
 
   it('opens the account menu on the first item and moves with the arrow keys', async () => {
@@ -90,10 +91,12 @@ describe('header', () => {
 });
 
 describe('pages', () => {
-  it('opens the Validate page from the start address, loading it on demand', async () => {
+  it('opens the home page from the start address, loading it on demand', async () => {
     signIn();
     renderWithApp(<App />, { at: '/', gateway: fakeGateway() });
-    expect(await screen.findByRole('heading', { name: 'Validate an idea' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Find a project worth your hours' }),
+    ).toBeInTheDocument();
   });
 
   it('says so when there is no page at an address', async () => {

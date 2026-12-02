@@ -1,5 +1,5 @@
 import { lazy, Suspense, type ComponentType } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { AuthPage } from './auth/AuthPage';
 import { useApp } from './auth/AuthContext';
 import { AppHeader } from './components/AppHeader';
@@ -12,6 +12,7 @@ function lazyPage<K extends string>(load: () => Promise<Record<K, ComponentType>
   return lazy(async () => ({ default: (await load())[name] }));
 }
 
+const HomePage = lazyPage(() => import('./features/home/HomePage'), 'HomePage');
 const ValidatePage = lazyPage(() => import('./features/validate/ValidatePage'), 'ValidatePage');
 const DiscoverPage = lazyPage(() => import('./features/discover/DiscoverPage'), 'DiscoverPage');
 const RunPage = lazyPage(() => import('./features/run/RunPage'), 'RunPage');
@@ -46,7 +47,7 @@ export function App() {
                 }
               >
                 <Routes>
-                  <Route path="/" element={<Navigate to="/validate" replace />} />
+                  <Route path="/" element={<HomePage />} />
                   <Route path="/validate" element={<ValidatePage />} />
                   <Route path="/discover" element={<DiscoverPage />} />
                   <Route path="/runs/:runId" element={<RunPage />} />

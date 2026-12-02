@@ -22,12 +22,12 @@ describe('pages with a scene, without WebGL', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('wrong password');
   });
 
-  it('validate: the hero sits above the form and the form still starts a run', async () => {
+  it('validate: the form starts a run (the hero is on the home page)', async () => {
     const validate = vi.fn().mockResolvedValue({ run_id: 'run_1' });
     const { container, user } = renderWithApp(<ValidatePage />, {
       gateway: fakeGateway({ validate }),
     });
-    expect(container.querySelector('.hero')).not.toBeNull();
+    expect(container.querySelector('.hero')).toBeNull();
     expect(container.querySelector('canvas')).toBeNull();
 
     await user.type(

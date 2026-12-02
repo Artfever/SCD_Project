@@ -63,3 +63,4 @@ changed afterwards and why.
 | 2026-12-03 | Claude Code | Add keyed page entrances, shaped skeleton loaders, hover and press feedback, row and alert entrances, all behind the reduced-motion rule, with tests (#91) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Extract the shared WebGL and scene mock for the UI tests and add tests for the capability check, reduced-motion hook, pages without WebGL and the run-page graph (#92) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Build the app shell: header with icons and account menu, mobile menu, breadcrumbs, 404 page, error boundary, lazy-loaded pages, type and table styles, with tests (#107) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Build the home page: hero, quick actions, profile summary with hours worked out, verdict counts and recent ideas, the four steps of a verdict, empty and error states, with tests (#108) | Not yet reviewed | |
