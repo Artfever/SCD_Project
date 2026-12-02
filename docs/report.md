@@ -27,7 +27,26 @@ NetworkPolicy.
 
 ## 2. Modules and architecture
 
-**[to do: architecture figure, from the README diagram]**
+```mermaid
+flowchart TB
+    user([Student]) --> ui[M1 Web UI] --> gw[M1 Gateway]
+    gw --> orch[M3 Orchestrator]
+    orch <--> profile[M2 Profile and cache]
+    orch --> ideation[M8 Idea generators]
+    orch --> analyst[M7 Niche analyst]
+    orch --> validators[M9 Validators]
+    validators --> scorer[M10 Scoring model]
+    scorer --> verdict[M11 Verdict engine]
+    verdict --> critic[M12 Critic and guardrails]
+    ideation & analyst & validators <--> kb[(M6 Knowledge base)]
+    ingestion[M6i Ingestion] --> kb
+    scouts[M4 Scouts] --> ingestion
+    scouts <--> tools[M5 Tool layer]
+    tools <--> net([Public sources])
+    orch -. traces .-> ops[M13 AgenticOps]
+```
+
+Figure 1. Solid arrows are requests and data; the dotted arrow is telemetry to M13.
 
 | Module | What it does here |
 | --- | --- |
