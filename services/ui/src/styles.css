@@ -23,6 +23,10 @@
   --stage-bg: #0d1220;
   --stage-text: #e7ecf3;
   --stage-line: #2a3550;
+  --stage-muted: #a3afc0;
+  --stage-accent: #8aa6ff;
+  --stage-good: #6fd294;
+  --stage-bad: #ff8d85;
 
   /* Shape, space and type */
   --radius: 10px;
@@ -630,6 +634,101 @@ td {
 .reveal-on .tag.borderline {
   animation: wobble var(--motion-slow) var(--ease-in-out) 2;
   animation-delay: calc(var(--gates-total) + var(--motion-slow));
+}
+
+/* The agent graph of a run sits on the stage panel */
+.pipeline-stage {
+  background: var(--stage-bg);
+  color: var(--stage-text);
+  border: 1px solid var(--stage-line);
+  border-radius: var(--radius);
+  padding: var(--gap);
+}
+
+.pipeline {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.pipeline-edge {
+  fill: none;
+  stroke: var(--stage-line);
+  stroke-width: 2;
+  transition: stroke var(--motion-base) var(--ease-out);
+}
+
+.pipeline-edge.on {
+  stroke: var(--stage-accent);
+}
+
+.pipeline-node rect {
+  fill: var(--stage-bg);
+  stroke: var(--stage-line);
+  stroke-width: 2;
+  transition: stroke var(--motion-base) var(--ease-out);
+}
+
+.pipeline-node text,
+.pipeline-note {
+  fill: var(--stage-text);
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.pipeline-node.idle text {
+  fill: var(--stage-muted);
+}
+
+.pipeline-node.active rect {
+  stroke: var(--stage-accent);
+  stroke-width: 3;
+}
+
+.pipeline-node.done rect {
+  stroke: var(--stage-good);
+}
+
+.pipeline-node.failed rect {
+  stroke: var(--stage-bad);
+  stroke-dasharray: 4 2;
+}
+
+.pipeline-node .pipeline-halo {
+  fill: none;
+  stroke: var(--stage-accent);
+  stroke-width: 2;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse calc(var(--motion-slow) * 2) var(--ease-out) infinite;
+}
+
+.pipeline.paused .pipeline-halo {
+  animation-play-state: paused;
+}
+
+.pipeline-marker {
+  fill: var(--stage-accent);
+  animation: fade-out var(--motion-slow) linear forwards;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.25, 1.6);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Reduced motion: every animation and transition becomes an instant change */

@@ -57,6 +57,16 @@ describe('design tokens', () => {
     }
   });
 
+  it('has at least 4.5:1 contrast for the stage colours on the stage', () => {
+    const stage = css.match(/--stage-bg:\s*(#[0-9a-f]{6})/i)?.[1];
+    expect(stage).toBeTruthy();
+    for (const name of ['text', 'muted', 'accent', 'good', 'bad']) {
+      const colour = css.match(new RegExp(`--stage-${name}:\\s*(#[0-9a-f]{6})`, 'i'))?.[1];
+      expect(colour, `--stage-${name} is a token`).toBeTruthy();
+      expect(contrast(colour!, stage!), `stage ${name}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it('turns every animation and transition off under reduced motion', () => {
     const rule = css.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/)?.[1] ?? '';
     expect(rule).toMatch(/animation-duration: 0\.01ms !important/);
