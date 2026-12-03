@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useGateway } from '../../auth/AuthContext';
 import { ErrorMessage, Spinner } from '../../components/Feedback';
 import { useSubmit } from '../../components/hooks';
@@ -62,6 +62,13 @@ export function ValidatePage() {
     <Page
       title={ideaId ? 'Validate a new version' : 'Validate an idea'}
       intro="Agents gather evidence and score it; fixed rules, not a model, decide the verdict."
+      actions={
+        !ideaId && (
+          <Link className="button" to="/chat">
+            Use a chat
+          </Link>
+        )
+      }
       narrow
     >
       <form className="card stack" onSubmit={onSubmit}>
