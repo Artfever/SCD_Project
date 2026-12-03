@@ -54,6 +54,7 @@ changed afterwards and why.
 | 2026-12-02 | Claude Code | Review and merge pull requests #80 and #81 at the member's request, resolve their log and README conflict, check the new screenshots for private details; add the three GitHub screenshots under new numbers with captions (#34, #35) | Not yet reviewed | |
 | 2026-12-02 | Claude Code | Correct the README status table and paragraph to match the report and the cluster runs (#35) | Not yet reviewed | |
 | 2026-12-02 | Claude Code | Enter the member's roll number and approximate hours (21) and the typed signatures of both members (each confirmed in the session by the member himself), in the report and the contribution table (#2, #35) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Find the repository files that no longer matter, remove the finished hand-off and runbook pages, trim the dated progress notes from the plan and check that no link breaks (#105) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Find why the dashboard's cache hit rate was always 100 %, trace the cache lookups that miss, add a test and update the known-limit line in the report (#103) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add light and dark design tokens, a theme toggle, motion tokens, a reduced-motion rule, a design guide and tests for contrast and the rules (#85) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add the Scene wrapper with lazy three.js, WebGL, reduced-motion and frame-rate fallbacks, test stubs and the 3D design rules (#86) | Not yet reviewed | |
