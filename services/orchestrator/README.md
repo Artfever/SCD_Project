@@ -89,6 +89,9 @@ differs. 2: the trace cannot be used. Validate and Discover runs can be replayed
   immediate re-score uses the same cards.
 - Token counts are estimates.
 - Challenge and what-if need the run that produced the verdict to be stored in M2.
+- A what-if of hours or build estimate is applied to the idea as it is. A score or blocker change
+  needs the idea rewritten by the student: the scorers judge the new text, so the suggested score
+  is not promised.
 
 ## Tests
 

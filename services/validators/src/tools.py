@@ -20,6 +20,9 @@ log = logging.getLogger("validators")
 
 SEARCH_K = 15
 TRACE_CHARS = 4000
+# Ingestion adds cards every few hours, so a cached search may be at most this old
+RETRIEVAL_TTL_SECONDS = 900
+CACHE_TIMEOUT_SECONDS = 2.0
 
 
 class Metrics:
@@ -33,6 +36,7 @@ class Metrics:
         "invalid_outputs",
         "tool_errors",
         "blocked_injections",
+        "retrieval_cache_hits",
     )
 
     def __init__(self) -> None:
@@ -78,6 +82,7 @@ class Endpoints:
     kb: str = "http://kb:8000"
     analyst: str = "http://analyst:8000"
     scorer: str = "http://scorer:8000"
+    profile: str = "http://profile:8000"
     search_timeout: float = 20.0
     scorer_timeout: float = 150.0
 
@@ -95,8 +100,16 @@ class Toolbox:
     """The tools of one agent during one request. `calls` becomes the response trace."""
 
     def __init__(
-        self, agent: str, client: httpx2.Client, endpoints: Endpoints, metrics: Metrics
+        self,
+        agent: str,
+        client: httpx2.Client,
+        endpoints: Endpoints,
+        metrics: Metrics,
+        cache_scope: dict[str, Any] | None = None,
     ) -> None:
+        # The cache key of M2 apart from the query: user, profile and rubric versions. None: no
+        # cache, as when the fine-tuning dataset is built
+        self.cache_scope = cache_scope
         self.agent = f"{agent}_scorer"
         self.client = client
         self.endpoints = endpoints
@@ -108,14 +121,57 @@ class Toolbox:
 
         def one(query: str) -> tuple[list[EvidenceItem] | None, Call]:
             body = {"query": query[:500], "k": SEARCH_K}
-            return self._fetch(
+            key = None
+            if self.cache_scope is not None:
+                key = self.cache_scope | {"kind": "retrieval", "subject": json.dumps(body)}
+            if key is not None and (cached := self._cached(key)) is not None:
+                self.metrics.add("retrieval_cache_hits")
+                call = Call(
+                    agent=self.agent,
+                    kind="tool_call",
+                    tool="search_kb",
+                    input=clip(body),
+                    output=clip([item.model_dump() for item in cached]),
+                    cache_hit=True,
+                )
+                return cached, call
+            results, call = self._fetch(
                 "search_kb",
                 f"{self.endpoints.kb}/search",
                 body,
                 lambda data: SearchResults.model_validate(data).results,
             )
+            # Nothing found is not stored: the cards may arrive with the next ingestion
+            if key is not None and results:
+                self._remember(key, results)
+            return results, call
 
         return [result or [] for result in self._parallel(one, queries)]
+
+    def _cached(self, key: dict[str, Any]) -> list[EvidenceItem] | None:
+        """The stored results, or None. The cache only saves work, so it never fails a search."""
+        try:
+            response = self.client.post(
+                f"{self.endpoints.profile}/cache/lookup", json=key, timeout=CACHE_TIMEOUT_SECONDS
+            )
+            response.raise_for_status()
+            reply = response.json()
+            return SearchResults.model_validate(reply["value"]).results if reply["hit"] else None
+        except (httpx2.HTTPError, ValueError, TypeError, KeyError) as error:
+            log.warning("%s: cache lookup failed: %s", self.agent, type(error).__name__)
+            return None
+
+    def _remember(self, key: dict[str, Any], results: list[EvidenceItem]) -> None:
+        entry = key | {
+            "value": {"results": [item.model_dump() for item in results]},
+            "ttl_seconds": RETRIEVAL_TTL_SECONDS,
+        }
+        try:
+            self.client.post(
+                f"{self.endpoints.profile}/cache/store", json=entry, timeout=CACHE_TIMEOUT_SECONDS
+            ).raise_for_status()
+        except httpx2.HTTPError as error:
+            log.warning("%s: cache store failed: %s", self.agent, type(error).__name__)
 
     def cards(self, card_ids: Sequence[str]) -> dict[str, Card]:
         def one(card_id: str) -> tuple[Card | None, Call]:
