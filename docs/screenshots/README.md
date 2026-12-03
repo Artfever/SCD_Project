@@ -157,7 +157,7 @@ The suggestion under "What would make this GO?".
 
 ### 22b-ui-what-if-version-2
 
-Version 2 after applying that suggestion: INSUFFICIENT_EVIDENCE, with what was missing. Served from the cache.
+Version 2 after applying that suggestion: INSUFFICIENT_EVIDENCE, not the predicted GO. Taken before issue #117, when a note appended to the idea could stop cards from counting. Served from the cache.
 
 ![22b-ui-what-if-version-2](22b-ui-what-if-version-2.png)
 
