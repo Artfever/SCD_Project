@@ -1,6 +1,7 @@
 import type { Connection } from '../../api/followRun';
 import type { RunEvent, RunView, Spent } from '../../api/types';
 import { humanise, spentSummary } from '../../components/format';
+import { PipelineGraph } from './PipelineGraph';
 
 const STATUS_LABELS: Record<RunView['status'], string> = {
   running: 'Running',
@@ -45,6 +46,7 @@ export function ProgressPanel({ run, events, connection }: ProgressPanelProps) {
           <dd>{spentSummary(spent)}</dd>
         </div>
       </dl>
+      <PipelineGraph kind={run.kind} events={events} status={run.status} />
       {run.cache_hit && <p className="alert info">This result came from the cache.</p>}
       {connection === 'polling' && !finished && (
         <p className="alert info">Live updates are unavailable; checking regularly instead.</p>

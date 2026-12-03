@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ErrorMessage } from '../components/Feedback';
+import { Hero } from '../components/Hero';
 import { useSubmit } from '../components/hooks';
 import { Page } from '../components/Page';
 import { useApp } from './AuthContext';
@@ -22,6 +23,7 @@ export function AuthPage() {
 
   return (
     <Page title={registering ? 'Create an account' : 'Log in'} narrow>
+      <Hero />
       <form className="card stack" onSubmit={onSubmit}>
         <label className="field">
           Email

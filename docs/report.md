@@ -336,8 +336,9 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - Run state is in memory: a restart loses unfinished runs.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.
-- The dashboard's cache hit rate is wrong: a trace record is written only for a cache hit, so the
-  rate shows 100 % whenever there was any.
+- The dashboard's cache hit rate was wrong until 3 December (issue #103): a trace record was written
+  only for a cache hit, so the rate showed 100 % whenever there was any. Lookups that miss are now
+  traced; the dashboard screenshot was taken before the fix.
 
 **Next steps.** (1) Bring the share of `INSUFFICIENT_EVIDENCE` down, since it is the largest
 source of disagreement: retrieve evidence more precisely for each dimension, so that fewer

@@ -262,6 +262,24 @@ async def test_the_same_request_is_answered_from_the_cache(client: Client, world
     assert second.view.evidence == first.view.evidence
 
 
+async def test_every_cache_lookup_is_traced_as_a_miss_or_a_hit(
+    client: Client, world: World
+) -> None:
+    """The dashboard divides hits by lookups, so a miss needs a record as much as a hit."""
+
+    def lookups() -> list[bool]:
+        return [
+            record["cache_hit"]
+            for record in world.traces
+            if record["kind"] == "decision" and record["tool"] == "cache"
+        ]
+
+    await client.start()
+    assert lookups() == [False]
+    await client.start(text=None, idea_id="idea_1")
+    assert lookups() == [False, True]
+
+
 async def test_a_change_of_hours_reruns_only_feasibility(client: Client, world: World) -> None:
     await client.start()
     assert world.profile is not None

@@ -1,68 +1,73 @@
-import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
-import { useApp } from './auth/AuthContext';
+import { lazy, Suspense, type ComponentType } from 'react';
+import { Route, Routes, useLocation } from 'react-router-dom';
 import { AuthPage } from './auth/AuthPage';
-import { DashboardPage } from './features/dashboard/DashboardPage';
-import { TracePage } from './features/dashboard/TracePage';
-import { DiscoverPage } from './features/discover/DiscoverPage';
-import { ComparePage } from './features/history/ComparePage';
-import { HistoryPage } from './features/history/HistoryPage';
-import { IdeaPage } from './features/history/IdeaPage';
-import { ProfilePage } from './features/profile/ProfilePage';
-import { RunPage } from './features/run/RunPage';
-import { ValidatePage } from './features/validate/ValidatePage';
+import { useApp } from './auth/AuthContext';
+import { AppHeader } from './components/AppHeader';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { Loading } from './components/Feedback';
+import { ToastProvider } from './components/Toast';
+import { sectionOf } from './routeKey';
 
-const NAVIGATION = [
-  ['/validate', 'Validate'],
-  ['/discover', 'Discover'],
-  ['/history', 'History'],
-  ['/profile', 'Profile'],
-  ['/dashboard', 'Dashboard'],
-] as const;
+// Each page is its own chunk, loaded the first time it is opened
+function lazyPage<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(async () => ({ default: (await load())[name] }));
+}
+
+const HomePage = lazyPage(() => import('./features/home/HomePage'), 'HomePage');
+const ValidatePage = lazyPage(() => import('./features/validate/ValidatePage'), 'ValidatePage');
+const DiscoverPage = lazyPage(() => import('./features/discover/DiscoverPage'), 'DiscoverPage');
+const RunPage = lazyPage(() => import('./features/run/RunPage'), 'RunPage');
+const HistoryPage = lazyPage(() => import('./features/history/HistoryPage'), 'HistoryPage');
+const IdeaPage = lazyPage(() => import('./features/history/IdeaPage'), 'IdeaPage');
+const ComparePage = lazyPage(() => import('./features/history/ComparePage'), 'ComparePage');
+const ProfilePage = lazyPage(() => import('./features/profile/ProfilePage'), 'ProfilePage');
+const DashboardPage = lazyPage(() => import('./features/dashboard/DashboardPage'), 'DashboardPage');
+const TracePage = lazyPage(() => import('./features/dashboard/TracePage'), 'TracePage');
+const NotFoundPage = lazyPage(() => import('./features/NotFoundPage'), 'NotFoundPage');
 
 export function App() {
-  const { user, signOut } = useApp();
+  const { user } = useApp();
+  const { pathname } = useLocation();
 
   return (
-    <>
+    <ToastProvider>
       <a className="skip-link" href="#main">
         Skip to content
       </a>
-      <header className="topbar">
-        <span className="brand">Idea Go / No-Go</span>
-        {user && (
-          <>
-            <nav aria-label="Main">
-              {NAVIGATION.map(([to, label]) => (
-                <NavLink key={to} to={to}>
-                  {label}
-                </NavLink>
-              ))}
-            </nav>
-            <button type="button" className="button small" onClick={signOut}>
-              Sign out <span className="visually-hidden">{user.email}</span>
-            </button>
-          </>
-        )}
-      </header>
+      <AppHeader />
       <main id="main">
-        {user ? (
-          <Routes>
-            <Route path="/validate" element={<ValidatePage />} />
-            <Route path="/discover" element={<DiscoverPage />} />
-            <Route path="/runs/:runId" element={<RunPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/ideas/:ideaId" element={<IdeaPage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/dashboard" element={<DashboardPage />} />
-            <Route path="/dashboard/trace/:runId" element={<TracePage />} />
-            <Route path="*" element={<Navigate to="/validate" replace />} />
-          </Routes>
-        ) : (
-          // The address is kept, so that logging in lands on the page that was asked for
-          <AuthPage />
-        )}
+        {/* A new key per section replays the entrance and clears an error; parameters keep the page */}
+        <div key={sectionOf(pathname)} className="route">
+          {user ? (
+            <ErrorBoundary>
+              <Suspense
+                fallback={
+                  <div className="page">
+                    <Loading label="Loading the page" shape="card" />
+                  </div>
+                }
+              >
+                <Routes>
+                  <Route path="/" element={<HomePage />} />
+                  <Route path="/validate" element={<ValidatePage />} />
+                  <Route path="/discover" element={<DiscoverPage />} />
+                  <Route path="/runs/:runId" element={<RunPage />} />
+                  <Route path="/history" element={<HistoryPage />} />
+                  <Route path="/ideas/:ideaId" element={<IdeaPage />} />
+                  <Route path="/compare" element={<ComparePage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/dashboard/trace/:runId" element={<TracePage />} />
+                  <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+              </Suspense>
+            </ErrorBoundary>
+          ) : (
+            // The address is kept, so that logging in lands on the page that was asked for
+            <AuthPage />
+          )}
+        </div>
       </main>
-    </>
+    </ToastProvider>
   );
 }
