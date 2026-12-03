@@ -115,13 +115,16 @@ describe('profile form', () => {
     const { user } = renderWithApp(<ProfilePage />, {
       gateway: fakeGateway({ profile: vi.fn().mockResolvedValue(profile) }),
     });
-    const total = profile.hours_per_week * profile.weeks_available;
-    expect(await screen.findByText(`That is ${total} hours in total.`)).toBeInTheDocument();
+    const weeks = profile.weeks_available * profile.team_size;
+    const total = profile.hours_per_week * weeks;
+    expect(
+      await screen.findByText(`That is ${total} hours in total for the team.`),
+    ).toBeInTheDocument();
     const hours = screen.getByLabelText('Hours per week');
     await user.clear(hours);
     await user.type(hours, '20');
     expect(
-      screen.getByText(`That is ${20 * profile.weeks_available} hours in total.`),
+      screen.getByText(`That is ${20 * weeks} hours in total for the team.`),
     ).toBeInTheDocument();
   });
 

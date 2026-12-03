@@ -40,7 +40,7 @@ const STEPS: [title: string, text: string][] = [
 ];
 
 function ProfileSummary({ profile }: { profile: Profile }) {
-  const total = profile.hours_per_week * profile.weeks_available;
+  const total = profile.hours_per_week * profile.weeks_available * profile.team_size;
   return (
     <>
       <dl className="facts">
@@ -51,7 +51,8 @@ function ProfileSummary({ profile }: { profile: Profile }) {
         <div>
           <dt>Time</dt>
           <dd>
-            {profile.hours_per_week} h a week × {profile.weeks_available} weeks = {total} hours
+            {profile.hours_per_week} h a week × {profile.weeks_available} weeks ×{' '}
+            {profile.team_size} = {total} hours
           </dd>
         </div>
         <div>
