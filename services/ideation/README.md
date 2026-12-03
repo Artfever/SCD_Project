@@ -27,9 +27,12 @@ run by the orchestrator.
 
 ## Model
 
-Optional. With `MODEL_URL` the model words titles, descriptions and claims; its answer is
+Optional. With `MODEL_URL` the model words the Ideator's titles and descriptions (never the
+Skeptic's claims: see decision record 0005); its answer is
 validated (no new ids or numbers), retried once, then replaced by the template. Without it the
 service is fully deterministic.
+
+The model overlay (`k8s/overlays/model`) points it at the hosted model through M5.
 
 | Variable | Meaning |
 | --- | --- |
@@ -37,6 +40,7 @@ service is fully deterministic.
 | `PROMPTS_DIR` | Default `/app/prompts` (mounted) |
 | `MODEL_URL`, `MODEL_NAME` | Optional OpenAI compatible endpoint |
 | `MODEL_TIMEOUT_SECONDS` | Default 60 |
+| `MODEL_MAX_TOKENS` | Default 300 |
 
 ## Limits
 

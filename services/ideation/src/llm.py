@@ -17,7 +17,15 @@ ATTEMPTS = 2
 class Model:
     """An OpenAI compatible chat endpoint (llama.cpp, Ollama or a hosted service)."""
 
-    def __init__(self, url: str, name: str, client: httpx2.Client, metrics: Counter[str]) -> None:
+    def __init__(
+        self,
+        url: str,
+        name: str,
+        client: httpx2.Client,
+        metrics: Counter[str],
+        max_tokens: int = 300,
+    ) -> None:
+        self.max_tokens = max_tokens
         self.url = f"{url.rstrip('/')}/v1/chat/completions"
         self.name = name
         self.client = client
@@ -44,7 +52,7 @@ class Model:
                         "model": self.name,
                         "messages": messages,
                         "temperature": 0,
-                        "max_tokens": 300,
+                        "max_tokens": self.max_tokens,
                         "response_format": {"type": "json_object"},
                     },
                 )
