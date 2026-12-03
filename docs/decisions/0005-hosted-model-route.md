@@ -10,4 +10,8 @@
   listed request fields, no response details passed on.
 - **Cost:** M5 now serves two kinds of traffic, page fetches and model calls, with different rules,
   timeouts and counters. Prompts leave the cluster when the fallback is used.
+- **Added 2026-12-03 (issue #119):** In the model overlay the idea agents also use this route to word
+  text. The Ideator sends a public complaint, the niche, the project shape, hours and skills. The
+  Skeptic sends the idea title and a public quote, so the title of a student's own idea leaves the
+  cluster whenever it is argued against. Nothing is sent without the `hosted-model` secret.
 - **AI use:** Drafted by Claude Code. Checked against the code and the measurements on 2026-12-02.

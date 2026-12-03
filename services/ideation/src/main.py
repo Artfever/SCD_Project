@@ -62,7 +62,13 @@ def create_app(
         log.error("%s", error)
 
     model = (
-        Model(settings["MODEL_URL"], settings.get("MODEL_NAME", "ideation"), http, metrics)
+        Model(
+            settings["MODEL_URL"],
+            settings.get("MODEL_NAME", "ideation"),
+            http,
+            metrics,
+            int(settings.get("MODEL_MAX_TOKENS") or 300),
+        )
         if settings.get("MODEL_URL")
         else None
     )

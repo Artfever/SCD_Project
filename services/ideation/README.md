@@ -31,12 +31,15 @@ Optional. With `MODEL_URL` the model words titles, descriptions and claims; its 
 validated (no new ids or numbers), retried once, then replaced by the template. Without it the
 service is fully deterministic.
 
+The model overlay (`k8s/overlays/model`) points it at the hosted model through M5.
+
 | Variable | Meaning |
 | --- | --- |
 | `KB_URL` | Default `http://kb:8000` |
 | `PROMPTS_DIR` | Default `/app/prompts` (mounted) |
 | `MODEL_URL`, `MODEL_NAME` | Optional OpenAI compatible endpoint |
 | `MODEL_TIMEOUT_SECONDS` | Default 60 |
+| `MODEL_MAX_TOKENS` | Default 300 |
 
 ## Limits
 
