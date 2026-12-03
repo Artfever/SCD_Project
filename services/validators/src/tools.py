@@ -105,9 +105,10 @@ class Toolbox:
         client: httpx2.Client,
         endpoints: Endpoints,
         metrics: Metrics,
-        cache_scope: dict[str, Any],
+        cache_scope: dict[str, Any] | None = None,
     ) -> None:
-        # The cache key of M2 apart from the query: user, profile and rubric versions
+        # The cache key of M2 apart from the query: user, profile and rubric versions. None: no
+        # cache, as when the fine-tuning dataset is built
         self.cache_scope = cache_scope
         self.agent = f"{agent}_scorer"
         self.client = client
@@ -120,8 +121,10 @@ class Toolbox:
 
         def one(query: str) -> tuple[list[EvidenceItem] | None, Call]:
             body = {"query": query[:500], "k": SEARCH_K}
-            key = self.cache_scope | {"kind": "retrieval", "subject": json.dumps(body)}
-            if (cached := self._cached(key)) is not None:
+            key = None
+            if self.cache_scope is not None:
+                key = self.cache_scope | {"kind": "retrieval", "subject": json.dumps(body)}
+            if key is not None and (cached := self._cached(key)) is not None:
                 self.metrics.add("retrieval_cache_hits")
                 call = Call(
                     agent=self.agent,
@@ -139,7 +142,7 @@ class Toolbox:
                 lambda data: SearchResults.model_validate(data).results,
             )
             # Nothing found is not stored: the cards may arrive with the next ingestion
-            if results:
+            if key is not None and results:
                 self._remember(key, results)
             return results, call
 
