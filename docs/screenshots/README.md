@@ -1,6 +1,6 @@
 # Screenshot checklist
 
-Add each image here with a one-line caption. The report ([draft](../report.md)) refers to them.
+Each image has a one-line caption. The [report](../report.md) refers to them.
 
 | Screenshot | Owner |
 | --- | --- |
@@ -11,65 +11,11 @@ Add each image here with a one-line caption. The report ([draft](../report.md)) 
 | All pods running | Artfever |
 | A rollout and a rollback | Artfever |
 | The NetworkPolicy test | Artfever |
-| Interface: profile, Discover results, verdict card, challenge, what-if version 2, INSUFFICIENT EVIDENCE (done: 18 to 24b) | Taha |
+| Interface: profile, Discover results, verdict card, challenge, what-if version 2, INSUFFICIENT EVIDENCE (done: 18 to 24b and 31 to 34, new interface) | Taha |
 | A trace, the dashboard and a drift report (done: 25, 26) | Taha |
 | Retrieval result and fine-tuning comparison | Artfever |
 
 ## Taken
-
-### 07-retrieval
-
-Retrieval evaluation on 22 queries over 1,607 cards: hybrid search with reranking has the best recall@5, MRR@10 and nDCG@10. The queries are still an AI draft to be checked.
-
-![07-retrieval](07-retrieval.png)
-
-### 08a-jenkins-builds
-
-Jenkins job `deliver`: builds 1 and 2 passed, build 3 failed. Times are in the container's time zone (UTC).
-
-![08a-jenkins-builds](08a-jenkins-builds.png)
-
-### 08-jenkins-green
-
-Jenkins build 2: the smoke test reaches every service and the NetworkPolicy test passes.
-
-![08-jenkins-green](08-jenkins-green.png)
-
-### 09-jenkins-failing
-
-Jenkins build 3, run from a temporary branch whose gateway never became ready: the deployment times out, later stages are skipped and the rollback runs.
-
-![09-jenkins-failing](09-jenkins-failing.png)
-
-### 10-pods
-
-All pods of namespace `idea-validator`; completed pods are CronJob and backfill runs.
-
-![10-pods](10-pods.png)
-
-### 11-top
-
-Node and pod resource use with the fine-tuned model served (the model container, 273 MiB, is generating).
-
-![11-top](11-top.png)
-
-### 12-netpol
-
-NetworkPolicy test: only the tool layer reaches the internet, and the UI reaches only the gateway.
-
-![12-netpol](12-netpol.png)
-
-### 13-rollout
-
-A deliberately broken gateway release (image that does not exist): the new pod never starts and the old pod keeps serving.
-
-![13-rollout](13-rollout.png)
-
-### 14-rollback
-
-Rollback of that release with `scripts/rollback.sh`.
-
-![14-rollback](14-rollback.png)
 
 ### 05a-colab-loss-epoch1
 
@@ -107,6 +53,60 @@ The same models on 30 rows with unrelated evidence: the trained model abstains o
 
 ![06b-colab-comparison-irrelevant](06b-colab-comparison-irrelevant.png)
 
+### 07-retrieval
+
+Retrieval evaluation on 22 queries over 1,607 cards: hybrid search with reranking has the best recall@5, MRR@10 and nDCG@10. The queries are still an AI draft to be checked.
+
+![07-retrieval](07-retrieval.png)
+
+### 08-jenkins-green
+
+Jenkins build 2: the smoke test reaches every service and the NetworkPolicy test passes.
+
+![08-jenkins-green](08-jenkins-green.png)
+
+### 08a-jenkins-builds
+
+Jenkins job `deliver`: builds 1 and 2 passed, build 3 failed. Times are in the container's time zone (UTC).
+
+![08a-jenkins-builds](08a-jenkins-builds.png)
+
+### 09-jenkins-failing
+
+Jenkins build 3, run from a temporary branch whose gateway never became ready: the deployment times out, later stages are skipped and the rollback runs.
+
+![09-jenkins-failing](09-jenkins-failing.png)
+
+### 10-pods
+
+All pods of namespace `idea-validator`; completed pods are CronJob and backfill runs.
+
+![10-pods](10-pods.png)
+
+### 11-top
+
+Node and pod resource use with the fine-tuned model served (the model container, 273 MiB, is generating).
+
+![11-top](11-top.png)
+
+### 12-netpol
+
+NetworkPolicy test: only the tool layer reaches the internet, and the UI reaches only the gateway.
+
+![12-netpol](12-netpol.png)
+
+### 13-rollout
+
+A deliberately broken gateway release (image that does not exist): the new pod never starts and the old pod keeps serving.
+
+![13-rollout](13-rollout.png)
+
+### 14-rollback
+
+Rollback of that release with `scripts/rollback.sh`.
+
+![14-rollback](14-rollback.png)
+
 ### 15-evaluation-final
 
 Evaluation of the whole system on the 24 labelled ideas (final run): agreement 25%, no GO for an idea judged NO-GO, all behaviour checks passed.
@@ -133,19 +133,19 @@ The saved profile of a demo student.
 
 ### 19-ui-discover-results
 
-A Discover run with its live events, one ranked idea, three dropped in the debate, and a request for approval because the token budget would be exceeded. Idea titles taken from complaint sentences read poorly.
+A finished Discover run: the agent graph, two ranked ideas and three dropped in the debate. Idea titles taken from complaint sentences read poorly.
 
 ![19-ui-discover-results](19-ui-discover-results.png)
 
 ### 20-ui-verdict-card
 
-A verdict card (PIVOT): four gates, six scores with evidence ids, confidence, stability, what would make it GO and the penalties from objections.
+A verdict card (PIVOT): score gauge, confidence ring, four gates, radar and six scores with evidence ids, what would make it GO. This result came from the cache, so the agent graph is grey.
 
 ![20-ui-verdict-card](20-ui-verdict-card.png)
 
 ### 21-ui-challenge
 
-After a challenge: the critic removed the claim for Demand and pain, so the verdict is INSUFFICIENT_EVIDENCE.
+After a challenge on version 2: the critic removed the claim for Competition and rejected the objection as not backed by evidence.
 
 ![21-ui-challenge](21-ui-challenge.png)
 
@@ -157,13 +157,13 @@ The suggestion under "What would make this GO?".
 
 ### 22b-ui-what-if-version-2
 
-Version 2 of the same idea after applying that suggestion: still PIVOT, now held back by Competition.
+Version 2 after applying that suggestion: INSUFFICIENT_EVIDENCE, with what was missing. Served from the cache.
 
 ![22b-ui-what-if-version-2](22b-ui-what-if-version-2.png)
 
 ### 23-ui-insufficient-evidence
 
-INSUFFICIENT_EVIDENCE with what was missing: one independent source and one platform.
+INSUFFICIENT_EVIDENCE: Feasibility could not be scored, so no score is shown.
 
 ![23-ui-insufficient-evidence](23-ui-insufficient-evidence.png)
 
@@ -187,9 +187,10 @@ The trace of the Discover run (top part).
 
 ### 26-ui-dashboard-drift
 
-Dashboard and a new drift report. The figures add up all runs kept on the cluster, including tests. The cache hit rate is wrong: only hits are recorded, so it shows 100%.
+Dashboard and a new drift report. The figures add up all runs kept on the cluster, including tests; the cache hit rate still counts older runs that traced hits only.
 
 ![26-ui-dashboard-drift](26-ui-dashboard-drift.png)
+
 ### 27a-merge-conflict-pr
 
 Pull request #80 after #78 was merged: GitHub reports conflicts in README.md and cannot merge.
@@ -225,3 +226,27 @@ A failing pr-checks run: pull request #70, lint-and-type failed while the other 
 A merged pull request with its description, the review requested from the other member and the approval of TahaSohail-Goat. It was captured without signing in, so it does not show the required-check labels; see 27a.
 
 ![30-github-pr-reviewed](30-github-pr-reviewed.png)
+
+### 31-ui-home-hero
+
+Home page with the animated 3D constellation, the profile and the counts of the student's verdicts.
+
+![31-ui-home-hero](31-ui-home-hero.png)
+
+### 32-ui-niche-map
+
+The 3D niche map on the Discover page: size is the number of cards, colour the trend.
+
+![32-ui-niche-map](32-ui-niche-map.png)
+
+### 33-ui-radar-reveal
+
+The verdict card as it is revealed: gates, then the radar of the six scores.
+
+![33-ui-radar-reveal](33-ui-radar-reveal.png)
+
+### 34-ui-live-pipeline
+
+A running validation: intake done and the four scorers working in parallel.
+
+![34-ui-live-pipeline](34-ui-live-pipeline.png)
