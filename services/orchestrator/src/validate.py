@@ -208,6 +208,8 @@ class ValidateFlow:
             if reply.body["hit"]:
                 self._use_cached(reply.body["value"])
                 return State.STORE
+            # A lookup that finds nothing is traced too: the dashboard divides hits by lookups
+            session.tracer.add("orchestrator", "decision", "cache", cache_hit=False)
         except (ServiceError, ValidationError, KeyError, TypeError):
             pass  # the cache only saves work
         return State.SCORING
