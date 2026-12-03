@@ -108,23 +108,48 @@ async def test_whatif_passes_on_a_change_the_engine_refuses(client: Client, worl
     assert response.json()["detail"] == "this change cannot be applied: broken"
 
 
-async def test_whatif_score_change_makes_a_new_idea_text(client: Client, world: World) -> None:
+async def test_whatif_score_change_scores_the_revised_idea(client: Client, world: World) -> None:
     await client.start()
+    revised = "Board export for lab teams only, with every comment kept in the printed report."
     body = {
         "user_id": USER,
         "change": {"dimension": "competition", "score": 5, "estimated_hours": 60},
         "apply": True,
+        "text": revised,
     }
     applied = await client.http.post("/ideas/idea_1/whatif", json=body)
     run = await client.settle(applied.json()["run_id"])
     assert run.view.status == "done"
-    text = world.ideas["idea_1"]["versions"][1]["text"]
-    assert "Change applied: aim for competition 5, scope cut to about 60 build hours" in text
+    assert world.ideas["idea_1"]["versions"][1]["text"] == revised
     assert world.count("validators", "/assess/demand") == 2
     # The scorers decide what the change is worth; only the stated estimate is taken over
     request = world.sent("verdict", "/verdict")[-1]
     assert request["facts"]["estimated_hours"] == 60
     assert request["scores"][1]["score"] == 4.0
+
+
+async def test_whatif_score_change_needs_a_revised_idea(client: Client, world: World) -> None:
+    await client.start()
+    original = world.ideas["idea_1"]["versions"][0]["text"]
+    body: dict[str, Any] = {
+        "user_id": USER,
+        "change": {"dimension": "competition", "score": 5},
+        "apply": True,
+    }
+    for text in (None, original):
+        refused = await client.http.post("/ideas/idea_1/whatif", json=body | {"text": text})
+        assert refused.status_code == 422, refused.json()
+    assert len(world.ideas["idea_1"]["versions"]) == 1
+
+
+async def test_whatif_estimate_keeps_the_idea_text(client: Client, world: World) -> None:
+    await client.start()
+    body = {"user_id": USER, "change": {"estimated_hours": 60}, "apply": True}
+    applied = await client.http.post("/ideas/idea_1/whatif", json=body)
+    await client.settle(applied.json()["run_id"])
+    first, second = world.ideas["idea_1"]["versions"]
+    assert second["text"] == first["text"]
+    assert world.sent("verdict", "/verdict")[-1]["facts"]["estimated_hours"] == 60
 
 
 async def test_whatif_needs_a_verdict(client: Client, world: World) -> None:

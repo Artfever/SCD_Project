@@ -96,7 +96,8 @@ describe('verdict card', () => {
   test('applies a change as a new version', async () => {
     const applyChange = vi.fn().mockResolvedValue({ run_id: 'run_2' });
     const onApplied = vi.fn();
-    const { user } = show(pivotVerdict, fakeGateway({ applyChange }), onApplied);
+    const idea = vi.fn().mockResolvedValue({ versions: [] });
+    const { user } = show(pivotVerdict, fakeGateway({ applyChange, idea }), onApplied);
 
     await user.click(screen.getByRole('button', { name: 'Apply' }));
     await user.type(screen.getByLabelText(/Revised idea/), 'Only for lab teams');
@@ -109,6 +110,17 @@ describe('verdict card', () => {
       'Only for lab teams',
     );
     expect(onApplied).toHaveBeenCalledWith('run_2');
+  });
+
+  test('prefills the current text for a change that must be written into the idea', async () => {
+    const idea = vi.fn().mockResolvedValue({
+      versions: [{ version: pivotVerdict.version, text: 'Export boards for student teams' }],
+    });
+    const { user } = show(pivotVerdict, fakeGateway({ idea }));
+
+    await user.click(screen.getByRole('button', { name: 'Apply' }));
+
+    expect(await screen.findByDisplayValue('Export boards for student teams')).toBeRequired();
   });
 
   test('previews the student’s own change', async () => {
