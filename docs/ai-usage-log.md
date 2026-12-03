@@ -68,3 +68,14 @@ changed afterwards and why.
 | 2026-12-03 | Claude Code | Build the home page: hero, quick actions, profile summary with hours worked out, verdict counts and recent ideas, the four steps of a verdict, empty and error states, with tests (#108) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add the score gauge with the verdict's threshold bands, a confidence ring and a verdict donut on the dashboard, all SVG with accessible names, with tests (#109) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add example ideas and a character counter, live hours total, toasts, busy buttons, a copy-summary button, empty states and the field alignment fix, with tests (#110) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Retake the interface screenshots after the new interface, add the home, niche map, reveal and live pipeline views, update captions, report, README and contribution counts, and export the PDFs (#93, #35) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Review pull request #115 (screenshots, captions, counts) and check the course requirements against the code (#116 to #123) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Count the team size in the hours shown by the interface and name the grey niches, with tests (#116) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Stop what-if from appending a note to the idea; ask for a revised idea for score changes, with tests (#117) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Cache knowledge base searches in Redis through M2, with tests (#118) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Point the idea agents at the hosted model through the tool layer in the model overlay and record it in decision 0005 (#119) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Add the model import Job and make load_model.sh verify the file through it (#120) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Add the chat view for validating an idea, with tests (#121) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | State in the report what is rule based and how the system differs from the description; correct a screenshot caption (#123) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | At the member's request: review pull request #115 again with its new screenshot, approve it with follow-up notes under the member's account and merge it | Not yet reviewed | |
+| 2026-12-04 | Claude Code | At the member's request: review pull requests #124 to #130, try #124, #125, #126, #128 and #129 on the cluster, decide not to merge #127 (privacy, model wording could affect a verdict, never run) and remove its claims from the report | Not yet reviewed | |

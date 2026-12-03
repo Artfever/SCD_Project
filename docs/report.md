@@ -1,8 +1,6 @@
 # Idea Generator with Go / No-Go: project report
 
-> **Draft.** Written with AI help from the code and measurements in this repository. Both members
-> must check every sentence, fill each **[to do]** and cut it to at most 10 pages (screenshots not
-> counted).
+*Drafted with AI help from the code and measurements in this repository (see the AI-usage log).*
 
 CS4032 Software Construction and Development. Members: Muhammad Shaheer (24I-3063, `Artfever`) and Taha Sohail (24I-3165, `TahaSohail-Goat`).
 
@@ -24,6 +22,9 @@ NetworkPolicy.
 | Feasibility scorer also scores Learning | Both depend only on the profile |
 | Missing scores give INSUFFICIENT_EVIDENCE, not zero | A false GO is the worse error (record 0007) |
 | Own metrics page instead of Prometheus and Grafana | Two containers less (record 0003) |
+| Sources are Hacker News, GitHub and DEV.to, not YC, Product Hunt or Reddit | Three sources with open APIs |
+| Idea agents and critic decide by rules and word their text from templates | Repeatable, testable without a model, and no student idea leaves the cluster for wording |
+| A suggested score change is applied only to an idea the student rewrites | The scorers judge text, so a target score cannot be applied by itself |
 
 ## 2. Modules and architecture
 
@@ -50,17 +51,17 @@ Figure 1. Solid arrows are requests and data; the dotted arrow is telemetry to M
 
 | Module | What it does here |
 | --- | --- |
-| M1 UI and gateway | React app; the only public API: login, rate limits, input rail, live events |
-| M2 Profile and cache | Postgres tables and Redis; cache keys carry profile, rubric and weight versions |
-| M3 Orchestrator | Validate and Discover as state machines: parallel agents, retries, budgets, approvals, re-run only what changed, replay |
+| M1 UI and gateway | React app with a live agent graph, charts of the verdict and 3D views that fall back to a still picture (screenshots 18 to 26 and 31 to 34), and a chat view for Validate; the only public API: login, rate limits, input rail, live events |
+| M2 Profile and cache | Postgres tables and Redis for verdicts and retrieval; cache keys carry profile, rubric and weight versions |
+| M3 Orchestrator | Validate and Discover as state machines: parallel agents, retries, budgets, approvals, re-run only what changed (new hours rerun feasibility alone), replay |
 | M4 Scouts, M5 Tools | Collect from Hacker News, GitHub and DEV.to through one controlled exit |
 | M6, M6i Knowledge base and ingestion | Idea cards, hybrid search with reranking, evidence ids |
 | M7 Analyst | Niches, monthly trends and gaps |
-| M8 Idea generators | Ideator, Gap Analyst and Skeptic; every idea cites its gap evidence |
+| M8 Idea generators | Ideator, Gap Analyst and Skeptic; rules choose the ideas and objections and templates word them; every idea cites its gap evidence |
 | M9 Validators | Four scorers that compute features, ask the model and cite evidence or abstain |
 | M10, M10t Scoring model | Rubric scoring with schema validation and fallback |
 | M11 Verdict engine | Fixed rules, no model |
-| M12 Critic | Claim check, input rail, injection defence, approval rule |
+| M12 Critic | Claim check by word matching (no model), input rail, injection defence, approval rule |
 | M13 AgenticOps | Traces, budgets, registry, evaluation, drift, dashboard |
 | M14 Platform | GitHub Actions, Jenkins, one image per module, Kubernetes |
 
@@ -285,7 +286,8 @@ searches timed out. The model server uses 4 threads on a node with 4 CPUs, which
 other services while it generates. In a separate check with the local model made unreachable, the
 hosted fallback answered through the tool layer.
 
-A trace of a Discover run is in screenshot 25, and the dashboard with a drift report in screenshot 26.
+A running validation is in screenshot 34, a trace of a Discover run in screenshot 25, and the dashboard with a
+drift report in screenshot 26. The interface only presents what the services return: it computes no verdict.
 
 ## 7. Platform
 
@@ -336,9 +338,14 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - Run state is in memory: a restart loses unfinished runs.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.
+- The screenshots were taken before the fixes of 3 December. 18 and 31 show hours without the team
+  size (168 instead of 336). 22b was made when "Apply" appended a note to the idea, which could
+  stop cards from counting as evidence; this is the likely reason it ends INSUFFICIENT_EVIDENCE.
+- The idea agents have no model in any deployment, so generated titles and descriptions read
+  poorly.
 - The dashboard's cache hit rate was wrong until 3 December (issue #103): a trace record was written
   only for a cache hit, so the rate showed 100 % whenever there was any. Lookups that miss are now
-  traced; the dashboard screenshot was taken before the fix.
+  traced, but the rate on the dashboard (screenshot 26) still includes the older runs, so it is too high.
 
 **Next steps.** (1) Bring the share of `INSUFFICIENT_EVIDENCE` down, since it is the largest
 source of disagreement: retrieve evidence more precisely for each dimension, so that fewer

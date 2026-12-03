@@ -25,6 +25,7 @@ def endpoints_from_env(env: Mapping[str, str]) -> Endpoints:
         kb=env.get("KB_URL", "http://kb:8000").rstrip("/"),
         analyst=env.get("ANALYST_URL", "http://analyst:8000").rstrip("/"),
         scorer=env.get("SCORER_URL", "http://scorer:8000").rstrip("/"),
+        profile=env.get("PROFILE_URL", "http://profile:8000").rstrip("/"),
         scorer_timeout=float(env.get("SCORER_TIMEOUT_SECONDS", "150")),
     )
 
@@ -81,7 +82,14 @@ def create_app(client: httpx2.Client | None = None, rubrics_dir: Path | None = N
     def assess(agent: Agent, request: AssessRequest) -> AssessResponse:
         current = rubrics()
         metrics.add("assessments")
-        toolbox = Toolbox(agent, http, endpoints, metrics)
+        cache_scope = {
+            "user_id": request.profile.user_id,
+            "profile_version": request.profile.version,
+            "rubric_version": current.digest,
+            # Retrieval does not depend on the weights
+            "weights_version": "none",
+        }
+        toolbox = Toolbox(agent, http, endpoints, metrics, cache_scope)
         context = Context(request, toolbox, current, Judge(toolbox, request.idea, weight))
         result = AGENTS[agent](context)
         return AssessResponse(

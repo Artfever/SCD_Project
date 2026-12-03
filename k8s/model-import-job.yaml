@@ -1,0 +1,43 @@
+# Import of the fine-tuned model. scripts/load_model.sh copies the file to the node as incoming.gguf,
+# fills in the expected checksum and runs this Job, which installs the file only when it matches.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: model-import
+  namespace: idea-validator
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: { app: model-import }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: model-import
+          image: scd/llama-server:pinned
+          imagePullPolicy: Never
+          command: [sh, -ec]
+          args:
+            - |
+              cd /models
+              echo "$EXPECTED_SHA256  incoming.gguf" | sha256sum -c -
+              mv incoming.gguf model.gguf
+          env:
+            - { name: EXPECTED_SHA256, value: "__SHA256__" }
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+            limits: { cpu: 1000m, memory: 256Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: models, mountPath: /models }
+      volumes:
+        - name: models
+          hostPath: { path: /data/models, type: Directory }
