@@ -4,7 +4,7 @@ Each image has a one-line caption. The [report](../report.md) refers to them.
 
 | Screenshot | Owner |
 | --- | --- |
-| Protected main and a pull request with required checks (done: 27a shows the Required checks; a pull request page showing "Review required" is still to take while signed in) | Taha |
+| Protected main and a pull request with required checks (done: 27a and 35) | Taha |
 | The merge-conflict pull request | Both |
 | A green and a failing GitHub Actions run (done: 28, 29) | Taha |
 | A green and a failing Jenkins run | Artfever |
@@ -250,3 +250,9 @@ The verdict card as it is revealed: gates, then the radar of the six scores.
 A running validation: intake done and the four scorers working in parallel.
 
 ![34-ui-live-pipeline](34-ui-live-pipeline.png)
+
+### 35-pr-review-required
+
+Protected main: pull request #115 with all 24 checks passed, still blocked until the other member approves.
+
+![35-pr-review-required](35-pr-review-required.png)
