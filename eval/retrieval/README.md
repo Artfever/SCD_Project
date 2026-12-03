@@ -7,8 +7,11 @@
 | `baseline.json` | Metrics the CI gate compares against |
 | `evaluate.py` | Runs every search mode in a throwaway database schema |
 
-**Review needed:** the queries and judgements are an AI draft. For the course they must be
-hand-written: check each one, rewrite where needed, add your own, then update the baseline.
+**Origin:** The queries were drafted by an AI and then reworded by the members (q01 to q11 by Muhammad
+Shaheer, q12 to q22 by Taha Sohail, as reported by Muhammad Shaheer on 2026-12-04). They keep
+the draft's topics, and the relevant cards are those picked for the draft, so they are **not
+hand-written** and that course requirement is not met.
+To meet it, the members would have to write at least 20 queries of their own and pick the cards.
 
 Judging: the top 8 results of keyword, vector and reranked search were pooled per query. A card is
 relevant if the product itself does what the query asks. Cards nobody pooled count as not relevant.

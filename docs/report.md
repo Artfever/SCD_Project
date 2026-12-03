@@ -171,19 +171,22 @@ too); completing the older GitHub and DEV.to months (26,304 cards) did not raise
 first collection of those two sources had stopped early because the tool layer ran out of memory;
 its cache is now bounded by size (`docs/resource-budget.md`).
 
-**Retrieval** (22 queries over 1,607 cards). The queries and judgements were drafted by an AI from
-pooled results. On 2026-12-02 they were read against the cards: the cards listed for 19 of the 22
-queries match, while q09, q13 and q18 list cards that match only loosely. The judgements were left
-as they are, because changing them would change the table; the numbers are therefore optimistic for
-those three queries, and the course asks for hand-written queries (record 0006). Muhammad Shaheer
-confirmed the judgements on 2026-12-02.
+**Retrieval** (22 queries over 1,607 cards). The queries were drafted by an AI and then reworded by the members (q01 to q11 by Muhammad
+Shaheer, q12 to q22 by Taha Sohail, as reported by Muhammad Shaheer on 2026-12-04). They keep
+the draft's topics, and the relevant cards are those picked for the draft, so they are **not
+hand-written** and that course requirement is not met.
+The cards were read against the draft queries on 2026-12-02; q09, q13 and q18 match only loosely.
 
 | Variant | recall@5 | recall@10 | MRR@10 | nDCG@10 |
 | --- | --- | --- | --- | --- |
-| Keyword | 0.540 | 0.658 | 0.713 | 0.590 |
-| Vector | 0.619 | 0.848 | 0.798 | 0.739 |
-| Hybrid | 0.733 | 0.814 | 0.837 | 0.755 |
-| Hybrid with reranking (used) | 0.746 | 0.817 | 0.861 | 0.776 |
+| Keyword | 0.445 | 0.635 | 0.672 | 0.535 |
+| Vector | 0.655 | 0.809 | 0.818 | 0.709 |
+| Hybrid | 0.710 | 0.795 | 0.788 | 0.718 |
+| Hybrid with reranking (used) | 0.699 | 0.796 | 0.885 | 0.763 |
+
+With the reworded texts, reranking has the best MRR@10 and nDCG@10, plain hybrid search the best
+recall@5 and vector search the best recall@10. Keyword search lost the most (recall@5 from 0.540
+to 0.445), as the longer wording shares fewer exact words with the cards.
 
 CI fails when hybrid or reranked search falls more than 0.02 below this baseline.
 
