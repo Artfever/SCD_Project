@@ -75,7 +75,10 @@ def create_app(
     knowledge = KnowledgeBase(settings.get("KB_URL", "http://kb:8000"), http)
     ideator = Ideator(model, prompts.get("ideation_ideator"), metrics)
     analyst = GapAnalyst(knowledge, metrics)
-    skeptic = Skeptic(knowledge, model, prompts.get("ideation_skeptic"), metrics)
+    # No model for the Skeptic: it would send the title of a student's own idea out of the
+    # cluster, and the critic accepts an objection by its words, so a model's wording could
+    # change a score and with it a verdict (decision record 0005)
+    skeptic = Skeptic(knowledge, None, None, metrics)
 
     @app.get("/health")
     def health() -> dict[str, str]:

@@ -283,11 +283,11 @@ def test_a_poisoned_page_cannot_raise_an_objection() -> None:
     assert skeptic([poisoned])["objections"] == []
 
 
-def test_a_model_claim_with_new_facts_is_replaced_by_the_template() -> None:
-    invented = {"claim": "Millions of 5000 companies already rely on a rival suite."}
-    body = skeptic([SAME], answers=[invented, invented])
+def test_the_skeptic_never_sends_anything_to_a_model() -> None:
+    """The idea title stays in the cluster, and no model words an objection that moves a score."""
+    body = skeptic([SAME], answers=[{"claim": "A model would word this."}])
     assert body["objections"][0]["claim"].startswith("BoardKeeper already does this")
-    assert body["calls"][-1]["tool"] == "fallback"
+    assert [call for call in body["calls"] if call["kind"] == "llm_call"] == []
 
 
 def test_a_title_without_known_phrasing_reads_as_the_start_of_the_problem() -> None:

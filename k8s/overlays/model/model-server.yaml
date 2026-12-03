@@ -42,8 +42,8 @@ spec:
         - name: models
           hostPath: { path: /data/models, type: Directory }
 ---
-# The idea agents word their ideas and objections with the hosted model, through M5, which holds the
-# key. Without the secret hosted-model they keep their templates (decision record 0005)
+# The Ideator words generated ideas with the hosted model, through M5, which holds the key. Without
+# the secret hosted-model it keeps its templates; the Skeptic never uses it (decision record 0005)
 apiVersion: apps/v1
 kind: Deployment
 metadata:

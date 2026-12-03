@@ -27,7 +27,8 @@ run by the orchestrator.
 
 ## Model
 
-Optional. With `MODEL_URL` the model words titles, descriptions and claims; its answer is
+Optional. With `MODEL_URL` the model words the Ideator's titles and descriptions (never the
+Skeptic's claims: see decision record 0005); its answer is
 validated (no new ids or numbers), retried once, then replaced by the template. Without it the
 service is fully deterministic.
 
