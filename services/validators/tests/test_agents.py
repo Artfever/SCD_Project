@@ -97,6 +97,8 @@ class World:
         self.cards = cards or {}
         self.failing = failing
         self.scored: list[dict[str, Any]] = []
+        self.cache: dict[str, Any] = {}
+        self.searches = 0
         self._client: TestClient | None = None
 
     def __call__(self, request: httpx2.Request) -> httpx2.Response:
@@ -104,7 +106,18 @@ class World:
         if host in self.failing:
             raise httpx2.ConnectError("down")
         if path == "/search":
+            self.searches += 1
             return httpx2.Response(200, json={"results": self.results})
+        if path.startswith("/cache/"):
+            entry = json.loads(request.content)
+            value, entry_ttl = entry.pop("value", None), entry.pop("ttl_seconds", None)
+            key = json.dumps(entry, sort_keys=True)
+            if path == "/cache/store":
+                assert entry_ttl
+                self.cache[key] = value
+                return httpx2.Response(200, json={"key": key})
+            hit = key in self.cache
+            return httpx2.Response(200, json={"hit": hit, "key": key, "value": self.cache.get(key)})
         if path.startswith("/cards/"):
             card_id = path.rsplit("/", 1)[1]
             if card_id not in self.cards:
@@ -163,6 +176,23 @@ def test_each_agent_returns_its_dimensions() -> None:
         assert body["agent"] == agent
         assert [s["dimension"] for s in body["scores"]] == dimensions
         assert {c["tool"] for c in body["calls"]} >= {"search_kb", "score"}
+
+
+def test_a_repeated_search_comes_from_the_cache_until_a_version_changes() -> None:
+    world = World()
+    first = world.assess("demand")
+    searched = world.searches
+    again = world.assess("demand")
+    assert world.searches == searched
+    assert again["evidence"] == first["evidence"]
+    assert [c["cache_hit"] for c in again["calls"] if c["tool"] == "search_kb"] == [True] * searched
+    world.assess("demand", version=2)
+    assert world.searches == 2 * searched
+
+
+def test_a_failing_cache_does_not_fail_a_search() -> None:
+    body = World(failing=("profile",)).assess("demand")
+    assert len(body["evidence"]) == 3
 
 
 def test_unrelated_cards_are_not_evidence_and_features_are_computed() -> None:

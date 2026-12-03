@@ -43,10 +43,10 @@ describe('home page', () => {
   it('sums up the profile, with the hours available worked out', async () => {
     home({ profile: vi.fn().mockResolvedValue(profile), ideas: vi.fn().mockResolvedValue([]) });
     const region = within(await screen.findByRole('region', { name: 'Your profile' }));
-    const hours = profile.hours_per_week * profile.weeks_available;
+    const hours = profile.hours_per_week * profile.weeks_available * profile.team_size;
     expect(
       region.getByText(
-        `${profile.hours_per_week} h a week × ${profile.weeks_available} weeks = ${hours} hours`,
+        `${profile.hours_per_week} h a week × ${profile.weeks_available} weeks × ${profile.team_size} = ${hours} hours`,
       ),
     ).toBeInTheDocument();
     for (const skill of profile.skills) {

@@ -53,7 +53,7 @@ export function NicheMap(props: NicheMapProps) {
           <p className="muted niche-caption">
             {hovered
               ? describe(hovered)
-              : 'Size is the number of cards. Green is rising, blue flat, amber saturated. Click a sphere to choose a niche, or use the list in the form.'}
+              : 'Size is the number of cards. Green is rising, blue flat, amber saturated, grey declining. Click a sphere to choose a niche, or use the list in the form.'}
           </p>
         }
       >

@@ -47,8 +47,8 @@ from src.services import ServiceError, path_for
 from src.session import Session
 from src.validate import ValidateJob
 
-CHANGE_NOTE = "\n\nChange applied: "
-MAX_TEXT = 4000
+# Changes the engine and scorers can take as numbers; anything else has to be in the idea itself
+RESOURCE_CHANGES = {"available_hours", "estimated_hours"}
 
 
 @asynccontextmanager
@@ -301,14 +301,11 @@ async def apply(manager: RunManager, idea_id: str, request: WhatIfRequest) -> Ru
         if change.available_hours is not None:
             profile = with_hours(profile, change.available_hours)
         note = describe(change)
-        if request.text:
-            text = await manager.check_input(request.text)
-        elif change.model_dump(exclude_none=True).keys() <= {"available_hours"}:
-            # Only the resources changed: same idea, so only the agents that read them rerun
-            text = stored.text
-        else:
-            suffix = CHANGE_NOTE + note
-            text = stored.text[: MAX_TEXT - len(suffix)] + suffix
+        # Nothing is ever appended to the idea: extra words change which cards count as evidence
+        text = await manager.check_input(request.text) if request.text else stored.text
+        asked = change.model_dump(exclude_none=True).keys()
+        if not asked <= RESOURCE_CHANGES and text.strip() == stored.text.strip():
+            raise RejectedError("revise the idea text to make this change, then apply it")
         manager.reserve(user_id)
         try:
             version = await manager.new_version(user_id, idea_id, text)

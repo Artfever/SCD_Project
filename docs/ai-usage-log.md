@@ -68,3 +68,4 @@ changed afterwards and why.
 | 2026-12-03 | Claude Code | Build the home page: hero, quick actions, profile summary with hours worked out, verdict counts and recent ideas, the four steps of a verdict, empty and error states, with tests (#108) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add the score gauge with the verdict's threshold bands, a confidence ring and a verdict donut on the dashboard, all SVG with accessible names, with tests (#109) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | Add example ideas and a character counter, live hours total, toasts, busy buttons, a copy-summary button, empty states and the field alignment fix, with tests (#110) | Not yet reviewed | |
+| 2026-12-03 | Claude Code | Retake the interface screenshots after the new interface, add the home, niche map, reveal and live pipeline views, update captions, report, README and contribution counts, and export the PDFs (#93, #35) | Not yet reviewed | |
