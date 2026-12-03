@@ -15,6 +15,7 @@ function lazyPage<K extends string>(load: () => Promise<Record<K, ComponentType>
 
 const HomePage = lazyPage(() => import('./features/home/HomePage'), 'HomePage');
 const ValidatePage = lazyPage(() => import('./features/validate/ValidatePage'), 'ValidatePage');
+const ChatPage = lazyPage(() => import('./features/validate/ChatPage'), 'ChatPage');
 const DiscoverPage = lazyPage(() => import('./features/discover/DiscoverPage'), 'DiscoverPage');
 const RunPage = lazyPage(() => import('./features/run/RunPage'), 'RunPage');
 const HistoryPage = lazyPage(() => import('./features/history/HistoryPage'), 'HistoryPage');
@@ -50,6 +51,7 @@ export function App() {
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/validate" element={<ValidatePage />} />
+                  <Route path="/chat" element={<ChatPage />} />
                   <Route path="/discover" element={<DiscoverPage />} />
                   <Route path="/runs/:runId" element={<RunPage />} />
                   <Route path="/history" element={<HistoryPage />} />

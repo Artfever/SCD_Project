@@ -10,6 +10,7 @@ to the gateway, as described under "M1 gateway" in [contracts/API.md](../../cont
 | Register and log in                                  | any, when signed out                  | U1              |
 | Profile                                              | `/profile`                            | U1              |
 | Validate, with live progress, questions and approval | `/validate`, `/runs/{id}`             | U3, U4, U5      |
+| Validate as a chat: idea, questions, verdict         | `/chat`                               | U5              |
 | Discover, ranked ideas and dropped ideas             | `/discover`, `/runs/{id}`             | U2              |
 | Verdict card, challenge, what-if                     | `/runs/{id}`, `/ideas/{id}`           | U6, U7, U8, U10 |
 | History, versions and comparison                     | `/history`, `/ideas/{id}`, `/compare` | U9              |

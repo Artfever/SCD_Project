@@ -9,7 +9,7 @@ import { CustomChange } from './CustomChange';
 interface Pending {
   label: string;
   change: Change;
-  exact: boolean;
+  rewrite: boolean;
 }
 
 interface WhatIfPanelProps {
@@ -21,6 +21,10 @@ const outcome = (option: VerdictOption) =>
   `${verdictLabel(option.new_verdict)}` +
   (option.new_score === null ? '' : ` at ${number(option.new_score)}`) +
   `, ${option.stability.toLowerCase()}`;
+
+/** Hours and estimates are taken as numbers; every other change has to be written into the idea. */
+const needsRewrite = (change: Change) =>
+  Object.keys(change).some((key) => key !== 'available_hours' && key !== 'estimated_hours');
 
 /** The engine sends unset fields as null; the request carries only what changes. */
 const toChange = (option: VerdictOption): Change =>
@@ -40,6 +44,21 @@ export function WhatIfPanel({ verdict, onApplied }: WhatIfPanelProps) {
       const result = await gateway.previewChange(verdict.idea_id, change, verdict.version);
       setPreview({ label, result });
     });
+
+  function startApply(label: string, change: Change, exact: boolean) {
+    const rewrite = !exact || needsRewrite(change);
+    setText('');
+    setApplying({ label, change, rewrite });
+    if (!rewrite) return;
+    // Start from the current text; without it the student writes the idea again
+    gateway.idea(verdict.idea_id).then(
+      (idea) => {
+        const current = idea.versions.find((item) => item.version === verdict.version);
+        setText((typed) => typed || (current?.text ?? ''));
+      },
+      () => {},
+    );
+  }
 
   function apply(event: FormEvent) {
     event.preventDefault();
@@ -95,10 +114,7 @@ export function WhatIfPanel({ verdict, onApplied }: WhatIfPanelProps) {
                   type="button"
                   className="button small"
                   disabled={busy}
-                  onClick={() => {
-                    setText('');
-                    setApplying({ label: option.change, change, exact });
-                  }}
+                  onClick={() => startApply(option.change, change, exact)}
                 >
                   Apply
                 </button>
@@ -126,16 +142,22 @@ export function WhatIfPanel({ verdict, onApplied }: WhatIfPanelProps) {
             Apply “{applying.label}” and validate version {verdict.version + 1}.
           </p>
           <label className="field">
-            Revised idea {applying.exact ? '(optional)' : ''}
+            Revised idea {applying.rewrite ? '' : '(optional)'}
             <textarea
               rows={4}
-              required={!applying.exact}
+              required={applying.rewrite}
               minLength={10}
               maxLength={4000}
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
           </label>
+          {applying.rewrite && (
+            <p className="hint">
+              Edit the text so that it makes this change. The new version is scored from your text,
+              so the result may differ from the one above.
+            </p>
+          )}
           <div className="row">
             <button className="button primary" disabled={busy}>
               Create new version
