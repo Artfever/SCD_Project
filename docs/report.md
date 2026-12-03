@@ -23,7 +23,7 @@ NetworkPolicy.
 | Missing scores give INSUFFICIENT_EVIDENCE, not zero | A false GO is the worse error (record 0007) |
 | Own metrics page instead of Prometheus and Grafana | Two containers less (record 0003) |
 | Sources are Hacker News, GitHub and DEV.to, not YC, Product Hunt or Reddit | Three sources with open APIs |
-| Idea agents and critic decide by rules; a model at most words the ideas and objections | Repeatable and testable without a model |
+| Idea agents and critic decide by rules and word their text from templates | Repeatable, testable without a model, and no student idea leaves the cluster for wording |
 | A suggested score change is applied only to an idea the student rewrites | The scorers judge text, so a target score cannot be applied by itself |
 
 ## 2. Modules and architecture
@@ -57,7 +57,7 @@ Figure 1. Solid arrows are requests and data; the dotted arrow is telemetry to M
 | M4 Scouts, M5 Tools | Collect from Hacker News, GitHub and DEV.to through one controlled exit |
 | M6, M6i Knowledge base and ingestion | Idea cards, hybrid search with reranking, evidence ids |
 | M7 Analyst | Niches, monthly trends and gaps |
-| M8 Idea generators | Ideator, Gap Analyst and Skeptic; rules choose the ideas and objections, and with the model overlay a hosted model words them; every idea cites its gap evidence |
+| M8 Idea generators | Ideator, Gap Analyst and Skeptic; rules choose the ideas and objections and templates word them; every idea cites its gap evidence |
 | M9 Validators | Four scorers that compute features, ask the model and cite evidence or abstain |
 | M10, M10t Scoring model | Rubric scoring with schema validation and fallback |
 | M11 Verdict engine | Fixed rules, no model |
@@ -341,7 +341,8 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - The screenshots were taken before the fixes of 3 December. 18 and 31 show hours without the team
   size (168 instead of 336). 22b was made when "Apply" appended a note to the idea, which could
   stop cards from counting as evidence; this is the likely reason it ends INSUFFICIENT_EVIDENCE.
-- The hosted wording of ideas and the model import Job have not yet been run on the cluster.
+- The idea agents have no model in any deployment, so generated titles and descriptions read
+  poorly.
 - The dashboard's cache hit rate was wrong until 3 December (issue #103): a trace record was written
   only for a cache hit, so the rate showed 100 % whenever there was any. Lookups that miss are now
   traced, but the rate on the dashboard (screenshot 26) still includes the older runs, so it is too high.

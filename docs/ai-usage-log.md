@@ -78,3 +78,4 @@ changed afterwards and why.
 | 2026-12-03 | Claude Code | Add the chat view for validating an idea, with tests (#121) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | State in the report what is rule based and how the system differs from the description; correct a screenshot caption (#123) | Not yet reviewed | |
 | 2026-12-03 | Claude Code | At the member's request: review pull request #115 again with its new screenshot, approve it with follow-up notes under the member's account and merge it | Not yet reviewed | |
+| 2026-12-04 | Claude Code | At the member's request: review pull requests #124 to #130, try #124, #125, #126, #128 and #129 on the cluster, decide not to merge #127 (privacy, model wording could affect a verdict, never run) and remove its claims from the report | Not yet reviewed | |
