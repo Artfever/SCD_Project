@@ -55,7 +55,7 @@ The same models on 30 rows with unrelated evidence: the trained model abstains o
 
 ### 07-retrieval
 
-Retrieval evaluation on 22 queries over 1,607 cards: hybrid search with reranking has the best recall@5, MRR@10 and nDCG@10. The queries are still an AI draft to be checked.
+Retrieval evaluation on 22 queries over 1,607 cards: hybrid search with reranking has the best recall@5, MRR@10 and nDCG@10. The queries were drafted by an AI, not hand-written.
 
 ![07-retrieval](07-retrieval.png)
 

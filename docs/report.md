@@ -175,8 +175,8 @@ its cache is now bounded by size (`docs/resource-budget.md`).
 pooled results. On 2026-12-02 they were read against the cards: the cards listed for 19 of the 22
 queries match, while q09, q13 and q18 list cards that match only loosely. The judgements were left
 as they are, because changing them would change the table; the numbers are therefore optimistic for
-those three queries, and the course asks for hand-written queries (record 0006). Muhammad Shaheer
-confirmed the judgements on 2026-12-02.
+those three queries. The course asks for hand-written queries (record 0006), so that requirement is
+not met. Muhammad Shaheer confirmed the judgements on 2026-12-02.
 
 | Variant | recall@5 | recall@10 | MRR@10 | nDCG@10 |
 | --- | --- | --- | --- | --- |
