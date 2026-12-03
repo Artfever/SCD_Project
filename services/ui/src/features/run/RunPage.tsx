@@ -36,7 +36,7 @@ function Run({ runId }: { runId: string }) {
       }
     >
       <ErrorMessage message={error} />
-      {!run && !error && <Loading label="Loading the run" />}
+      {!run && !error && <Loading label="Loading the run" shape="card" />}
       {run && (
         <>
           <ProgressPanel run={run} events={events} connection={connection} />
