@@ -53,8 +53,8 @@ export function ProfileForm({ initial, busy, onSave }: ProfileFormProps) {
   const [interests, setInterests] = useState(initial.interests.join(', '));
   const [hours, setHours] = useState(String(initial.hours_per_week));
   const [weeks, setWeeks] = useState(String(initial.weeks_available));
-  const total = Number(hours) * Number(weeks);
   const [team, setTeam] = useState(String(initial.team_size));
+  const total = Number(hours) * Number(weeks) * Number(team);
   const [compute, setCompute] = useState<Compute>(initial.compute);
   const [goal, setGoal] = useState<Goal>(initial.goal);
 
@@ -89,7 +89,9 @@ export function ProfileForm({ initial, busy, onSave }: ProfileFormProps) {
         <NumberField label="Team size" value={team} min={1} max={10} onChange={setTeam} />
       </div>
       <p className="hint" aria-live="polite">
-        {total > 0 ? `That is ${total} hours in total.` : 'Enter hours and weeks to see the total.'}
+        {total > 0
+          ? `That is ${total} hours in total for the team.`
+          : 'Enter hours, weeks and team size to see the total.'}
       </p>
       <div className="grid">
         <label className="field">
