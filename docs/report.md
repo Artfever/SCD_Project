@@ -1,8 +1,6 @@
 # Idea Generator with Go / No-Go: project report
 
-> **Draft.** Written with AI help from the code and measurements in this repository. Both members
-> must check every sentence, fill each **[to do]** and cut it to at most 10 pages (screenshots not
-> counted).
+*Drafted with AI help from the code and measurements in this repository (see the AI-usage log).*
 
 CS4032 Software Construction and Development. Members: Muhammad Shaheer (24I-3063, `Artfever`) and Taha Sohail (24I-3165, `TahaSohail-Goat`).
 
@@ -50,7 +48,7 @@ Figure 1. Solid arrows are requests and data; the dotted arrow is telemetry to M
 
 | Module | What it does here |
 | --- | --- |
-| M1 UI and gateway | React app; the only public API: login, rate limits, input rail, live events |
+| M1 UI and gateway | React app with a live agent graph, charts of the verdict and 3D views that fall back to a still picture (screenshots 18 to 26 and 31 to 34); the only public API: login, rate limits, input rail, live events |
 | M2 Profile and cache | Postgres tables and Redis; cache keys carry profile, rubric and weight versions |
 | M3 Orchestrator | Validate and Discover as state machines: parallel agents, retries, budgets, approvals, re-run only what changed, replay |
 | M4 Scouts, M5 Tools | Collect from Hacker News, GitHub and DEV.to through one controlled exit |
@@ -285,7 +283,8 @@ searches timed out. The model server uses 4 threads on a node with 4 CPUs, which
 other services while it generates. In a separate check with the local model made unreachable, the
 hosted fallback answered through the tool layer.
 
-A trace of a Discover run is in screenshot 25, and the dashboard with a drift report in screenshot 26.
+A running validation is in screenshot 34, a trace of a Discover run in screenshot 25, and the dashboard with a
+drift report in screenshot 26. The interface only presents what the services return: it computes no verdict.
 
 ## 7. Platform
 
@@ -338,7 +337,7 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - The input rail is pattern based.
 - The dashboard's cache hit rate was wrong until 3 December (issue #103): a trace record was written
   only for a cache hit, so the rate showed 100 % whenever there was any. Lookups that miss are now
-  traced; the dashboard screenshot was taken before the fix.
+  traced, but the rate on the dashboard (screenshot 26) still includes the older runs, so it is too high.
 
 **Next steps.** (1) Bring the share of `INSUFFICIENT_EVIDENCE` down, since it is the largest
 source of disagreement: retrieve evidence more precisely for each dimension, so that fewer
