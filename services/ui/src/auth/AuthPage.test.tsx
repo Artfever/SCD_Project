@@ -38,7 +38,8 @@ test('logs in, opens the requested page and signs out', async () => {
   expect(await screen.findByRole('heading', { name: 'Validate an idea' })).toBeInTheDocument();
   expect(sessionStorage.getItem('scd.session')).toContain('token-1');
 
-  await user.click(screen.getByRole('button', { name: /Sign out/ }));
+  await user.click(screen.getByRole('button', { name: /Account menu/ }));
+  await user.click(screen.getByRole('menuitem', { name: 'Sign out' }));
   expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument();
   expect(sessionStorage.getItem('scd.session')).toBeNull();
 });

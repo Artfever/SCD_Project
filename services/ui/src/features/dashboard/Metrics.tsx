@@ -1,4 +1,5 @@
 import type { Dashboard, VerdictName } from '../../api/types';
+import { Donut } from '../../components/charts';
 import { humanise, money, percent, verdictLabel } from '../../components/format';
 
 const VERDICTS: VerdictName[] = ['GO', 'PIVOT', 'NO-GO', 'INSUFFICIENT_EVIDENCE'];
@@ -13,7 +14,6 @@ export function Metrics({ data }: { data: Dashboard }) {
     ['Blocked injections', data.blocked_injections],
     ['Errors', data.errors],
   ];
-  const total = VERDICTS.reduce((sum, name) => sum + (data.verdicts[name] ?? 0), 0);
   const agents = Object.entries(data.latency_ms_by_agent);
 
   return (
@@ -28,20 +28,15 @@ export function Metrics({ data }: { data: Dashboard }) {
       </dl>
       <section className="card stack" aria-labelledby="distribution-heading">
         <h2 id="distribution-heading">Verdicts</h2>
-        <ul className="bars">
-          {VERDICTS.map((name) => (
-            <li key={name}>
-              <span>{verdictLabel(name)}</span>
-              <meter
-                min={0}
-                max={total || 1}
-                value={data.verdicts[name] ?? 0}
-                aria-label={`${verdictLabel(name)} count`}
-              />
-              <strong>{data.verdicts[name] ?? 0}</strong>
-            </li>
-          ))}
-        </ul>
+        <Donut
+          label="Verdicts"
+          slices={VERDICTS.map((name) => ({
+            key: name,
+            label: verdictLabel(name),
+            value: data.verdicts[name] ?? 0,
+            className: `slice-${name.toLowerCase()}`,
+          }))}
+        />
       </section>
       <section className="card stack" aria-labelledby="latency-heading">
         <h2 id="latency-heading">Latency by agent</h2>

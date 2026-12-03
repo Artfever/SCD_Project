@@ -17,6 +17,15 @@ export const verdictLabel = (verdict: string) =>
 
 export const humanise = (value: string) => value.replace(/_/g, ' ');
 
+/** Up to two letters for an avatar: `demo.student@example.com` gives `DS`. */
+export const initials = (email: string) =>
+  (email.split('@')[0] ?? '')
+    .split(/[._+-]/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join('') || '?';
+
 export const number = (value: number | null | undefined, digits = 1) =>
   value === null || value === undefined ? '—' : value.toFixed(digits);
 

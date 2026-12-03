@@ -19,13 +19,14 @@ export function IdeaPage() {
   return (
     <Page
       title={idea.data?.title ?? 'Idea'}
+      crumbs={[{ label: 'History', to: '/history' }, { label: idea.data?.title ?? 'Idea' }]}
       actions={
         <Link className="button" to={`/validate?idea=${encodeURIComponent(ideaId)}`}>
           Validate a new version
         </Link>
       }
     >
-      {idea.loading && <Loading />}
+      {idea.loading && <Loading shape="card" />}
       <ErrorMessage message={idea.error} />
       {version && (
         <>

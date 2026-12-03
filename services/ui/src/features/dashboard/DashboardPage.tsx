@@ -28,7 +28,7 @@ export function DashboardPage() {
         </button>
       }
     >
-      {dashboard.loading && <Loading />}
+      {dashboard.loading && <Loading shape="tiles" />}
       <ErrorMessage message={dashboard.error} />
       {dashboard.data && <Metrics data={dashboard.data} />}
       <DriftPanel />
