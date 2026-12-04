@@ -90,3 +90,4 @@ changed afterwards and why.
 | 2026-12-05 | Claude Code | At the member's request: open the pull request for the audit fixes (#137) and, after the other member approved it and all checks passed, merge it under the member's account | Not yet reviewed | |
 | 2026-12-05 | Claude Code | At the member's request: list what is left before submission, recount the contribution table, correct a stale line in the architecture notes and list the log rows without a review | Not yet reviewed | |
 | 2026-12-05 | Claude Code | The member asked about the hand-written retrieval queries (#122): the AI gave sample queries, brainstorming questions, a sample of card summaries and a word search for matching cards. No query was added to the project | Not yet reviewed | |
+| 2026-12-05 | Claude Code | After the member re-confirmed their signature on the recounted contribution table, record it with the date (#139) | Not yet reviewed | |

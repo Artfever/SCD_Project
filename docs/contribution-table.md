@@ -15,4 +15,4 @@ author, not distinct pull requests.
 | Reviews given on the other member's pull requests | 51 | 33 |
 | Commits on `main` (without merge commits) | 60 | 62 |
 | Approximate hours | 26 | 21 |
-| Signature | Muhammad Shaheer (signed 2026-12-04; new counts to be re-confirmed) | Taha Sohail (signed 2026-12-05; new counts to be re-confirmed) |
+| Signature | Muhammad Shaheer (signed 2026-12-04; new counts to be re-confirmed) | Taha Sohail (signed 2026-12-05) |
