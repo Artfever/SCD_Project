@@ -108,10 +108,12 @@ class RunManager:
         )
         return reply.body
 
-    async def check_input(self, text: str) -> str:
-        """The input rail: returns the text with private data redacted, or rejects it."""
+    async def check_input(self, text: str, short: bool = False) -> str:
+        """The input rail: returns the text with private data redacted, or rejects it.
+
+        `short` is for a niche, title or answer, which may be a word or two."""
         try:
-            answer = await self.request("critic", "POST", "/input", body={"text": text})
+            answer = await self.request("critic", "POST", "/input", body={"text": text, "short": short})
             allowed, cleaned = bool(answer["allowed"]), str(answer["text"])
             reasons = answer.get("reasons") or []
         except (ServiceError, KeyError, TypeError):
@@ -177,7 +179,7 @@ class RunManager:
                     validate_job=await self._validate_job(request, profile),
                 )
             else:
-                niche = await self.check_input(request.niche) if request.niche else None
+                niche = await self.check_input(request.niche, short=True) if request.niche else None
                 limit = budgets.discover.max_ideas
                 spec = JobSpec(
                     run_id=new_run_id(),
@@ -208,7 +210,7 @@ class RunManager:
             )
         if text is None:
             raise RejectedError("text or idea_id is required")
-        title = await self.check_input(request.title) if request.title else ""
+        title = await self.check_input(request.title, short=True) if request.title else ""
         title = title.strip() or text.splitlines()[0][:80]
         try:
             created = await self.request(
@@ -373,7 +375,7 @@ class RunManager:
         if not answers.keys() <= asked:
             raise RejectedError("an answer does not match any question")
         cleaned = {
-            key: await self.check_input(value) if value.strip() else ""
+            key: await self.check_input(value, short=True) if value.strip() else ""
             for key, value in answers.items()
         }
         run.resume("awaiting_answer", cleaned)
