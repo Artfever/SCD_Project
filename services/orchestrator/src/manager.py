@@ -113,7 +113,9 @@ class RunManager:
 
         `short` is for a niche, title or answer, which may be a word or two."""
         try:
-            answer = await self.request("critic", "POST", "/input", body={"text": text, "short": short})
+            answer = await self.request(
+                "critic", "POST", "/input", body={"text": text, "short": short}
+            )
             allowed, cleaned = bool(answer["allowed"]), str(answer["text"])
             reasons = answer.get("reasons") or []
         except (ServiceError, KeyError, TypeError):
