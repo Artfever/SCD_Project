@@ -50,7 +50,8 @@ to ask questions or to offer a deeper search.
 | Pauses | `awaiting_answer` (questions) and `awaiting_approval` (deep search, over budget) |
 | Retries | `retries` and `timeouts_seconds` in `budgets.yaml`; only unreachable or 5xx |
 | Failed agent | Its dimensions abstain and the run continues. All four failing fails the run |
-| Budgets | Steps, tokens, pages and cost, checked before each step; over budget asks first |
+| Budgets | Steps, tokens, pages and cost, checked before each step; over budget asks first. M5 adds hard caps per run |
+| Live progress | The scorer agents report each call as it finishes, so it is shown and charged at once; calls of other agents appear when their step ends |
 | Injection | Evidence the critic blocks is removed; a score left without evidence abstains |
 | Cache | Verdict cache in M2. Degraded or thin results are not cached |
 | Re-runs | Agent answers are reused when their inputs did not change; only feasibility reads the profile |

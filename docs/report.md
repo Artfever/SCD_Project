@@ -53,8 +53,8 @@ Figure 1. Solid arrows are requests and data; the dotted arrow is telemetry to M
 | --- | --- |
 | M1 UI and gateway | React app with a live agent graph, charts of the verdict and 3D views that fall back to a still picture (screenshots 18 to 26 and 31 to 34), and a chat view for Validate; the only public API: login, rate limits, input rail, live events |
 | M2 Profile and cache | Postgres tables and Redis for verdicts and retrieval; cache keys carry profile, rubric and weight versions |
-| M3 Orchestrator | Validate and Discover as state machines: parallel agents, retries, budgets, approvals, re-run only what changed (new hours rerun feasibility alone), replay |
-| M4 Scouts, M5 Tools | Collect from Hacker News, GitHub and DEV.to through one controlled exit |
+| M3 Orchestrator | Validate and Discover as state machines: parallel agents, retries, budgets, approvals, re-run only what changed (new hours rerun feasibility alone), replay; the scorers' calls and tokens show while they run |
+| M4 Scouts, M5 Tools | Collect from Hacker News, GitHub and DEV.to through one controlled exit, which also caps the pages and model tokens of a run |
 | M6, M6i Knowledge base and ingestion | Idea cards, hybrid search with reranking, evidence ids |
 | M7 Analyst | Niches, monthly trends and gaps |
 | M8 Idea generators | Ideator, Gap Analyst and Skeptic; rules choose the ideas and objections, the model overlay lets a hosted model word generated ideas, objections stay templates; every idea cites its gap evidence |
@@ -96,10 +96,11 @@ Feasibility rises to 25 and Learning to 20. A course project fails mainly when i
 by the deadline, so Feasibility is 35 and Demand only 10. The weights are a judgment, not a
 measurement; the engine therefore reports how stable each verdict is when they move by 20 %.
 
-**Worked example** (Portfolio; scores 3.5, 2.0, 3.0, 4.0, 3.5, 4.5; all gates pass). The weighted
+**Worked example** with the starting values T_go 70 and floor 1.5 (Portfolio; scores 3.5, 2.0, 3.0, 4.0, 3.5, 4.5; all gates pass). The weighted
 sum is 352.5, so the score is 70.5: `GO`. Lowering the Feasibility weight by 20 % gives 69.87,
 `PIVOT`, so the card says BORDERLINE. Raising Competition to 3.0 gives 73.5, which stays `GO`
-under the same change (73.07). The unit tests assert these numbers.
+under the same change (73.07). The unit tests assert these numbers. With the tuned T_go of 60 the
+first case is a GO in all 14 stability runs.
 
 **Tuning results.** The labelled set has 24 ideas, drafted by an AI and then judged by both
 members separately with a tool that hides the other's answer. They agreed on 14 at first (Cohen's
@@ -271,8 +272,8 @@ profile, 9,322 cards, the fine-tuned model of section 5.
 | INSUFFICIENT_EVIDENCE | 8 | 2 failed the evidence gate (one platform only), 6 had a dimension without a score |
 
 The scorer abstained on 11 of 72 dimension scores: differentiation 6 of 12, competition 3,
-feasibility 1, risk 1, demand and learning none. Because the verdict needs all six dimensions, only
-5 ideas had a complete set of scores. In the one abstaining idea that was inspected, the retrieved
+feasibility 1, risk 1, demand and learning none. Only 5 ideas had a complete set of scores; the
+verdict needs the first five dimensions (Learning may be missing, and it never was). In the one abstaining idea that was inspected, the retrieved
 cards were mostly about something else.
 
 | Measure (median per run) | Value |
@@ -332,13 +333,16 @@ validation takes about 2 minutes alone and about 6 with three at once.
 - Evidence relevance, duplicate detection and claim checks compare words, so they miss negation
   and paraphrase and can accept a loosely related card.
 - Effort estimates and risk rules are hand-written, English only and not calibrated.
-- A GO, PIVOT or NO-GO verdict is still uncommon: one abstaining dimension is enough for
-  INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6) and for 8 of 24 labelled ideas
+- A GO, PIVOT or NO-GO verdict is still uncommon: one abstaining dimension out of the first five is
+  enough for INSUFFICIENT_EVIDENCE, which was the answer for 8 of 12 sample ideas (section 6) and for 8 of 24 labelled ideas
   (section 3).
 - The scoring model rests on 340 training rows judged mostly by one person, and is not clearly
   better than guessing the median score (section 5).
 - Without a model server (the base deployment), the scorer abstains.
 - Run state is in memory: a restart loses unfinished runs.
+- Calls of the Ideator, Skeptic and critic appear in the progress view only when their step ends.
+- Changes of 5 December (per-run caps, live calls, model readiness probe, Redis rollout) are covered
+  by automated tests or manifest checks and were not tried on the cluster.
 - Cards from a deep search arrive only at the next ingestion.
 - The input rail is pattern based.
 - The screenshots were taken before the fixes of 3 December. 18 and 31 show hours without the team

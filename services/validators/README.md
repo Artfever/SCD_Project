@@ -3,7 +3,8 @@
 Owner: `TahaSohail-Goat`. Issue #18.
 
 Four agents score an idea under the rubrics in `rubrics/`. Each cites evidence ids or abstains.
-Shapes are in [contracts/API.md](../../contracts/API.md).
+Shapes are in [contracts/API.md](../../contracts/API.md). Each search and model call is reported to
+the orchestrator as it finishes, so the run shows it live.
 
 | Agent | Dimensions | Own tools | Computed features | Facts for the verdict gates |
 | --- | --- | --- | --- | --- |
@@ -46,7 +47,7 @@ come from the rules in `src/risk_rules.py`, applied to the student's text only.
 
 | Variable | Default |
 | --- | --- |
-| `KB_URL`, `ANALYST_URL`, `SCORER_URL`, `PROFILE_URL` | `http://<name>:8000` |
+| `KB_URL`, `ANALYST_URL`, `SCORER_URL`, `PROFILE_URL`, `ORCHESTRATOR_URL` | `http://<name>:8000` |
 | `RUBRICS_DIR` | `/app/rubrics` (mounted read only, not in the image) |
 | `MODEL_WEIGHT` | `0.7` |
 | `SCORER_TIMEOUT_SECONDS` | `150` |

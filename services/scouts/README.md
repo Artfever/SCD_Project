@@ -18,7 +18,8 @@ mirror is unofficial.
 
 ## Use
 
-- On demand: `POST /run` with `{"source": "github", "months": 1, "pages": 1}`
+- On demand: `POST /run` with `{"source": "github", "months": 1, "pages": 1}`; a deep search adds
+  `run_id`, so that the tool layer counts its pages against that run
 - Scheduled: `python -m src.cli --source all --months 12 --pages 5`
 
 Output: `DATA_DIR/raw/<source>-<timestamp>.jsonl`, read by ingestion. One failing page is skipped;

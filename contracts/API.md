@@ -101,8 +101,9 @@ of the request.
 
 ## M10 scorer (`scorer:8000`)
 
-`POST /score` `{rubric, idea, evidence: [{evidence_id, quote, source}], features}` returns a
-`dimension_score` record; 502 when no model answers. See `services/scorer/README.md`.
+`POST /score` `{rubric, idea, evidence: [{evidence_id, quote, source}], features, run_id?}` returns a
+`dimension_score` record; 502 when no model answers. `run_id` is not part of the prompt: it goes to
+M5 with a hosted call. See `services/scorer/README.md`.
 
 ## M9 validators (`validators:8000`)
 
@@ -117,7 +118,9 @@ Four agents: `demand` (demand_pain), `market` (competition and differentiation),
 
 `answers` is `{question_id: text}`. `facts` holds the keys this agent knows:
 `market` → `duplicate`; `feasibility` → `estimated_hours`, `available_hours`; `risk` → `blockers`.
-`claims` is `[{dimension, claim, evidence_ids}]`, one per score that was given.
+`claims` is `[{dimension, claim, evidence_ids}]`, one per score that was given. While it works, an
+agent reports each finished call to M3 (`POST /runs/{run_id}/progress`); a report that fails is
+ignored, because the answer carries every call again.
 
 ## M12 critic (`critic:8000`)
 
@@ -179,6 +182,7 @@ In trace records the orchestrator uses these conventions: `kind: "decision"` wit
 | `POST /runs` | `{kind: "validate"\|"discover", user_id, title?, text?, idea_id?, niche?, count?}` | 202 `{run_id}` |
 | `GET /runs/{run_id}?user_id=` | | RunView; 404 |
 | `GET /runs/{run_id}/events?user_id=&after=` | | `text/event-stream`, one `data:` JSON event per message |
+| `POST /runs/{run_id}/progress` | `{agent, tool, tokens}` | 204; from the scorer agents only, not forwarded by M1 |
 | `POST /runs/{run_id}/answer` | `{user_id, answers}` | RunView; 409 when not waiting |
 | `POST /runs/{run_id}/approve` | `{user_id, approved}` | RunView; 409 when not waiting |
 | `POST /ideas/{idea_id}/challenge` | `{user_id, version?, dimension}` | `{outcome: "defended"\|"removed", reason, objections, verdict}` |
