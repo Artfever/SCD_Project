@@ -5,7 +5,7 @@ report.
 
 | Change | Reason | Record |
 | --- | --- | --- |
-| Vector store is pgvector inside Postgres (proposed) | One service less on a 24 GB laptop | 0001 |
+| Vector store is pgvector inside Postgres | One service less on a 24 GB laptop | 0001 |
 | The four scorers are one service with four endpoints | One image to run; the orchestrator still calls them in parallel, each with its own rubric, tools and output | contracts/API.md |
 | The feasibility scorer also scores Learning | Both depend only on the student profile | contracts/API.md |
 | A verdict record also carries its goal, facts and cited evidence | It can be shown, replayed and tuned on its own | contracts/API.md |
