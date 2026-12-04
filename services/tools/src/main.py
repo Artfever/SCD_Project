@@ -3,16 +3,16 @@
 import os
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Any
+from typing import Annotated, Any
 
 import httpx2
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
 
 from src.config import Settings, load_settings
 from src.fetcher import Fetcher, FetchResult, TooLargeError, UpstreamError
-from src.limits import RateLimiter
+from src.limits import RateLimiter, RunBudget
 from src.model_route import ChatRequest, ModelRoute, RouteError
 from src.policy import PolicyError
 
@@ -25,7 +25,11 @@ METRICS = (
     "blocked_injections",
     "model_calls",
     "model_errors",
+    "budget_stops",
 )
+
+# The run a call is made for. Scheduled collection has none and is limited by its CronJob
+RunId = Annotated[str | None, Header(alias="X-Run-Id", max_length=100)]
 
 
 class FetchRequest(BaseModel):
@@ -36,6 +40,9 @@ def create_app(
     settings: Settings | None = None, transport: httpx2.AsyncBaseTransport | None = None
 ) -> FastAPI:
     settings = settings or load_settings(os.environ)
+    budget = RunBudget(
+        {"pages": settings.run_max_pages, "model_tokens": settings.run_max_model_tokens}
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -68,9 +75,17 @@ def create_app(
         """Readiness: the service has no dependency it must wait for."""
         return {"status": "ready", "service": SERVICE}
 
+    def within_budget(run_id: str | None, kind: str) -> None:
+        if run_id and budget.spent_up(run_id, kind):
+            app.state.fetcher.metrics["budget_stops"] += 1
+            raise HTTPException(429, f"the run has used its {kind.replace('_', ' ')} budget")
+
     @app.post("/fetch")
-    async def fetch(request: FetchRequest) -> FetchResult:
+    async def fetch(request: FetchRequest, run_id: RunId = None) -> FetchResult:
         fetcher: Fetcher = app.state.fetcher
+        within_budget(run_id, "pages")
+        if run_id:
+            budget.add(run_id, "pages", 1)
         try:
             return await fetcher.fetch(request.url)
         except PolicyError as error:
@@ -81,16 +96,23 @@ def create_app(
             raise HTTPException(502, str(error)) from error
 
     @app.post("/v1/chat/completions")
-    async def chat(request: ChatRequest) -> dict[str, Any]:
+    async def chat(request: ChatRequest, run_id: RunId = None) -> dict[str, Any]:
         """The hosted model, for services that have no way out of the cluster."""
         route: ModelRoute = app.state.route
         fetcher: Fetcher = app.state.fetcher
+        within_budget(run_id, "model_tokens")
         fetcher.metrics["model_calls"] += 1
         try:
-            return await route.chat(request)
+            answer = await route.chat(request)
         except RouteError as error:
             fetcher.metrics["model_errors"] += 1
             raise HTTPException(error.status, str(error)) from error
+        if run_id:
+            reported = answer["usage"].get("total_tokens") if answer["usage"] else None
+            # About four characters per token when the model does not report usage
+            estimate = sum(len(message.content) for message in request.messages) // 4
+            budget.add(run_id, "model_tokens", int(reported or estimate))
+        return answer
 
     @app.get("/metrics", response_class=PlainTextResponse)
     def metrics() -> str:

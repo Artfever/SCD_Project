@@ -37,6 +37,7 @@ class Model:
         messages: list[dict[str, str]],
         shape: type[Answer],
         accept: Callable[[Answer], bool],
+        run_id: str | None = None,
     ) -> tuple[Answer | None, list[Call]]:
         """A valid, accepted answer, or None after one retry so the caller uses its template."""
         calls: list[Call] = []
@@ -48,6 +49,7 @@ class Model:
             try:
                 response = self.client.post(
                     self.url,
+                    headers={"X-Run-Id": run_id} if run_id else None,
                     json={
                         "model": self.name,
                         "messages": messages,

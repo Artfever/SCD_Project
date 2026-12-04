@@ -173,6 +173,8 @@ class Scorer:
 
     def _ask(self, backend: Backend, request: ScoreRequest) -> str:
         headers = {"Authorization": f"Bearer {backend.api_key}"} if backend.api_key else {}
+        if request.run_id:
+            headers["X-Run-Id"] = request.run_id
         response = self.client.post(
             api_url(backend.url, "/chat/completions"),
             headers=headers,

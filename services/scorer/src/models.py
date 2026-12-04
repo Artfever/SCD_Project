@@ -35,6 +35,8 @@ class ScoreRequest(BaseModel):
     idea: str = Field(min_length=1, max_length=4000)
     evidence: list[EvidenceInput] = Field(default=[], max_length=20)
     features: dict[str, Any] = {}
+    # Passed to M5 with a hosted call, which caps the tokens of a run. Not part of the prompt
+    run_id: str | None = Field(default=None, max_length=100)
 
 
 class DimensionScore(BaseModel):
