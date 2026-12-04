@@ -79,3 +79,26 @@ class TTLCache[Value]:
         self._items.move_to_end(key)
         while len(self._items) > self._max or (self._weigh and self._weight > self._max_weight):
             self._drop(next(iter(self._items)))
+
+
+class RunBudget:
+    """Hard caps per run id, under the orchestrator's budget, which asks the user first.
+
+    The caps sit above that budget so an approved extension still fits. shortcut: kept in memory
+    for the newest runs only; move to Redis if M5 ever has more than one replica.
+    """
+
+    def __init__(self, caps: Mapping[str, int], max_runs: int = 1000) -> None:
+        self._caps = caps
+        self._max = max_runs
+        self._used: OrderedDict[str, dict[str, int]] = OrderedDict()
+
+    def spent_up(self, run_id: str, kind: str) -> bool:
+        return self._used.get(run_id, {}).get(kind, 0) >= self._caps[kind]
+
+    def add(self, run_id: str, kind: str, amount: int) -> None:
+        used = self._used.setdefault(run_id, {})
+        used[kind] = used.get(kind, 0) + amount
+        self._used.move_to_end(run_id)
+        while len(self._used) > self._max:
+            self._used.popitem(last=False)

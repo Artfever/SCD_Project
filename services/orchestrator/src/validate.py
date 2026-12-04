@@ -334,7 +334,7 @@ class ValidateFlow:
     async def _scout(self, source: str) -> None:
         session = self.session
         await session.guard(pages=1)
-        body = {"source": source, "months": 1, "pages": 1}
+        body = {"source": source, "months": 1, "pages": 1, "run_id": session.run_id}
         try:
             summary = await session.agent(
                 "scout",

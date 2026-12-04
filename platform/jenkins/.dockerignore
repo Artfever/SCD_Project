@@ -1,0 +1,4 @@
+# Only what the Dockerfile copies is sent to the build
+*
+!plugins.txt
+!casc.yaml

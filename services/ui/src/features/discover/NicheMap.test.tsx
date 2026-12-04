@@ -155,6 +155,10 @@ describe('Discover page', () => {
     const gateway = fakeGateway({ niches: vi.fn().mockResolvedValue(NICHES) });
     const { user } = renderWithApp(<DiscoverPage />, { gateway });
     await user.selectOptions(await screen.findByLabelText('Niche'), 'b');
-    expect(screen.getByRole('button', { name: /Niche b/ })).toHaveAttribute('aria-pressed', 'true');
+    // The map is loaded on its own, so it may appear after the drop-down
+    expect(await screen.findByRole('button', { name: /Niche b/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 });

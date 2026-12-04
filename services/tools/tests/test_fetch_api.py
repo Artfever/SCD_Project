@@ -124,3 +124,17 @@ def test_metrics_and_settings(seen: list[httpx2.Request]) -> None:
         assert "tools_requests_total 0" in test_client.get("/metrics").text
     loaded = load_settings({"ALLOWED_DOMAINS": "A.example=2, b.example"})
     assert loaded.intervals == {"a.example": 2.0, "b.example": 1.0}
+
+
+def test_a_run_cannot_fetch_more_than_its_page_cap(seen: list[httpx2.Request]) -> None:
+    settings = Settings(intervals={"dev.to": 0.0}, run_max_pages=2)
+    handler = site({"/api/a": httpx2.Response(200, json={})}, seen)
+    body = {"url": "https://dev.to/api/a"}
+    for test_client in client(handler, settings):
+        run = {"X-Run-Id": "run_1"}
+        codes = [test_client.post("/fetch", json=body, headers=run).status_code for _ in range(3)]
+        assert codes == [200, 200, 429]
+        # Another run, and scheduled collection without a run, are not affected
+        other = test_client.post("/fetch", json=body, headers={"X-Run-Id": "run_2"})
+        assert (other.status_code, test_client.post("/fetch", json=body).status_code) == (200, 200)
+        assert "tools_budget_stops_total 1" in test_client.get("/metrics").text

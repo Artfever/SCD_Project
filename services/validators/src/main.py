@@ -1,9 +1,10 @@
 """M9 Validation agents: four scorers that cite evidence or abstain."""
 
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from functools import lru_cache
 from pathlib import Path
+from urllib.parse import quote
 
 import httpx2
 from fastapi import FastAPI, HTTPException
@@ -12,12 +13,21 @@ from fastapi.responses import PlainTextResponse
 from src.agents import AGENTS, Context
 from src.effort import questions
 from src.judge import Judge
-from src.models import Agent, AssessRequest, AssessResponse, IntakeRequest, IntakeResponse, Versions
+from src.models import (
+    Agent,
+    AssessRequest,
+    AssessResponse,
+    Call,
+    IntakeRequest,
+    IntakeResponse,
+    Versions,
+)
 from src.rubrics import RubricError, RubricSet, load_rubrics
 from src.tools import Endpoints, Metrics, Toolbox
 
 SERVICE = "validators"
 MODEL_WEIGHT = 0.7
+PROGRESS_TIMEOUT_SECONDS = 1.0
 
 
 def endpoints_from_env(env: Mapping[str, str]) -> Endpoints:
@@ -26,6 +36,7 @@ def endpoints_from_env(env: Mapping[str, str]) -> Endpoints:
         analyst=env.get("ANALYST_URL", "http://analyst:8000").rstrip("/"),
         scorer=env.get("SCORER_URL", "http://scorer:8000").rstrip("/"),
         profile=env.get("PROFILE_URL", "http://profile:8000").rstrip("/"),
+        orchestrator=env.get("ORCHESTRATOR_URL", "http://orchestrator:8000").rstrip("/"),
         scorer_timeout=float(env.get("SCORER_TIMEOUT_SECONDS", "150")),
     )
 
@@ -35,6 +46,22 @@ def model_weight_from_env(env: Mapping[str, str]) -> float:
     if not 0 <= weight <= 1:
         raise ValueError("MODEL_WEIGHT must be between 0 and 1")
     return weight
+
+
+def progress_reporter(
+    client: httpx2.Client, orchestrator: str, run_id: str
+) -> Callable[[Call], None]:
+    url = f"{orchestrator}/runs/{quote(run_id, safe='')}/progress"
+
+    def report(call: Call) -> None:
+        body = {"agent": call.agent, "tool": call.tool, "tokens": call.tokens_in + call.tokens_out}
+        try:
+            client.post(url, json=body, timeout=PROGRESS_TIMEOUT_SECONDS).raise_for_status()
+        except httpx2.HTTPError:
+            # Only the live display is lost: the answer carries every call again
+            pass
+
+    return report
 
 
 def create_app(client: httpx2.Client | None = None, rubrics_dir: Path | None = None) -> FastAPI:
@@ -89,7 +116,10 @@ def create_app(client: httpx2.Client | None = None, rubrics_dir: Path | None = N
             # Retrieval does not depend on the weights
             "weights_version": "none",
         }
-        toolbox = Toolbox(agent, http, endpoints, metrics, cache_scope)
+        report = progress_reporter(http, endpoints.orchestrator, request.run_id)
+        toolbox = Toolbox(
+            agent, http, endpoints, metrics, cache_scope, run_id=request.run_id, report=report
+        )
         context = Context(request, toolbox, current, Judge(toolbox, request.idea, weight))
         result = AGENTS[agent](context)
         return AssessResponse(

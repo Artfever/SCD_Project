@@ -97,6 +97,7 @@ class World:
         self.cards = cards or {}
         self.failing = failing
         self.scored: list[dict[str, Any]] = []
+        self.reported: list[dict[str, Any]] = []
         self.cache: dict[str, Any] = {}
         self.searches = 0
         self._client: TestClient | None = None
@@ -105,6 +106,9 @@ class World:
         host, path = request.url.host, request.url.path
         if host in self.failing:
             raise httpx2.ConnectError("down")
+        if path.endswith("/progress"):
+            self.reported.append(json.loads(request.content))
+            return httpx2.Response(204)
         if path == "/search":
             self.searches += 1
             return httpx2.Response(200, json={"results": self.results})
@@ -188,6 +192,19 @@ def test_a_repeated_search_comes_from_the_cache_until_a_version_changes() -> Non
     assert [c["cache_hit"] for c in again["calls"] if c["tool"] == "search_kb"] == [True] * searched
     world.assess("demand", version=2)
     assert world.searches == 2 * searched
+
+
+def test_every_call_is_reported_while_the_agent_works() -> None:
+    world = World()
+    for _ in range(2):  # the second time the searches come from the cache
+        world.reported.clear()
+        body = world.assess("demand")
+        answered = [
+            (c["agent"], c["tool"], c["tokens_in"] + c["tokens_out"]) for c in body["calls"]
+        ]
+        told = [(r["agent"], r["tool"], r["tokens"]) for r in world.reported]
+        assert sorted(told) == sorted(answered)
+    assert {body["run_id"] for body in world.scored} == {"run_1"}
 
 
 def test_a_failing_cache_does_not_fail_a_search() -> None:

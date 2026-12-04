@@ -22,6 +22,13 @@ other member's label. It cannot stop anyone from opening the file, so do not rea
 have labelled. When the two labels agree, `human_verdict` is set; otherwise it stays empty until
 `--resolve` records the verdict you agreed on.
 
+## Baseline
+
+`baseline.json` holds the numbers of the final recorded run (report section 3: 6 of 24 agreed, no
+false GO). The evaluation fails on lower agreement or more false GO. A difference of one or two
+ideas between runs is within noise on a set of 24, so read the results before treating a failure as
+a regression; accept new numbers with `python -m src.harness --update-baseline`.
+
 ## Fields
 
 | Field | Meaning |

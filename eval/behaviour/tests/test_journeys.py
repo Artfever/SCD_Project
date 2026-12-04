@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +78,21 @@ def test_validate_challenge_what_if_history_and_compare(stack: Stack) -> None:
     )
     compared = student.get(f"/compare?ids={idea},{other['idea_id']}")
     assert [item["id"] for item in compared] == [idea, other["idea_id"]]
+
+
+def test_short_titles_niches_and_answers_are_accepted(stack: Stack) -> None:
+    student = Student(stack)
+    student.post("/discover", {"niche": "export", "count": 1}, status=202)
+    started = student.post("/validate", {"title": "Planner", "text": "A simple planner."})
+    view = student.get(f"/runs/{started['run_id']}")
+    for _ in range(100):
+        if view["status"] != "running":
+            break
+        time.sleep(0.2)
+        view = student.get(f"/runs/{started['run_id']}")
+    assert view["status"] == "awaiting_answer", view
+    answers = {question["id"]: "no" for question in view["questions"]}
+    student.post(f"/runs/{started['run_id']}/answer", {"answers": answers}, status=200)
 
 
 def test_a_second_identical_run_is_served_from_the_cache(stack: Stack) -> None:

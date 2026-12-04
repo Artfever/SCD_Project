@@ -57,10 +57,18 @@ class Session:
     _versions: Versions | None = None
     _gate: asyncio.Lock = field(default_factory=asyncio.Lock)
     _blocked: set[str] = field(default_factory=set)
+    _reported: Counter[tuple[str, str, int]] = field(default_factory=Counter)
 
     def __post_init__(self) -> None:
         # The view shows the live counters of the budget
         self.run.view.spent = self.budget.spent
+        self.run.progress = self.progress
+
+    def progress(self, agent: str, tool: str, tokens: int) -> None:
+        """A call reported while its step is still running: charged and announced now."""
+        self._reported[(agent, tool, tokens)] += 1
+        self.budget.spend(tokens=tokens)
+        self.emit("tool_call", agent, tool)
 
     @property
     def run_id(self) -> str:
@@ -141,7 +149,12 @@ class Session:
             if call.kind == "llm_call" and not tokens_in and not tokens_out:
                 # About four characters per token when the model does not report usage
                 tokens_in, tokens_out = len(call.input) // 4, len(call.output) // 4
-            total += tokens_in + tokens_out
+            seen = (call.agent or agent, call.tool or "", tokens_in + tokens_out)
+            announced = self._reported[seen] > 0
+            if announced:
+                self._reported[seen] -= 1  # already charged and shown by progress()
+            else:
+                total += tokens_in + tokens_out
             # The validators clean a quote before the critic sees it, so their report counts too
             if call.tool == "sanitise":
                 self.note_blocked(call.agent or agent, [call.input])
@@ -161,7 +174,7 @@ class Session:
                 cache_hit=call.cache_hit,
                 error=call.error,
             )
-            if call.tool:
+            if call.tool and not announced:
                 self.emit("tool_call", call.agent or agent, call.tool)
         return total
 

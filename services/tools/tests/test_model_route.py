@@ -1,6 +1,7 @@
 """The hosted model route: one address, one model, the key kept inside M5."""
 
 import json
+from dataclasses import replace
 from typing import Any
 
 import httpx2
@@ -95,3 +96,13 @@ def test_settings_come_from_the_environment() -> None:
         None,
         4.0,
     )
+
+
+def test_a_run_cannot_use_more_than_its_model_tokens() -> None:
+    settings = replace(HOSTED, run_max_model_tokens=100)
+    reply = httpx2.Response(200, json={"choices": [], "usage": {"total_tokens": 100}})
+    with TestClient(create_app(settings, httpx2.MockTransport(lambda _: reply))) as client:
+        run = {"X-Run-Id": "run_1"}
+        first = client.post("/v1/chat/completions", json=ASK, headers=run)
+        second = client.post("/v1/chat/completions", json=ASK, headers=run)
+        assert (first.status_code, second.status_code) == (200, 429)

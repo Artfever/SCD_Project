@@ -83,6 +83,8 @@ class Judge:
             ],
             "features": features,
         }
+        if self.toolbox.run_id:
+            body["run_id"] = self.toolbox.run_id
         given = {item.evidence_id for item in evidence}
         problem = ""
         for attempt in range(ATTEMPTS):
@@ -144,7 +146,7 @@ class Judge:
         call.output = clip(output)
         call.tokens_out = tokens_estimate(call.output)
         call.error = error[:300] or None
-        self.toolbox.calls.append(call)
+        self.toolbox.add(call)
 
     def _fallback(
         self,
@@ -156,7 +158,7 @@ class Judge:
     ) -> Judgment:
         self.toolbox.metrics.add("fallbacks")
         log.warning("%s: feature fallback for %s: %s", self.toolbox.agent, rubric.label, problem)
-        self.toolbox.calls.append(
+        self.toolbox.add(
             Call(
                 agent=self.toolbox.agent,
                 kind="tool_call",

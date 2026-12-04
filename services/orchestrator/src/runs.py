@@ -2,7 +2,7 @@
 
 import asyncio
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 from pydantic import BaseModel
@@ -49,6 +49,8 @@ class Run:
         self.events: list[Event] = []
         self.verdicts: dict[str, StoredVerdict] = {}
         self.task: asyncio.Task[None] | None = None
+        # Set by the session that executes this run
+        self.progress: Callable[[str, str, int], None] | None = None
         self.started = time.monotonic()
         self._changed = asyncio.Event()
         self._waiting: tuple[RunStatus, asyncio.Future[Any]] | None = None

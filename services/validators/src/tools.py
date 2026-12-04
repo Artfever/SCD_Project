@@ -83,6 +83,7 @@ class Endpoints:
     analyst: str = "http://analyst:8000"
     scorer: str = "http://scorer:8000"
     profile: str = "http://profile:8000"
+    orchestrator: str = "http://orchestrator:8000"
     search_timeout: float = 20.0
     scorer_timeout: float = 150.0
 
@@ -106,7 +107,11 @@ class Toolbox:
         endpoints: Endpoints,
         metrics: Metrics,
         cache_scope: dict[str, Any] | None = None,
+        run_id: str | None = None,
+        report: Callable[[Call], None] | None = None,
     ) -> None:
+        self.run_id = run_id
+        self.report = report
         # The cache key of M2 apart from the query: user, profile and rubric versions. None: no
         # cache, as when the fine-tuning dataset is built
         self.cache_scope = cache_scope
@@ -115,6 +120,15 @@ class Toolbox:
         self.endpoints = endpoints
         self.metrics = metrics
         self.calls: list[Call] = []
+
+    def done(self, call: Call) -> None:
+        """Report a finished call, so the run shows it before the assessment is answered."""
+        if self.report:
+            self.report(call)
+
+    def add(self, call: Call) -> None:
+        self.calls.append(call)
+        self.done(call)
 
     def search(self, queries: Sequence[str]) -> list[list[EvidenceItem]]:
         """Independent searches run side by side; a failed one yields nothing."""
@@ -134,6 +148,7 @@ class Toolbox:
                     output=clip([item.model_dump() for item in cached]),
                     cache_hit=True,
                 )
+                self.done(call)
                 return cached, call
             results, call = self._fetch(
                 "search_kb",
@@ -202,9 +217,7 @@ class Toolbox:
         return result or []
 
     def note(self, tool: str, subject: str, output: str) -> None:
-        self.calls.append(
-            Call(agent=self.agent, kind="tool_call", tool=tool, input=subject, output=output)
-        )
+        self.add(Call(agent=self.agent, kind="tool_call", tool=tool, input=subject, output=output))
 
     def _parallel[T](
         self, task: Callable[[str], tuple[T | None, Call]], items: Sequence[str]
@@ -245,4 +258,5 @@ class Toolbox:
         call.latency_ms = elapsed_ms(started)
         call.tokens_in = tokens_estimate(sent)
         call.tokens_out = tokens_estimate(call.output)
+        self.done(call)
         return result, call

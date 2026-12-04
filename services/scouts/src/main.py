@@ -17,6 +17,8 @@ class RunRequest(BaseModel):
     source: Literal["hackernews", "github", "devto"]
     months: int = Field(default=1, ge=1, le=24)
     pages: int = Field(default=1, ge=1, le=10)
+    # The run this search is for, so that M5 counts its pages
+    run_id: str | None = Field(default=None, max_length=100)
 
 
 def create_app(client: ToolClient | None = None, data_dir: Path | None = None) -> FastAPI:
@@ -36,7 +38,8 @@ def create_app(client: ToolClient | None = None, data_dir: Path | None = None) -
 
     @app.post("/run")
     def run(request: RunRequest) -> RunSummary:
-        return run_source(request.source, tools, folder, request.months, request.pages)
+        client = tools.for_run(request.run_id) if request.run_id else tools
+        return run_source(request.source, client, folder, request.months, request.pages)
 
     return app
 

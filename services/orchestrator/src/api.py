@@ -100,6 +100,14 @@ class AnswerRequest(BaseModel):
     answers: dict[str, Annotated[str, StringConstraints(max_length=1000)]] = Field(max_length=10)
 
 
+class ProgressRequest(BaseModel):
+    """A call an agent has just finished, sent while its step is still running."""
+
+    agent: str = Field(max_length=64)
+    tool: str = Field(max_length=64)
+    tokens: int = Field(default=0, ge=0, le=1_000_000)
+
+
 class ApproveRequest(BaseModel):
     user_id: Identifier
     approved: bool

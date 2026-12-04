@@ -181,7 +181,9 @@ class Ideator:
             if draft.title.casefold() in taken:
                 continue
             if self.model is not None and self.prompt is not None:
-                phrased, made = self._phrase(profile, gap, niche, evidence_ids, taken)
+                phrased, made = self._phrase(
+                    profile, gap, niche, evidence_ids, taken, request.run_id
+                )
                 calls += made
                 draft = phrased or draft
             taken.add(draft.title.casefold())
@@ -207,6 +209,7 @@ class Ideator:
         niche: str,
         evidence_ids: list[str],
         taken: set[str],
+        run_id: str,
     ) -> tuple[Draft | None, list[Call]]:
         assert self.model is not None and self.prompt is not None
         messages = self.prompt.messages(
@@ -225,4 +228,4 @@ class Ideator:
                 and not is_suspicious(f"{draft.title}\n{draft.description}")
             )
 
-        return self.model.ask(AGENT, messages, Draft, accept)
+        return self.model.ask(AGENT, messages, Draft, accept, run_id)
