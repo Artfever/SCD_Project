@@ -19,6 +19,7 @@ from src.api import (
     ChallengeRequest,
     ChallengeResult,
     Identifier,
+    ProgressRequest,
     RunView,
     Started,
     StartRequest,
@@ -131,6 +132,11 @@ def create_app(
 
         headers = {"Cache-Control": "no-cache", "X-Accel-Buffering": "no"}
         return StreamingResponse(stream(), media_type="text/event-stream", headers=headers)
+
+    @app.post("/runs/{run_id}/progress", status_code=204)
+    async def progress(run_id: Identifier, request: ProgressRequest) -> None:
+        """From the scorer agents, inside the cluster only: the gateway does not forward it."""
+        manager.progress(run_id, request.agent, request.tool, request.tokens)
 
     @app.post("/runs/{run_id}/answer")
     async def answer(run_id: Identifier, request: AnswerRequest) -> RunView:

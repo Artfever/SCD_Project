@@ -370,6 +370,11 @@ class RunManager:
             await self.persist(run)
         return run
 
+    def progress(self, run_id: str, agent: str, tool: str, tokens: int) -> None:
+        run = self.runs.get(run_id)
+        if run and run.progress and not run.finished:
+            run.progress(agent, tool, tokens)
+
     async def answer(self, run_id: str, user_id: str, answers: dict[str, str]) -> Run:
         run = await self.get(run_id, user_id)
         run.ensure_waiting("awaiting_answer")
