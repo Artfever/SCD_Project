@@ -26,6 +26,10 @@ spec:
             exec: { command: [curl, -fsS, "http://127.0.0.1:8080/health"] }
             periodSeconds: 5
             failureThreshold: 60
+          readinessProbe:
+            exec: { command: [curl, -fsS, "http://127.0.0.1:8080/health"] }
+            periodSeconds: 10
+            timeoutSeconds: 5
           livenessProbe:
             exec: { command: [curl, -fsS, "http://127.0.0.1:8080/health"] }
             periodSeconds: 20
