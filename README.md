@@ -114,10 +114,12 @@ For Postgres and Redis only: `docker compose up -d postgres redis`.
 docker compose --profile app up -d --build kb
 docker compose --profile app --profile jobs run --rm --build ingestion \
   python -m src.cli --from-snapshot snapshot/cards.jsonl.gz
+docker compose --profile app run --rm --build analyst python -m src.cli  # niches and gaps
 ```
 
 Embedding all cards on CPU takes a while. Prefix the first command with `SEARCH_MODELS=off` for
-keyword search only.
+keyword search only. Run the last command again after loading new cards: without niches
+**Discover** fails with "No niche with a known gap was found" (Kubernetes runs it as a CronJob).
 
 ## Run on Kubernetes
 
